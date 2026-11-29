@@ -543,6 +543,7 @@ el.innerHTML=v4Spec.map((x,n)=>'<section class="result-panel'+(n===0?' active':'
 // This ensures the initial recommendation impression is not lost if subsequent UI code fails.
 const firstResultPanel=el.querySelector('.result-panel.active');
 if(firstResultPanel){
+ if(lead&&lead.email){firstResultPanel.insertAdjacentHTML('afterbegin','<p class="privacy" style="margin:0 0 16px">Check your inbox for your personalised results. If you can’t see the email, check your Promotions or Junk/Spam folder. If it’s in Promotions, move it to Primary. If it’s in Junk/Spam, mark it as not spam.</p>');}
  firstResultPanel.dataset.journeyViewTracked='1';
  postJourneyEvent('result_step_view',{step:1,total_steps:panels.length});
  const firstLink=firstResultPanel.querySelector('.rec-offer a[data-rec-product]');
