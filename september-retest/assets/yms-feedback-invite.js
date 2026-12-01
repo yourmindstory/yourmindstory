@@ -3,6 +3,11 @@
   "use strict";
   var Y = global.YMSQuiz;
   if (!Y) return;
+  /* September Retest deviation (owner decision, 1 Dec 2026): the feedback invitation and its
+     Emergency Reset offer (inline card + scroll pop-up) are switched off. The code below, feedback.html
+     and the backend feedback handler are kept. To switch it back on, set this to true. */
+  var FEEDBACK_INVITE_ENABLED = false;
+  if (!FEEDBACK_INVITE_ENABLED) return;
 
   function feedbackUrl() {
     var data = null;

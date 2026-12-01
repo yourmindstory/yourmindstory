@@ -25,3 +25,17 @@ Params: FIRSTNAME, CHECKOUT_URL, RESULTS_URL, PRICE (self_guided only). Sender: 
 - Brevo: templates 152–167 activated; API key "yms v4 sync" given Transactional email permission (26 Nov 02:27).
 - Test 26 Nov: 17 journeys through the real quiz (mobile viewport) → correct template on all 16 routes + fallback, one email each, duplicate submit/finalize sent nothing extra, all delivered to Primary inbox.
 - V5.1 (web app version 16, 26 Nov 2026 08:46 UK): answers on the results screen no longer send the email on the tap. Her last answer time is recorded first ("V5 Last Answer UTC"); the 5-minute sweep sends once her answers have been unchanged for 3 minutes. A buy-button click still sends straight away. Tested: changed answer understand→change got bm_change (sweep, ~4 min); buy click got bm_understand immediately.
+
+## September Retest (live 100% from 1 Dec 2026 07:50 UK)
+Snapshot of commit 393e78d (23 Sep 2026) at /september-retest/, own backend "YMS September Retest Backend"
+(writes to tabs "V3 September Retest" + "V3 September Retest Events" in the V4 sheet). November kept at
+/assessment/november/start/ (used by November result links). Rollback: revert commits 850bc75 and d634054.
+
+Deliberate deviations from the original September version (owner-approved):
+1. Backend: isolated copy of the V2 backend (v16); results email sent through Brevo (same September wording, links to /september-retest/).
+2. Bootcamp route (Original Group, £297, closed) replaced by the £117 Complete Self-Guided Journey. The readiness questions' wording is unchanged.
+3. Old Brevo sign-up form disabled; consent synced by the backend (Brevo list 38).
+4. Tracking added: every quiz step and click logged with session, source and test flag. No visible change.
+5. Site navigation links made root-absolute so they work from /september-retest/.
+6. 1 Dec 2026: customer feedback invitation and its 4-Minute Emergency Reset offer (inline card and scroll pop-up) switched off
+   (FEEDBACK_INVITE_ENABLED = false in september-retest/assets/yms-feedback-invite.js). Feedback code, feedback.html and the backend handler kept.
