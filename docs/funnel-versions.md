@@ -39,3 +39,10 @@ Deliberate deviations from the original September version (owner-approved):
 5. Site navigation links made root-absolute so they work from /september-retest/.
 6. 1 Dec 2026: customer feedback invitation and its 4-Minute Emergency Reset offer (inline card and scroll pop-up) switched off
    (FEEDBACK_INVITE_ENABLED = false in september-retest/assets/yms-feedback-invite.js). Feedback code, feedback.html and the backend handler kept.
+7. 1 Dec 2026: returning to results. A woman can reopen her own results (same pattern, recommendation and buy buttons)
+   without retaking the quiz: from the results email link (any device), from the saved result page address (#r=<token>),
+   or on the same phone for 90 days (device copy, no email stored). Results load only by the random result token; a wrong
+   token shows the retake message and nothing else. Return visits are tracked separately (event quiz_result_return_view;
+   row columns Result Return Visits, Last Result Return At, Last Return Via, Return Visit Buy Click, Return Visit Buy Click At).
+   Events tab gains "Visit Source" (results_email / saved_result_link / social source) alongside the original Traffic Source.
+   No change to questions, copy, design or prices.

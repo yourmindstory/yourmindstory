@@ -57,6 +57,16 @@
     try { global.gtag('event', eventName, params); } catch (e) {}
     try { if (global.clarity) global.clarity('event', eventName); } catch (e) {}
     try { sendFunnelEvent(eventName, params); } catch (e) {}
+    if (eventName === 'quiz_result_view') {
+      try {
+        var rd = getResultData();
+        if (rd && rd.returnVisit && !global.__ymsReturnLogged) {
+          global.__ymsReturnLogged = true;
+          sendFunnelEvent('quiz_result_return_view', { via: rd.returnVisit, page: String(global.location.pathname) });
+          recordJourneyEvent('result_return_view', { via: rd.returnVisit });
+        }
+      } catch (e) {}
+    }
   }
 
   // ---------------- September Retest: own funnel log (non-PII) ----------------
@@ -83,7 +93,7 @@
     // Where this visit came from (per tab/visit). A results-email reopen is labelled as such.
     var visit = get(ss, "yms_sr_visit");
     if (!visit) {
-      visit = isEmailVisit ? "results_email" : (named || "direct");
+      visit = isEmailVisit ? (param("via") === "link" ? "saved_result_link" : "results_email") : (named || "direct");
       set(ss, "yms_sr_visit", visit);
       set(ss, "yms_sr_ref", (extRef ? ref : (param("yms_ref") ? "https://" + param("yms_ref") + "/" : ref)).slice(0, 300));
     }
@@ -131,6 +141,11 @@
     var data = getResultData ? (getResultData() || {}) : {};
     var resultToken = data && data.resultToken ? String(data.resultToken).trim() : "";
     if (!resultToken || !eventType) return false;
+    if (data.returnVisit) {
+      var v2 = {}; values = values || {};
+      for (var vk in values) if (Object.prototype.hasOwnProperty.call(values, vk)) v2[vk] = values[vk];
+      v2.return_visit = data.returnVisit; values = v2;
+    }
 
     var body = JSON.stringify({
       action: "recordJourneyEvent",
@@ -202,14 +217,41 @@
   // ---------------- result handoff (sessionStorage, never the URL) ----------------
   var RESULT_KEY = STORAGE_PREFIX + 'result';
 
+  // September Retest (1 Dec 2026): results also kept on this device, so a woman who comes back
+  // (new tab, in-app browser reload, later visit) sees her own result instead of "retake".
+  // Stored without her email address. The secure result token also goes in the result page's
+  // #r= fragment so a reloaded page can recover it from the backend.
+  var RESULT_LOCAL_KEY = STORAGE_PREFIX + 'result_saved';
+  var RESULT_MAX_AGE_MS = 90 * 24 * 3600 * 1000;
+  var RESULT_PAGE_RE = /\/september-retest\/(quiet-the-alarm|break-the-pull|restore-self-trust|return-to-yourself|mixed-result|no-result|low-result)\.html$/;
+  function isResultPage() { return RESULT_PAGE_RE.test(String(global.location && global.location.pathname || '')); }
+
   function setResultData(data) {
     try { sessionStorage.setItem(RESULT_KEY, JSON.stringify(data)); } catch (e) {}
+    try {
+      if (data && data.resultToken) {
+        var copy = {};
+        for (var k in data) if (Object.prototype.hasOwnProperty.call(data, k) && k !== 'email' && k !== 'returnVisit') copy[k] = data[k];
+        localStorage.setItem(RESULT_LOCAL_KEY, JSON.stringify({ savedAt: Date.now(), data: copy }));
+      }
+    } catch (e) {}
   }
   function getResultData() {
     try {
       var raw = sessionStorage.getItem(RESULT_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    if (!isResultPage()) return null;
+    try {
+      var saved = JSON.parse(localStorage.getItem(RESULT_LOCAL_KEY) || 'null');
+      if (saved && saved.data && saved.data.resultToken && (Date.now() - Number(saved.savedAt || 0)) < RESULT_MAX_AGE_MS) {
+        var d = saved.data;
+        d.returnVisit = 'device';
+        try { sessionStorage.setItem(RESULT_KEY, JSON.stringify(d)); } catch (e) {}
+        return d;
+      }
+    } catch (e) {}
+    return null;
   }
   function clearResultData() {
     try { sessionStorage.removeItem(RESULT_KEY); } catch (e) {}
@@ -755,6 +797,23 @@
     }
     mountOGBootcampBridge(containerId,resultBucketKey);
   }
+
+  // Keep the secure token in the result page address (#r=) so a reload can recover the result.
+  (function () {
+    try {
+      if (!isResultPage()) return;
+      var d = getResultData();
+      var m = String(global.location.hash || '').match(/[#&]r=([A-Za-z0-9_-]{16,})/);
+      if (d && d.resultToken) {
+        if (!m || m[1] !== d.resultToken) history.replaceState(history.state, '', global.location.pathname + global.location.search + '#r=' + d.resultToken);
+      } else if (m) {
+        try { sessionStorage.setItem('yms_sr_visit', 'saved_result_link'); } catch (e) {}
+        global.location.replace('result.html?token=' + encodeURIComponent(m[1]) + '&via=link');
+      }
+    } catch (e) {}
+  })();
+
+  try { retestContext(); } catch (e) {} // fix visit source on the first page of each visit
 
   global.YMSQuiz = {
     track: track,

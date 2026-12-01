@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/yms-quiz-shared.css">
-<script src="assets/yms-quiz-shared.js?v=20260910-rec3"></script>
+<script src="assets/yms-quiz-shared.js?v=20261201-return"></script>
 </head>
 <body>
 <div class="wrap">
@@ -101,6 +101,22 @@
     return 'mixed-result.html?v=20260918-routing2';
   }
 
+  // Restores her saved answers to the two readiness questions (same option lists as the results page),
+  // so a returning visitor sees the recommendation she was given instead of being asked again.
+  var READINESS_GOALS = [
+    'I want help understanding myself, breaking the cycle and getting my mind back.',
+    'I mainly want to understand him and what his behaviour means.',
+    'I mainly want help getting him back or changing his behaviour.',
+    'I\u2019m not sure yet.'
+  ];
+  var READINESS_COMMITMENTS = ['Yes.', 'I think so, but consistency is something I struggle with.', 'I\u2019m not sure.', 'No.'];
+  function readinessFrom(data){
+    var g = READINESS_GOALS.indexOf(String(data.readinessGoal || '')), c = READINESS_COMMITMENTS.indexOf(String(data.readinessCommitment || ''));
+    if (g < 0 || c < 0) return undefined;
+    return { completed: true, goalIndex: g, commitmentIndex: c, goal: READINESS_GOALS[g], commitment: READINESS_COMMITMENTS[c],
+      goalAligned: g === 0, commitmentAligned: c === 0 || c === 1 };
+  }
+
   if (!token) {
     fail('This result link is missing its secure result token. Please retake the quiz.');
     return;
@@ -148,7 +164,9 @@
         recommendedStage: qualifyingStages.length === 1 ? qualifyingStages[0] : null,
         recommendedProduct: '',
         mixedClarificationRequired: false,
-        mixedClarificationSelection: ''
+        mixedClarificationSelection: data.mixedClarificationSelection || '',
+        bootcampReadiness: readinessFrom(data),
+        returnVisit: (params.get('via') === 'link' ? 'link' : 'email')
       });
 
       window.location.replace(destinationFor(data));
