@@ -2,6 +2,9 @@
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow">
 <title>Your Mind Story</title>
 <!-- September Retest switch (approved by owner). Rollback: git revert this commit; the November files are restored exactly. -->
-<script>location.replace('/september-retest/quiz.html'+location.search+location.hash);</script>
+<script>(function(){var q=location.search;
+/* Existing November result links (emails carry resultToken / jid) keep opening the preserved November page. */
+if(/[?&](resultToken|jid|yms_journey_id)=/.test(q)){location.replace('/assessment/november/start/'+q+location.hash);return;}
+location.replace('/september-retest/quiz.html'+q+location.hash);})();</script>
 <noscript><meta http-equiv="refresh" content="0;url=/september-retest/quiz.html"></noscript>
 </head><body><p><a href="/september-retest/quiz.html">Continue</a></p></body></html>
