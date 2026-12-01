@@ -63,23 +63,41 @@
   // Every track() event is also written to the retest backend's
   // "V3 September Retest Events" tab with an anonymous session id and source.
   function retestContext() {
-    var ss = null;
+    var ss = null, ls = null;
     try { ss = global.sessionStorage; } catch (e) {}
-    function get(k) { try { return ss ? ss.getItem(k) : null; } catch (e) { return null; } }
-    function set(k, v) { try { if (ss) ss.setItem(k, v); } catch (e) {} }
-    var sid = get("yms_sr_sid");
-    if (!sid) { sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); set("yms_sr_sid", sid); }
+    try { ls = global.localStorage; } catch (e) {}
+    function get(st, k) { try { return st ? st.getItem(k) : null; } catch (e) { return null; } }
+    function set(st, k, v) { try { if (st) st.setItem(k, v); } catch (e) {} }
+    var sid = get(ss, "yms_sr_sid");
+    if (!sid) { sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); set(ss, "yms_sr_sid", sid); }
     var qs = String(global.location && global.location.search || "");
-    if (/[?&]test=1/.test(qs)) set("yms_sr_test", "1");
-    var src = get("yms_sr_src");
-    if (!src) {
-      var m = qs.match(/[?&]utm_source=([^&]+)/);
-      var ref = String(document.referrer || "");
-      var refHost = ""; try { refHost = ref ? new URL(ref).hostname : ""; } catch (e) {}
-      src = m ? decodeURIComponent(m[1]) : (refHost && refHost.indexOf("yourmindstory") === -1 ? refHost : "direct");
-      set("yms_sr_src", src); set("yms_sr_ref", ref.slice(0, 300));
+    if (/[?&]test=1/.test(qs)) set(ss, "yms_sr_test", "1");
+    function param(n) { var m = qs.match(new RegExp("[?&]" + n + "=([^&#]+)")); try { return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : ""; } catch (e) { return m ? m[1] : ""; } }
+    var ref = String(document.referrer || "");
+    var refHost = ""; try { refHost = ref ? new URL(ref).hostname : ""; } catch (e) {}
+    var extRef = refHost && refHost.indexOf("yourmindstory") === -1 ? refHost : "";
+    var named = param("utm_source") || param("yms_ref") || extRef;
+    var path = String(global.location && global.location.pathname || "");
+    var isEmailVisit = !param("utm_source") && /result\.html$/.test(path) && !!param("token");
+
+    // Where this visit came from (per tab/visit). A results-email reopen is labelled as such.
+    var visit = get(ss, "yms_sr_visit");
+    if (!visit) {
+      visit = isEmailVisit ? "results_email" : (named || "direct");
+      set(ss, "yms_sr_visit", visit);
+      set(ss, "yms_sr_ref", (extRef ? ref : (param("yms_ref") ? "https://" + param("yms_ref") + "/" : ref)).slice(0, 300));
     }
-    return { sessionId: sid, trafficSource: src, landingReferrer: get("yms_sr_ref") || "", isTest: get("yms_sr_test") === "1" };
+
+    // Original acquisition source (first touch on this device). Kept across tabs and later email visits;
+    // a stored "direct" is upgraded if a later non-email visit carries a real source.
+    var acq = get(ls, "yms_sr_acq") || get(ss, "yms_sr_acq");
+    if ((!acq || acq === "direct") && !isEmailVisit) {
+      var cand = named || "direct";
+      if (!acq || cand !== "direct") { acq = cand; set(ls, "yms_sr_acq", acq); set(ss, "yms_sr_acq", acq); }
+    }
+    if (!acq) acq = isEmailVisit ? "unknown (opened from email)" : "direct";
+
+    return { sessionId: sid, trafficSource: acq, visitSource: visit, landingReferrer: get(ss, "yms_sr_ref") || "", isTest: get(ss, "yms_sr_test") === "1" };
   }
 
   function postToRetest(payload) {
@@ -97,7 +115,7 @@
     var data = {}; try { data = getResultData ? (getResultData() || {}) : {}; } catch (e) {}
     postToRetest({
       action: "recordFunnelEvent", eventName: String(eventName), params: params || {},
-      sessionId: c.sessionId, trafficSource: c.trafficSource, landingReferrer: c.landingReferrer,
+      sessionId: c.sessionId, trafficSource: c.trafficSource, visitSource: c.visitSource, landingReferrer: c.landingReferrer,
       isTest: c.isTest, page: String(global.location && global.location.pathname || ""),
       resultToken: data && data.resultToken ? String(data.resultToken) : ""
     });
@@ -117,6 +135,8 @@
     var body = JSON.stringify({
       action: "recordJourneyEvent",
       sessionId: retestContext().sessionId,
+      trafficSource: retestContext().trafficSource,
+      visitSource: retestContext().visitSource,
       isTest: retestContext().isTest,
       resultToken: resultToken,
       eventType: String(eventType),
