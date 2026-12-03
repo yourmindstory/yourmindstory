@@ -55,3 +55,9 @@ Deliberate deviations from the original September version (owner-approved):
    Journey screen. Questions, scoring, prices, other routes, email, tracking and return-to-results unchanged.
    File: september-retest/assets/yms-product-routing-v2.js (routeFromReadiness, renderSelfGuided, new readinessTransitionHtml);
    script version bumped to ?v=20261203-route on the 5 result pages. No backend change.
+9. 3 Dec 2026 — buying-belief sections (separate from item 8). Pushed to GitHub Pages at 21:55:16 UTC (21:55 UK), commit 96212b9;
+   use 21:57 UTC as the cut-over. Owner-supplied "Why hypnotherapy?", "You don't have to do this alone." and Jan's testimonial
+   (marketing permission given in her original feedback) added to every Complete Journey screen; "Start making progress today."
+   kept once, directly above the existing £117 button. Script version ?v=20261203-beliefs.
+   Results email sentence change ("which hypnotherapy sessions I'd recommend for you and where I'd suggest you start") is ready
+   in the September backend but NOT yet live: needs a new version of the backend deployment (requires the owner's Chrome).
