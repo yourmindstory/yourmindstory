@@ -450,6 +450,25 @@
     '<p class="result-lede"><strong>Become the woman who knows her worth, trusts herself and never loses herself trying to keep a man.</strong></p>' +
     '<p>You don’t have to leave him, stop loving him or be over him to begin.</p>' +
     '<p>This isn’t about changing him. It’s about changing what this pattern has done to you.</p>';
+  // 3 Dec 2026 (owner-approved wording, second deployment): buying-belief sections on every Complete Journey screen.
+  var WHY_HYPNO_HTML =
+    '<div data-yms-why-hypnotherapy>' +
+    '<p class="result-lede"><strong>Why hypnotherapy?</strong></p>' +
+    '<p>You can understand everything about his behaviour and still find yourself checking your phone, replaying conversations and struggling to concentrate.</p>' +
+    '<p>Understanding the cycle isn’t the same as breaking it.</p>' +
+    '<p>My Cognitive Behavioural Hypnotherapy audio sessions help you calm relationship anxiety, quiet the overthinking and rebuild your self-trust.</p>' +
+    '<p>Rather than continuing to study his behaviour, you’re learning to change how you respond, so you’re not relying on willpower alone.</p>' +
+    '</div>';
+  var NOT_ALONE_HTML =
+    '<div data-yms-not-alone>' +
+    '<p class="result-lede"><strong>You don’t have to do this alone.</strong></p>' +
+    '<p>Work through one stage at a time, with progress reviews and weekly emails from me to help you stay on track, recognise your progress and maintain your boundaries.</p>' +
+    '</div>';
+  var TESTIMONIAL_HTML =
+    '<div data-yms-testimonial style="margin:22px 0;padding:16px 18px;border-left:3px solid rgba(36,61,46,.25);">' +
+    '<p style="margin-top:0;"><em>“The most incredible result was getting out of the loop. The hypnotherapy helped me ground my energy back to the amazing person that I am.”</em></p>' +
+    '<p style="margin-bottom:0;"><strong>Jan</strong></p>' +
+    '</div>';
   var PROGRESS_TODAY_HTML = '<p class="result-lede" data-yms-progress-today><strong>Start making progress today.</strong></p>';
 
   // 3 Dec 2026: transition shown after the readiness questions to women who still want to understand him (goal 1)
@@ -476,6 +495,7 @@
         '<span class="result-tag">YOUR RECOMMENDED NEXT STEP</span>' +
         '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
         COMPLETE_POSITIONING_HTML +
+        WHY_HYPNO_HTML +
         (isThree
           ? '<p>You need a clear way of working through this rather than trying to fix whichever part is screaming the loudest that day.</p>'
           : '') +
@@ -486,6 +506,7 @@
             '<p>Your results tell me <strong>where this is hitting you hardest</strong>.</p>' +
             '<p>The Complete Self-Guided Journey gives you the whole process to work through properly from beginning to end.</p>'
           : '<p>Not everything at once.</p><p>You start at the beginning and keep moving through.</p>') +
+        NOT_ALONE_HTML + TESTIMONIAL_HTML +
         PROGRESS_TODAY_HTML +
         '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
         downsellHtml(false);
@@ -495,12 +516,14 @@
         '<div class="divider"></div>' +
         '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
         COMPLETE_POSITIONING_HTML +
+        WHY_HYPNO_HTML +
         '<p>You need a clear way of working through this rather than trying to fix whichever part is screaming the loudest that day.</p>' +
         '<p>You work through the whole process <strong>in order, one stage at a time</strong>:</p>' +
         '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to Yourself</strong></p>' +
         '<p>Start at the beginning and work through each stage before moving on to the next.</p>' +
         '<p>Your results tell me <strong>where this is hitting you hardest</strong>.</p>' +
         '<p>The Complete Self-Guided Journey gives you the whole process to work through properly from beginning to end.</p>' +
+        NOT_ALONE_HTML + TESTIMONIAL_HTML +
         PROGRESS_TODAY_HTML +
         '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
         downsellHtml(false);
@@ -510,10 +533,12 @@
         '<div class="divider"></div>' +
         '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
         COMPLETE_POSITIONING_HTML +
+        WHY_HYPNO_HTML +
         '<p>You work through the whole process <strong>in order, one stage at a time</strong>:</p>' +
         '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to Yourself</strong></p>' +
         '<p>Not everything at once.</p>' +
         '<p>You start at the beginning and keep moving through.</p>' +
+        NOT_ALONE_HTML + TESTIMONIAL_HTML +
         PROGRESS_TODAY_HTML +
         '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
         downsellHtml(false);
