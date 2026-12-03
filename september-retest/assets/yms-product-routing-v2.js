@@ -445,14 +445,37 @@
     return "";
   }
 
-  function renderSelfGuided(container, stages, reasonText) {
+  // 3 Dec 2026 (owner-approved wording): Complete Journey positioning + directive, shown on every Complete Journey screen.
+  var COMPLETE_POSITIONING_HTML =
+    '<p class="result-lede"><strong>Become the woman who knows her worth, trusts herself and never loses herself trying to keep a man.</strong></p>' +
+    '<p>You don’t have to leave him, stop loving him or be over him to begin.</p>' +
+    '<p>This isn’t about changing him. It’s about changing what this pattern has done to you.</p>';
+  var PROGRESS_TODAY_HTML = '<p class="result-lede" data-yms-progress-today><strong>Start making progress today.</strong></p>';
+
+  // 3 Dec 2026: transition shown after the readiness questions to women who still want to understand him (goal 1)
+  // or want him back / want him to change (goal 2), before their Complete Journey recommendation.
+  function readinessTransitionHtml(goalIndex) {
+    if (goalIndex === 1) return '<div data-yms-transition="understand_him">' +
+      '<p class="result-lede"><strong>Your next step: back to yourself.</strong></p>' +
+      '<p>You can work on your own responses while you’re still figuring him out.</p>' +
+      '</div><div class="divider"></div>';
+    if (goalIndex === 2) return '<div data-yms-transition="him_back">' +
+      '<p class="result-lede"><strong>Your next step: back to yourself.</strong></p>' +
+      '<p>You may still want him back or want the relationship to work. But you don’t have to wait for him to change to start feeling like yourself again.</p>' +
+      '</div><div class="divider"></div>';
+    return '';
+  }
+
+  function renderSelfGuided(container, stages, reasonText, transitionHtml) {
     stages = orderedUnique(stages);
     var isThree = stages.length === 3;
 
     if (reasonText) {
       container.innerHTML =
+        (transitionHtml || '') +
         '<span class="result-tag">YOUR RECOMMENDED NEXT STEP</span>' +
         '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
+        COMPLETE_POSITIONING_HTML +
         (isThree
           ? '<p>You need a clear way of working through this rather than trying to fix whichever part is screaming the loudest that day.</p>'
           : '') +
@@ -463,6 +486,7 @@
             '<p>Your results tell me <strong>where this is hitting you hardest</strong>.</p>' +
             '<p>The Complete Self-Guided Journey gives you the whole process to work through properly from beginning to end.</p>'
           : '<p>Not everything at once.</p><p>You start at the beginning and keep moving through.</p>') +
+        PROGRESS_TODAY_HTML +
         '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
         downsellHtml(false);
     } else if (isThree) {
@@ -470,12 +494,14 @@
         resultSummaryHtml(stages) +
         '<div class="divider"></div>' +
         '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
+        COMPLETE_POSITIONING_HTML +
         '<p>You need a clear way of working through this rather than trying to fix whichever part is screaming the loudest that day.</p>' +
         '<p>You work through the whole process <strong>in order, one stage at a time</strong>:</p>' +
         '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to Yourself</strong></p>' +
         '<p>Start at the beginning and work through each stage before moving on to the next.</p>' +
         '<p>Your results tell me <strong>where this is hitting you hardest</strong>.</p>' +
         '<p>The Complete Self-Guided Journey gives you the whole process to work through properly from beginning to end.</p>' +
+        PROGRESS_TODAY_HTML +
         '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
         downsellHtml(false);
     } else {
@@ -483,10 +509,12 @@
         resultSummaryHtml(stages) +
         '<div class="divider"></div>' +
         '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
+        COMPLETE_POSITIONING_HTML +
         '<p>You work through the whole process <strong>in order, one stage at a time</strong>:</p>' +
         '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to Yourself</strong></p>' +
         '<p>Not everything at once.</p>' +
         '<p>You start at the beginning and keep moving through.</p>' +
+        PROGRESS_TODAY_HTML +
         '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
         downsellHtml(false);
     }
@@ -591,7 +619,9 @@
         return;
       }
       if (readiness.goalIndex === 1 || readiness.goalIndex === 2) {
-        renderUnderstandingBridge(container, stages);
+        // 3 Dec 2026 (owner decision of 29 Nov): no longer diverted to The Bare Minimum.
+        // They keep their score-based Complete Journey recommendation (Bare Minimum stays as the alternative below it).
+        renderSelfGuided(container, stages, "private", readinessTransitionHtml(readiness.goalIndex));
         return;
       }
       renderSelfGuided(container, stages, "private");
