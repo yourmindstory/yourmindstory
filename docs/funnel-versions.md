@@ -46,3 +46,12 @@ Deliberate deviations from the original September version (owner-approved):
    row columns Result Return Visits, Last Result Return At, Last Return Via, Return Visit Buy Click, Return Visit Buy Click At).
    Events tab gains "Visit Source" (results_email / saved_result_link / social source) alongside the original Traffic Source.
    No change to questions, copy, design or prices.
+8. 3 Dec 2026 — routing correction (owner decision of 29 Nov). Pushed to GitHub Pages at 21:05:20 UTC (21:05 UK), commit 57aed81.
+   For before/after comparisons use 21:07 UTC as the cut-over (allowing for the Pages rebuild).
+   Readiness answers "I mainly want to understand him…" and "I mainly want help getting him back or changing his behaviour"
+   no longer divert to The Bare Minimum. They keep their score-based Complete Self-Guided Journey (£117, same link), with
+   The Bare Minimum still offered underneath as the alternative. Owner-supplied transition wording shown first for these two
+   answers. Owner-supplied Complete Journey positioning lines and "Start making progress today." added to every Complete
+   Journey screen. Questions, scoring, prices, other routes, email, tracking and return-to-results unchanged.
+   File: september-retest/assets/yms-product-routing-v2.js (routeFromReadiness, renderSelfGuided, new readinessTransitionHtml);
+   script version bumped to ?v=20261203-route on the 5 result pages. No backend change.
