@@ -72,7 +72,7 @@ Found, not changed (needs a decision):
 - **O4.** `start/` and `assessment-v3-landing.html` repeat the assessment landing content and are indexable. Point their canonical to `/quiz-landing-page.html` once the September Retest ends; left alone so the experiment isn't touched.
 - **O5.** Search Console verification can be done with an HTML file or meta tag, which is why it's possible from this repo. See section 6.
 - **O7. Cookie consent: outstanding compliance item.** Owner decision 4 Dec: leave as is for now. See O1.
-- **O6.** Consultation landing page: not built. It needs the Customer Journey v1.0 document, which isn't in Drive or the chat.
+- **O6.** Consultation landing page: staged on branch `consultation-release-candidate` (not on main). Tested 4 Dec; 2 defects fixed on that branch (commit 6764c01). Full report: `docs/consultation-rc-test-report-2026-12-04.md` on that branch. Release checklist: remove noindex, add analytics loader, confirm CTA destination.
 
 Lighthouse (from Onye, 4 Dec, homepage): mobile performance 76, accessibility 92, SEO 100. Hero images are already served as AVIF/WebP.
 
