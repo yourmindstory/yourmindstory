@@ -65,3 +65,7 @@ Approved answers, in display order:
 6. "I'm not sure I'm ready to let go."
 7. "Nothing. I'm ready to work on this."
 Unscored; use stable objection identifiers for personalisation, not answer text as the routing key. Self-reliance reflects the September customer research. Keep result/offer recommendations grounded in assessment answers; never change them based on willingness to buy. Final mobile fit and backend/CRM mapping remain to be tested. No live changes.
+
+
+## Decision 06 — Question order (owner approved 4 Dec 2026, 21:15)
+Approved sequence: Q1–Q8 scored assessment, Q9 relationship context, Q10 written reflection, Q11 readiness, Q12 barrier, then name/email and consent, followed immediately by personalised results after successful submission. Remove separate introduction as approved in Decision 01. Readiness and barrier remain unscored. Display question progress honestly as 1–12; do not count lead capture as a scored question. Do not promise that the result is ready before all questions are complete. Persist readiness/barrier together with the lead submission using tested backend mapping and idempotent save/retry, rather than depending on the old post-capture insight screen. Preserve result-only versus marketing consent distinction. No cookie changes. Measure completion, lead capture, result views and conversion against the existing retest; moving two questions before lead capture may reduce leads and is not a proven uplift. Master/Bill/Exposure Ninja editorial audit accepted. Implementation and integration tests pending; no live changes.
