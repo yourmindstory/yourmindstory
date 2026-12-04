@@ -13,8 +13,8 @@ Last updated: 4 Dec 2026.
 | Google Analytics 4 | `G-0MFXQ5ETCD` | Verified in code | Loaded by `/assets/yms-consent.js` → `/assets/yms-quiz-shared.js`. |
 | Microsoft Clarity | project `xl81ev553e` | Verified in code | Loaded by the same script. |
 | First-party tracking | Google Apps Script backend → V4 sheet, tab "V4 Journey Events" | Verified in code | Cookie-free page visits plus UTMs, referrer and landing page per browser tab. |
-| Google Search Console | — | Blocked | Needs Onye (see section 6). |
-| OpenSEO | project `eb9e0960-e304-4a96-87ee-98af5bc37e9b` | Blocked | Behind Onye's login. Connect after Search Console is verified. |
+| Google Search Console | Property `https://yourmindstory.co.uk/` (URL prefix), owner yourmindstory.co.uk@gmail.com | Verified 4 Dec 19:55 | HTML file method: `/googledacfb64885c184d4.html`. **Never delete this file.** Sitemap submitted 4 Dec, status Success, 22 pages discovered. |
+| OpenSEO | project `eb9e0960-e304-4a96-87ee-98af5bc37e9b` | Blocked | Sign-in page (Google / ChatGPT / email). Needs Onye to say which login she used. |
 | Blotato (publishing + analytics) | Connected to Claude | Verified 4 Dec | Accounts: Facebook page "Don't Sleep With Avoidant Men" (60409), Instagram @yourmindstory (82468), TikTok **@onye.yourmindstory** (65774), YouTube "Don't sleep with avoidant men (Your Mind Story \| CBT Hypnotherapy)" (54958). Analytics available for Instagram and Facebook; TikTok views only. |
 | TikTok @dontsleepwithavoidantmen (main, ~25K) | — | Not in Blotato | Blotato posts to @onye.yourmindstory, a different account. Confirm which is the main one. |
 | Publer | Connected | Blocked | Its API needs the Business plan. Not upgraded (no purchases without approval). |
@@ -89,6 +89,14 @@ Lighthouse (from Onye, 4 Dec, homepage): mobile performance 76, accessibility 92
 | C5 | Deleted the broken one-off workflow | .github/workflows/fix-mobile-quiz-cta.yml | Next push: no failed workflow run. |
 
 No copy, prices, design or September Retest files were changed. Rollback: `git revert <commit>`.
+
+## 4b. Search Console baseline (3 months to 2 Dec 2026, read 4 Dec)
+
+- 33 clicks, 244 impressions, CTR 13.5%, average position 4.5.
+- Queries: brand only ("mind story" 18 impressions, "mindstory" 6, "your mind", "quiz story"). **No non-brand searches yet.** The article pages aren't ranking for problem searches.
+- Pages by clicks: home 20 (179 impr.), quiz landing 9 (66), success stories 3 (39), why this works 1 (100 impr., 1% CTR), Return to Yourself sales page 1 (44). Articles: 0–1 clicks, 10–15 impressions each.
+- Indexing: 15 indexed. Not indexed: 9 noindex (intended — redirect pages), 1 "alternate with proper canonical" (intended), 1 "crawled – currently not indexed" (Google's choice; recheck in 2 weeks).
+- Next: recheck in 2–4 weeks now that the sitemap is submitted and canonicals are fixed. Candidate change (needs Onye's approval because it's search-result wording): Why This Works gets 100 impressions but 1% CTR, so its title and description are the first to test.
 
 ## 5. Not started — waits on access
 
