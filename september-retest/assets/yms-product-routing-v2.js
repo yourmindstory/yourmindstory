@@ -2,10 +2,10 @@
    Product qualification is based on stage totals, not marketing behaviour.
    Each stage is 0-6. A stage qualifies when its total is >= 3.
    0 qualifying -> Bare Minimum
-   1 qualifying -> exact single audio
-   2 qualifying -> exact two-stage pathway
-   3-4 qualifying -> Complete Self-Guided Journey
-   3-4 qualifying + total >= 15 -> readiness gate before Bootcamp is offered
+   1+ qualifying -> Return to Yourself (£117), personalised "begin with" stage
+   3-4 qualifying + total >= 15 -> two readiness questions first (no Bootcamp)
+   4 Dec 2026 (owner decision): one flagship offer. Pair bundles are no longer
+   recommended; the single stage (£37) is offered only as a small text link.
 */
 (function (global) {
   "use strict";
@@ -190,6 +190,44 @@
     if (items.length <= 1) return items[0] || "";
     if (items.length === 2) return items[0] + " and " + items[1];
     return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+  }
+
+  // Stage 4 is sold as "Return to You" (Stan naming, 27 Nov 2026); internal keys stay unchanged for tracking.
+  function displayStage(stage) { return stage === "Return to Yourself" ? "Return to You" : stage; }
+  var JOURNEY_LINE = '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to You</strong></p>';
+
+  // Where she begins = her highest-scoring qualifying stage (ties go to the earlier stage).
+  function beginStage(stages, data) {
+    stages = orderedUnique(stages);
+    if (!stages.length) return STAGE_ORDER[0];
+    var best = stages[0], bestScore = -1;
+    stages.forEach(function (stage) {
+      var n = scoreForStage(data && data.stageScores, stage);
+      if (n != null && n > bestScore) { best = stage; bestScore = n; }
+    });
+    return best;
+  }
+
+  function beginHtml(stage) {
+    return '<span class="og-label">WHERE TO BEGIN</span>' +
+      '<p class="result-lede" style="margin-top:0;">Begin with <strong>' + Y.escapeText(displayStage(stage)) + '</strong>.</p>' +
+      '<p>' + Y.escapeText(STAGE_SUBTITLES[stage] || "") + '.</p>' +
+      '<p>That’s where your answers show this is hitting you hardest. Start there, then work through the other stages at your own pace.</p>';
+  }
+
+  function singleAltHtml(stage) {
+    var product = SINGLES[stage];
+    if (!product) return "";
+    return '<p class="cta-microcopy" style="margin-top:14px;">Only want ' + Y.escapeText(displayStage(stage)) +
+      ' on its own? <a data-yms-single-alt href="' + product.url + '">Get ' + Y.escapeText(displayStage(stage)) + ' - £37</a></p>';
+  }
+
+  function wireSingleAlt(container, stage) {
+    var link = container.querySelector("[data-yms-single-alt]");
+    if (link) link.addEventListener("click", function () {
+      if (Y.track) Y.track("quiz_single_stage_alternative_click", { selected_stage: stage });
+      recordJourney("single_stage_alternative_click", { ctaChosen: displayStage(stage) + " - £37" });
+    });
   }
 
   function downsellHtml(isSingle) {
@@ -447,9 +485,9 @@
 
   // 3 Dec 2026 (owner-approved wording): Complete Journey positioning + directive, shown on every Complete Journey screen.
   var COMPLETE_POSITIONING_HTML =
-    '<p class="result-lede"><strong>Become the woman who knows her worth, trusts herself and never loses herself trying to keep a man.</strong></p>' +
-    '<p>You don’t have to leave him, stop loving him or be over him to begin.</p>' +
-    '<p>This isn’t about changing him. It’s about changing what this pattern has done to you.</p>';
+    '<p class="result-lede"><strong>Take your mind back and put your energy into the life you want to live.</strong></p>' +
+    '<p>Feel like yourself again, whether he’s still in your life or the relationship is long over.</p>' +
+    '<p>Return to Yourself is a four-stage series of self-guided Cognitive Behavioural Hypnotherapy audio sessions.</p>';
   // 3 Dec 2026 (owner-approved wording, second deployment): buying-belief sections on every Complete Journey screen.
   var WHY_HYPNO_HTML =
     '<div data-yms-why-hypnotherapy>' +
@@ -462,7 +500,7 @@
   var NOT_ALONE_HTML =
     '<div data-yms-not-alone>' +
     '<p class="result-lede"><strong>You don’t have to do this alone.</strong></p>' +
-    '<p>Work through one stage at a time, with progress reviews and weekly emails from me to help you stay on track, recognise your progress and maintain your boundaries.</p>' +
+    '<p>Work through one stage at a time, with weekly check-ins and emails from me to help you stay on track, recognise your progress and maintain your boundaries.</p>' +
     '</div>';
   var TESTIMONIAL_HTML =
     '<div data-yms-testimonial style="margin:22px 0;padding:16px 18px;border-left:3px solid rgba(36,61,46,.25);">' +
@@ -485,73 +523,49 @@
     return '';
   }
 
-  function renderSelfGuided(container, stages, reasonText, transitionHtml) {
+  // 4 Dec 2026: one flagship recommendation for every woman with at least one qualifying stage.
+  function renderFlagship(container, stages, data, opts) {
+    opts = opts || {};
     stages = orderedUnique(stages);
-    var isThree = stages.length === 3;
+    var begin = beginStage(stages, data);
+    var summary = opts.skipSummary ? "" : (stages.length === 1 ? "" : resultSummaryHtml(stages));
+    container.innerHTML =
+      (opts.transitionHtml || '') +
+      summary +
+      (summary ? '<div class="divider"></div>' : '') +
+      beginHtml(begin) +
+      '<div class="divider"></div>' +
+      '<span class="result-tag">YOUR RECOMMENDED NEXT STEP</span>' +
+      '<p class="result-lede">I recommend Return to Yourself.</p>' +
+      COMPLETE_POSITIONING_HTML +
+      WHY_HYPNO_HTML +
+      '<p>All four stages, one at a time:</p>' +
+      JOURNEY_LINE +
+      '<p>You begin with <strong>' + Y.escapeText(displayStage(begin)) + '</strong>.</p>' +
+      NOT_ALONE_HTML + TESTIMONIAL_HTML +
+      PROGRESS_TODAY_HTML +
+      '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START RETURN TO YOURSELF - £117</a></div>' +
+      '<p class="cta-microcopy">21-day money-back guarantee</p>' +
+      singleAltHtml(begin) +
+      downsellHtml(false);
 
-    if (reasonText) {
-      container.innerHTML =
-        (transitionHtml || '') +
-        '<span class="result-tag">YOUR RECOMMENDED NEXT STEP</span>' +
-        '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
-        COMPLETE_POSITIONING_HTML +
-        WHY_HYPNO_HTML +
-        (isThree
-          ? '<p>You need a clear way of working through this rather than trying to fix whichever part is screaming the loudest that day.</p>'
-          : '') +
-        '<p>You work through the whole process <strong>in order, one stage at a time</strong>:</p>' +
-        '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to Yourself</strong></p>' +
-        (isThree
-          ? '<p>Start at the beginning and work through each stage before moving on to the next.</p>' +
-            '<p>Your results tell me <strong>where this is hitting you hardest</strong>.</p>' +
-            '<p>The Complete Self-Guided Journey gives you the whole process to work through properly from beginning to end.</p>'
-          : '<p>Not everything at once.</p><p>You start at the beginning and keep moving through.</p>') +
-        NOT_ALONE_HTML + TESTIMONIAL_HTML +
-        PROGRESS_TODAY_HTML +
-        '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
-        downsellHtml(false);
-    } else if (isThree) {
-      container.innerHTML =
-        resultSummaryHtml(stages) +
-        '<div class="divider"></div>' +
-        '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
-        COMPLETE_POSITIONING_HTML +
-        WHY_HYPNO_HTML +
-        '<p>You need a clear way of working through this rather than trying to fix whichever part is screaming the loudest that day.</p>' +
-        '<p>You work through the whole process <strong>in order, one stage at a time</strong>:</p>' +
-        '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to Yourself</strong></p>' +
-        '<p>Start at the beginning and work through each stage before moving on to the next.</p>' +
-        '<p>Your results tell me <strong>where this is hitting you hardest</strong>.</p>' +
-        '<p>The Complete Self-Guided Journey gives you the whole process to work through properly from beginning to end.</p>' +
-        NOT_ALONE_HTML + TESTIMONIAL_HTML +
-        PROGRESS_TODAY_HTML +
-        '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
-        downsellHtml(false);
-    } else {
-      container.innerHTML =
-        resultSummaryHtml(stages) +
-        '<div class="divider"></div>' +
-        '<p class="result-lede">I recommend the Complete Self-Guided Journey.</p>' +
-        COMPLETE_POSITIONING_HTML +
-        WHY_HYPNO_HTML +
-        '<p>You work through the whole process <strong>in order, one stage at a time</strong>:</p>' +
-        '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to Yourself</strong></p>' +
-        '<p>Not everything at once.</p>' +
-        '<p>You start at the beginning and keep moving through.</p>' +
-        NOT_ALONE_HTML + TESTIMONIAL_HTML +
-        PROGRESS_TODAY_HTML +
-        '<div class="cta-row"><a class="btn-cta" data-yms-self-guided href="' + SELF_GUIDED.url + '">START MY SELF-GUIDED JOURNEY - £117</a></div>' +
-        downsellHtml(false);
-    }
-
-    logRoute("Complete Self-Guided", "Complete Self-Guided Journey");
+    logRoute("Return to Yourself", "Return to Yourself (begin: " + begin + ")");
     var cta = container.querySelector("[data-yms-self-guided]");
     if (cta) cta.addEventListener("click", function () {
-      if (Y.track) Y.track("quiz_self_guided_recommendation_click", { qualifying_stage_count: stages.length, qualifying_stages: stages.join("|") });
-      recordJourney("primary_cta_click", { cta: "Complete Self-Guided Journey - £117" });
+      if (Y.track) Y.track("quiz_self_guided_recommendation_click", { qualifying_stage_count: stages.length, qualifying_stages: stages.join("|"), begin_stage: begin });
+      recordJourney("primary_cta_click", { cta: "Return to Yourself - £117" });
     });
-    wireDownsell(container, reasonText ? "self_guided_private" : "self_guided_" + stages.length);
+    wireSingleAlt(container, begin);
+    wireDownsell(container, opts.source || ("flagship_" + stages.length));
     return true;
+  }
+
+  function renderSelfGuided(container, stages, reasonText, transitionHtml, data) {
+    return renderFlagship(container, stages, data, {
+      transitionHtml: transitionHtml,
+      skipSummary: !!reasonText,
+      source: reasonText ? "self_guided_private" : "self_guided_" + orderedUnique(stages).length
+    });
   }
 
   function renderUnderstandingBridge(container, stages) {
@@ -640,16 +654,16 @@
       if (readiness.goalAligned && readiness.commitmentAligned) {
         // September retest (30 Nov 2026): the Original Group Bootcamp (£297, 4 Oct) has closed.
         // Owner decision: show the £117 complete programme instead.
-        renderSelfGuided(container, stages, "private");
+        renderSelfGuided(container, stages, "private", "", data);
         return;
       }
       if (readiness.goalIndex === 1 || readiness.goalIndex === 2) {
         // 3 Dec 2026 (owner decision of 29 Nov): no longer diverted to The Bare Minimum.
         // They keep their score-based Complete Journey recommendation (Bare Minimum stays as the alternative below it).
-        renderSelfGuided(container, stages, "private", readinessTransitionHtml(readiness.goalIndex));
+        renderSelfGuided(container, stages, "private", readinessTransitionHtml(readiness.goalIndex), data);
         return;
       }
-      renderSelfGuided(container, stages, "private");
+      renderSelfGuided(container, stages, "private", "", data);
     }
 
     if (prior && prior.completed) {
@@ -668,7 +682,7 @@
         READINESS_GOAL_OPTIONS.map(function (text, i) { return optionHtml("ymsReadinessGoal", i, text); }).join("") +
       '</div>' +
       '<div class="fc-label" style="margin-top:24px;">2 of 2</div>' +
-      '<div class="fc-prompt"><strong>One more thing.</strong><br><br>The Bootcamp is 12 weeks.<br><br>Your main job is to press play each day, spend around 15 minutes once a week writing Your Mind Story, and complete a short check-in.<br><br><strong>Can you commit to that for 12 weeks?</strong></div>' +
+      '<div class="fc-prompt"><strong>One more thing.</strong><br><br>Your main job is to press play each day and complete a short check-in once a week.<br><br><strong>Can you commit to that?</strong></div>' +
       '<div class="fc-options" data-yms-readiness-commitment role="radiogroup">' +
         READINESS_COMMITMENT_OPTIONS.map(function (text, i) { return optionHtml("ymsReadinessCommitment", i, text); }).join("") +
       '</div>' +
@@ -744,8 +758,7 @@
     }
 
     if (stages.length === 0) { renderBare(container); return; }
-    if (stages.length === 1 && renderSingle(container, stages[0])) return;
-    if (stages.length === 2 && renderPair(container, stages)) return;
+    if (stages.length === 1 || stages.length === 2) { renderFlagship(container, stages, data); return; }
 
     var total = totalScoreFromData(data);
     if (stages.length >= 3 && total != null && total >= 15) {
@@ -753,7 +766,7 @@
       return;
     }
     if (stages.length >= 3) {
-      renderSelfGuided(container, stages, "");
+      renderFlagship(container, stages, data);
       return;
     }
 
