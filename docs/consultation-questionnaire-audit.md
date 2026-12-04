@@ -52,3 +52,16 @@ Retain prompt "Which of these feels most true for you right now?" Replace four a
 3. "I'm ready to work on myself and start breaking my own patterns." -> Charlie
 4. "I know something needs to change, but I'm not sure where to start." -> Bailey with hesitant flag.
 Readiness is unscored; never changes the four pattern scores or clinical interpretation. Preserve stable segment identifiers rather than depend on text strings; reconcile backend/MailerLite mapping and test all four routes before release. These are proposed communication segments, not validated psychological classifications. Master, Bill and Exposure Ninja editorial audit accepted. Question placement remains to be decided. No live changes.
+
+
+## Decision 05 — Barrier question (owner approved 4 Dec 2026, 21:08)
+Approved prompt: "What do you feel is holding you back from making a change?"
+Approved answers, in display order:
+1. "I'm still hoping things will change with him."
+2. "I'm not sure anything will actually help."
+3. "I'm worried about the cost."
+4. "I'm worried I won't stick with it."
+5. "I feel like I should be able to do this myself."
+6. "I'm not sure I'm ready to let go."
+7. "Nothing. I'm ready to work on this."
+Unscored; use stable objection identifiers for personalisation, not answer text as the routing key. Self-reliance reflects the September customer research. Keep result/offer recommendations grounded in assessment answers; never change them based on willingness to buy. Final mobile fit and backend/CRM mapping remain to be tested. No live changes.
