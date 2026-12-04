@@ -15,10 +15,10 @@ Last updated: 4 Dec 2026.
 | First-party tracking | Google Apps Script backend → V4 sheet, tab "V4 Journey Events" | Verified in code | Cookie-free page visits plus UTMs, referrer and landing page per browser tab. |
 | Google Search Console | — | Blocked | Needs Onye (see section 6). |
 | OpenSEO | project `eb9e0960-e304-4a96-87ee-98af5bc37e9b` | Blocked | Behind Onye's login. Connect after Search Console is verified. |
-| TikTok @dontsleepwithavoidantmen | — | Not connected | Short link `/tiktok/` is live. |
-| Instagram @yourmindstory | — | Not connected | Short link `/instagram/` is live. |
-| Facebook page | — | Not connected | Short link `/facebook/` is live. |
-| YouTube | — | Not connected | Short link `/youtube/` is live. |
+| Blotato (publishing + analytics) | Connected to Claude | Verified 4 Dec | Accounts: Facebook page "Don't Sleep With Avoidant Men" (60409), Instagram @yourmindstory (82468), TikTok **@onye.yourmindstory** (65774), YouTube "Don't sleep with avoidant men (Your Mind Story \| CBT Hypnotherapy)" (54958). Analytics available for Instagram and Facebook; TikTok views only. |
+| TikTok @dontsleepwithavoidantmen (main, ~25K) | — | Not in Blotato | Blotato posts to @onye.yourmindstory, a different account. Confirm which is the main one. |
+| Publer | Connected | Blocked | Its API needs the Business plan. Not upgraded (no purchases without approval). |
+| Blotato DM automations | Instagram 38488, Facebook 38489 | Active | "QUIZ" comment/DM → button to `yourmindstory.co.uk/assessment/` with **no source label**. |
 | Stan Store | stan.store/Yourmindstory | — | Short link `/stan/` is live. Stan's own fixes are in implementation-tracker.md (B1–B3). |
 
 ## 2. Social → website tracking (how it works now)
@@ -39,6 +39,14 @@ Tested in code on 4 Dec: the labels survive every redirect (short link → /asse
 For a specific post, add a campaign: `yourmindstory.co.uk/tiktok?utm_campaign=post-name`.
 
 Journey: social → short link → assessment → result → Stan checkout (£117 Return to Yourself) → purchase. The website records everything up to the Stan click. The purchase itself is recorded in Stan, plus the Stan → Brevo/Sheets sync.
+
+### Social tracking gaps found 4 Dec
+
+- **S1.** Recent captions link to `yourmindstory.co.uk/assessment` or `/quiz.html` directly, not the short links. Instagram and TikTok in-app browsers often send no referrer, so these visits show as "direct" in GA4 and the first-party sheet. Fix for new posts: use `/tiktok`, `/instagram`, `/facebook`, or add `?utm_campaign=post-name`.
+- **S2.** Both QUIZ DM automations send `/assessment/` with no label. Proposed button URLs (awaiting Onye's yes):
+  - Instagram: `https://yourmindstory.co.uk/assessment/?utm_source=instagram&utm_medium=dm&utm_campaign=quiz_comment`
+  - Facebook: `https://yourmindstory.co.uk/assessment/?utm_source=facebook&utm_medium=dm&utm_campaign=quiz_comment`
+- **S3.** Example, last 30 days: Instagram reel "three ways a relationship with an avoidant man ends" reached 401K views and 167K accounts, but the Instagram QUIZ automation shows 5 runs in its last-24h stats. Worth checking that the trigger fires on reels (Blotato shows 1 failed run).
 
 ## 3. Technical audit — 4 Dec 2026 (whole repo, 105 HTML pages)
 
@@ -65,6 +73,7 @@ Found, not changed (needs a decision):
 - **O3.** `calm-the-spiral.html`, `no-contact-reset.html` and `reset-bundle.html` are indexable but have no meta description and no H1. They are not in the sitemap. Decide: keep and complete them, or add `noindex`.
 - **O4.** `start/` and `assessment-v3-landing.html` repeat the assessment landing content and are indexable. Point their canonical to `/quiz-landing-page.html` once the September Retest ends; left alone so the experiment isn't touched.
 - **O5.** Search Console verification can be done with an HTML file or meta tag, which is why it's possible from this repo. See section 6.
+- **O7. Cookie consent: outstanding compliance item.** Owner decision 4 Dec: leave as is for now. See O1.
 - **O6.** Consultation landing page: not built. It needs the Customer Journey v1.0 document, which isn't in Drive or the chat.
 
 Lighthouse (from Onye, 4 Dec, homepage): mobile performance 76, accessibility 92, SEO 100. Hero images are already served as AVIF/WebP.
