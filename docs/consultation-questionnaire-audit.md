@@ -43,3 +43,12 @@ Further strengthening should focus on response accuracy, concrete language, easy
 
 ## Decision 03 — Relationship context and written reflection (owner approved 4 Dec 2026, 21:01)
 Retain relationship status prompt and all three existing answer choices. Retain "What is this costing you right now?" and "A sentence or two is enough." Required written response retained for now (90 of 91 starter sessions with openresponse view recorded openresponse progress in the December retest audit; directional evidence). Change button "Continue to My Result" to "Continue" to avoid promising immediate results while further steps remain. Neither answer contributes to scored assessment. Keep free text in authorised first-party records only, not third-party analytics. Master/Bill/Exposure Ninja editorial review accepted; final usability and privacy checks pending. No live changes.
+
+
+## Decision 04 — Readiness segmentation (owner approved 4 Dec 2026, 21:03)
+Retain prompt "Which of these feels most true for you right now?" Replace four answer labels, in order:
+1. "I'm still trying to understand him and why he behaves the way he does." -> Ashley
+2. "I understand the pattern, but I want to stop feeling the way I do." -> Bailey
+3. "I'm ready to work on myself and start breaking my own patterns." -> Charlie
+4. "I know something needs to change, but I'm not sure where to start." -> Bailey with hesitant flag.
+Readiness is unscored; never changes the four pattern scores or clinical interpretation. Preserve stable segment identifiers rather than depend on text strings; reconcile backend/MailerLite mapping and test all four routes before release. These are proposed communication segments, not validated psychological classifications. Master, Bill and Exposure Ninja editorial audit accepted. Question placement remains to be decided. No live changes.
