@@ -14,11 +14,11 @@ Last updated: 4 Dec 2026.
 | Microsoft Clarity | project `xl81ev553e` | Verified in code | Loaded by the same script. |
 | First-party tracking | Google Apps Script backend → V4 sheet, tab "V4 Journey Events" | Verified in code | Cookie-free page visits plus UTMs, referrer and landing page per browser tab. |
 | Google Search Console | Property `https://yourmindstory.co.uk/` (URL prefix), owner yourmindstory.co.uk@gmail.com | Verified 4 Dec 19:55 | HTML file method: `/googledacfb64885c184d4.html`. **Never delete this file.** Sitemap submitted 4 Dec, status Success, 22 pages discovered. |
-| OpenSEO | project `eb9e0960-e304-4a96-87ee-98af5bc37e9b` | Blocked | Sign-in page (Google / ChatGPT / email). Needs Onye to say which login she used. |
+| OpenSEO | project `eb9e0960-e304-4a96-87ee-98af5bc37e9b` | Connected by Onye 4 Dec | Search Console linked (Onye signed in with ChatGPT). Claude's browser is not signed in, so keyword volumes still need Onye to sign that browser in or export them. |
 | Blotato (publishing + analytics) | Connected to Claude | Verified 4 Dec | Accounts: Facebook page "Don't Sleep With Avoidant Men" (60409), Instagram @yourmindstory (82468), TikTok **@onye.yourmindstory** (65774), YouTube "Don't sleep with avoidant men (Your Mind Story \| CBT Hypnotherapy)" (54958). Analytics available for Instagram and Facebook; TikTok views only. |
-| TikTok @dontsleepwithavoidantmen (main, ~25K) | — | Not in Blotato | Blotato posts to @onye.yourmindstory, a different account. Confirm which is the main one. |
+| TikTok | @onye.yourmindstory tracked via Blotato (Onye's choice 4 Dec) | Connected | @dontsleepwithavoidantmen is not connected to Blotato; to track it too, Onye connects it in Blotato → Accounts. |
 | Publer | Connected | Blocked | Its API needs the Business plan. Not upgraded (no purchases without approval). |
-| Blotato DM automations | Instagram 38488, Facebook 38489 | Active | "QUIZ" comment/DM → button to `yourmindstory.co.uk/assessment/` with **no source label**. |
+| Blotato DM automations | Instagram 38488, Facebook 38489 | Verified 4 Dec 20:01 | "QUIZ" comment/DM → button now `/assessment/?utm_source=instagram\|facebook&utm_medium=dm&utm_campaign=quiz_comment`. Same message, same landing page, still active. The labels pass through the /assessment/ redirect (checked in code). |
 | Stan Store | stan.store/Yourmindstory | — | Short link `/stan/` is live. Stan's own fixes are in implementation-tracker.md (B1–B3). |
 
 ## 2. Social → website tracking (how it works now)
@@ -43,10 +43,8 @@ Journey: social → short link → assessment → result → Stan checkout (£11
 ### Social tracking gaps found 4 Dec
 
 - **S1.** Recent captions link to `yourmindstory.co.uk/assessment` or `/quiz.html` directly, not the short links. Instagram and TikTok in-app browsers often send no referrer, so these visits show as "direct" in GA4 and the first-party sheet. Fix for new posts: use `/tiktok`, `/instagram`, `/facebook`, or add `?utm_campaign=post-name`.
-- **S2.** Both QUIZ DM automations send `/assessment/` with no label. Proposed button URLs (awaiting Onye's yes):
-  - Instagram: `https://yourmindstory.co.uk/assessment/?utm_source=instagram&utm_medium=dm&utm_campaign=quiz_comment`
-  - Facebook: `https://yourmindstory.co.uk/assessment/?utm_source=facebook&utm_medium=dm&utm_campaign=quiz_comment`
-- **S3.** Example, last 30 days: Instagram reel "three ways a relationship with an avoidant man ends" reached 401K views and 167K accounts, but the Instagram QUIZ automation shows 5 runs in its last-24h stats. Worth checking that the trigger fires on reels (Blotato shows 1 failed run).
+- **S2.** Done 4 Dec 20:01 (approved by Onye): both QUIZ automations now carry source labels.
+- **S3.** Checked: the Instagram QUIZ automation fires normally — 50+ completed runs between 25 Nov and 4 Dec. One failed run on 4 Dec 02:30: Instagram said the comment no longer existed (deleted by the commenter). No fix needed.
 
 ## 3. Technical audit — 4 Dec 2026 (whole repo, 105 HTML pages)
 
