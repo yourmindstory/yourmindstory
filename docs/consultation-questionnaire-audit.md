@@ -29,3 +29,13 @@ Preserve eight scored questions provisionally and recommend minimal Q7 neutraliz
 - Exposure Ninja transcripts, video 3 CLOSER: ease improves by removing a redundant action; lure/result consistent with preceding page; credibility, objections and social proof already handled on landing page and need not be repeated within a neutral scored questionnaire. Video 4: single page objective, concise copy and layout-aware writing.
 - Editorial acceptance: approved. Do not finalise displayed question count until readiness/barrier placement decided. Keep no-diagnosis scope and no right/wrong answers guidance accessible; final screen fit, focus/back behavior, reduced motion and event deduplication need browser tests. Record quiz_start once on entering Q1; preserve separate landing CTA events, UTMs and session attribution. No change to scoring, live test or consent.
 - Implementation pending consolidated staging changes. Next review: scored-question neutrality and answer-choice coverage. 
+
+
+## Decision 02 — Scored question wording and answer coverage (owner agreed 4 Dec 2026, 20:57)
+Retain Q1, Q3, Q5, Q6 and Q8 verbatim, plus all unmodified options. Approved changes:
+- Q2, score 0 answer: "I either stay settled or settle again pretty quickly."
+- Q4, score 0 answer: "I rarely get pulled in, or I can move on fairly easily."
+- Q7 prompt: "How connected do you feel to yourself compared with before this relationship or situation began?"
+These replace only the specified text. Keep score indices, stage keys, question order and other answers unchanged. For Q2 and Q4 the approved single sentence replaces the original title and description together; do not duplicate the text.
+Audit: master alignment retained; Bill's small-commitment/customer-centred approach supported; Exposure Ninja readability improved; neutrality and answer coverage improved. These are editorial judgments, not clinical validation or demonstrated conversion lift.
+Further strengthening should focus on response accuracy, concrete language, easy answer selection and mobile readability, not making questions more emotionally loaded or steering users toward high scores. Any new wording must be separately approved. Test all answer paths, scoring parity, accessibility, mobile screen fit and existing tracking in staging. No live changes.
