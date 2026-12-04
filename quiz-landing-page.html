@@ -22,7 +22,7 @@ h1,h2,h3,.hook,.cred,.btn,.quote{overflow-wrap:anywhere}.scope-note{margin:0 aut
 <p>Answer a few questions to see how an avoidant or inconsistent relationship is affecting you and where to start.</p>
 <div class="cta"><a class="btn" id="ctaTop" href="/september-retest/quiz.html">Find out where to start</a><div class="small micro">Free · Personalised results</div></div>
 <div class="practitioner"><picture><source srcset="/assets/img/onye-portrait.avif" type="image/avif"><source srcset="/assets/img/onye-portrait.webp" type="image/webp"><img alt="" width="56" height="62" src="/assets/img/onye-portrait.jpg"></picture><div class="cred"><strong>Onye</strong><div>Cognitive Behavioural Hypnotherapist, Dip.<br>Federation of Holistic Therapists</div></div></div>
-</div><picture><source srcset="/assets/img/onye-hero.avif" type="image/avif"><source srcset="/assets/img/onye-hero.webp" type="image/webp"><img alt="Onye, founder of Your Mind Story, standing against a sage wall" class="heroimg" width="941" height="1416" src="/assets/img/onye-hero.jpg" decoding="async"></picture></div></section>
+</div><picture><source media="(max-width:800px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><source srcset="/assets/img/onye-hero.avif" type="image/avif"><source srcset="/assets/img/onye-hero.webp" type="image/webp"><img alt="Onye, founder of Your Mind Story, standing against a sage wall" class="heroimg" width="941" height="1416" src="/assets/img/onye-hero.jpg" decoding="async"></picture></div></section>
 <section class="proof"><div class="wrap"><h2>What resonated most about your results?</h2><blockquote class="quote">“That I understand the cycle but still feel stuck in it.”<cite>Amani</cite></blockquote></div></section>
 <section class="story"><div class="wrap"><h2>Understanding the cycle isn't the same as breaking it.</h2><div class="rule"></div><p>Think about how much time you've spent trying to understand him.</p><p>Why he pulls away. Why he comes back. Why he behaves the way he does.</p><p><strong>Imagine redirecting even half of that time and energy into yourself.</strong></p><p>Imagine having your peace of mind back. Being able to concentrate, trust yourself and enjoy your life without your happiness depending on what someone else does next.</p><p>What no one is telling you is that you don't need to figure them out to get yourself back.</p></div></section>
 <section class="proof"><div class="wrap"><h2>How did your results change how you saw your situation?</h2><blockquote class="quote">“That I’m not imagining things.”<cite>Amani</cite></blockquote></div></section>
@@ -35,6 +35,7 @@ h1,h2,h3,.hook,.cred,.btn,.quote{overflow-wrap:anywhere}.scope-note{margin:0 aut
   for (var id of ['ctaTop','ctaBottom']){
     var a=document.getElementById(id), destination=new URL(a.href,location.href);
     keys.forEach(function(k){if(incoming.has(k))destination.searchParams.set(k,incoming.get(k));});
+    if(!incoming.has('yms_ref')){try{var rh=document.referrer?new URL(document.referrer).hostname:'';if(rh&&rh.indexOf('yourmindstory')===-1)destination.searchParams.set('yms_ref',rh);}catch(e){}}
     a.href=destination.pathname+destination.search;
   }
 })();
