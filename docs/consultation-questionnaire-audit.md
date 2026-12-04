@@ -113,3 +113,22 @@ Approved five refinements from the preceding audit, together with the earlier ow
 ## Decision 10 — Customer segmentation (owner approved 4 Dec 2026, 22:00)
 One audience, three working avatars and four communication segments. Q11 stable mapping: Ashley = still trying to understand him; Bailey = understands the pattern but wants to change how she feels; Charlie = ready to work on herself; Bailey with hesitant flag = knows something needs to change but unsure where to start. Preserve the exact approved Q11 answer wording in Decision 04. These are self-reported communication states, not permanent personality types, diagnoses or measures of purchase intent. One results-page framework, four readiness-specific bridges, three core consented nurture sequences with a conditional hesitant-Bailey variant. Q1–8 determine pattern profile, Q9 relationship context, Q10 personal cost, Q11 communication state, Q12 independently identifies primary objection; neither relationship status nor readiness determines product eligibility or changes scoring. Everyone enrolling in Return to Yourself starts Quiet the Alarm. Do not automatically divert Ashley/hesitant respondents to lower offers. Allow state changes based on explicit later responses; do not infer readiness from a click alone. No marketing sequence for results-only consent; purchase/unsubscribe suppress sales nurture.
 Evidence: master v1.9 planning record (103 historic opt-ins grouped 38/46/19; not independently reconstructed here); December 1–4 snapshot 71 distinct non-marked-test submission IDs, 63 recorded legacy readiness answers: Ashley 6, Bailey 27, Charlie 23, hesitant 7, missing 8. Of 23 Charlies, 18 reported a barrier and 12 selected hope he changes or not ready to let go. September 21-person audit and Bill's 24 Sep transcript support separating objections from readiness; Exposure Ninja supports customer language, objection relevance and a single primary conversion objective. Exact four-segment implementation is our editorial decision, not a consultant prescription or proven uplift. New wording untested. Next review: four readiness bridges using locked copy baseline, then seven objection blocks. Verify CRM stable mapping, consent, segment changes, missing/legacy values and all combinations in staging. No live changes.
+
+
+## Decision 11 — Desired-progress question (owner accepted for testing, 4 Dec 2026)
+Insert after the written cost question and before the existing awareness/readiness question. Unscored, single primary preference; independent of pattern scoring, relationship circumstances, eligibility, and objection. Preserve stable question IDs; final visible numbering to be updated when questionnaire sequence is approved.
+
+Prompt: What do you want most right now?
+Instruction: Choose the one that matters most to you.
+- To understand what happened between us.
+- To have my peace of mind back.
+- To stop constantly thinking about him.
+- To trust myself and my decisions again.
+- To stop feeling like I have to chase or prove my worth.
+- To feel like myself again.
+- To have a healthier relationship with him.
+- To be able to move on from him.
+- Something else.
+- I'm not sure yet.
+
+Research basis: first-pass VOC scan across six datasets (1,785 usable written response records, not unique people; keyword-based); 822 historical May–July master respondents with variable question coverage; 828 deduplicated V3/V4 contacts with historical belief and desired outcome answers; 193 V2/retest contacts with readiness and barrier responses. Historical field misalignments and changing question wording limit comparison. Cartier transcript supplies the identity aspiration (not evidence of causal relationship outcomes); owner directs use of existing Jan and Nurcan buyer evidence rather than waiting for new interviews. Exact buyer decision evidence incomplete; do not invent motivations. Thirteen positive-value matched V3/V4 orders are too few to infer reliable purchase drivers. Keep a neutral partner/relationship goal option; do not promise changing him, conflate human worth with pursuit, or infer readiness from desired outcome. Options overlap naturally; validate comprehension and completion impact before rollout. Other and unsure must not default to a particular motivation. No new live change. Next: audit existing awareness/readiness question for mixed constructs and ambiguous overlaps; preserve existing segmentation until separately approved. Then audit obstacle question, integrate personalisation rules, test end-to-end.
