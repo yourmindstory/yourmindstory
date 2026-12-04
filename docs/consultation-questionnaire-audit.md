@@ -69,3 +69,17 @@ Unscored; use stable objection identifiers for personalisation, not answer text 
 
 ## Decision 06 — Question order (owner approved 4 Dec 2026, 21:15)
 Approved sequence: Q1–Q8 scored assessment, Q9 relationship context, Q10 written reflection, Q11 readiness, Q12 barrier, then name/email and consent, followed immediately by personalised results after successful submission. Remove separate introduction as approved in Decision 01. Readiness and barrier remain unscored. Display question progress honestly as 1–12; do not count lead capture as a scored question. Do not promise that the result is ready before all questions are complete. Persist readiness/barrier together with the lead submission using tested backend mapping and idempotent save/retry, rather than depending on the old post-capture insight screen. Preserve result-only versus marketing consent distinction. No cookie changes. Measure completion, lead capture, result views and conversion against the existing retest; moving two questions before lead capture may reduce leads and is not a proven uplift. Master/Bill/Exposure Ninja editorial audit accepted. Implementation and integration tests pending; no live changes.
+
+
+## Decision 07 — Lead capture and consent (agreed direction, 4 Dec 2026, 21:19)
+Headline: "Your personalised results are ready."
+Body: "Enter your details to see your results and find out where to start."
+Fields: First name; Email address.
+Prompt: "What would you like me to send you?"
+Option 1: "My results and ongoing support"
+Description (when free community is ready): "Send me my results, helpful tools, guidance and an invitation to the free Your Mind Story community. I can unsubscribe at any time."
+Fallback until the free community and invitation flow are verified: "Send me my results, helpful tools and guidance from Your Mind Story. I can unsubscribe at any time."
+Option 2: "Just my results, please"
+Description: "Send me my personalised results only."
+CTA: "Show me my results".
+Neither choice preselected; result delivery is independent of marketing permission. Results immediately follow successful submission. Link the privacy policy; do not make unverified absolute privacy promises. Distinguish the free community from paid programme community/support. Remove obsolete Bootcamp language. MailerLite consent recording, result delivery, free-community readiness and integration tests remain release gates. No live changes.
