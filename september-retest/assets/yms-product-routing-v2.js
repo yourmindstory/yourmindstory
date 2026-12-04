@@ -76,7 +76,7 @@
 
   var SELF_GUIDED = {
     name: "Complete Self-Guided Journey",
-    url: "https://stan.store/Yourmindstory/p/complete-selfguided-journey"
+    url: "https://stan.store/Yourmindstory/p/return-to-yourself-eli637kx"
   };
   var BARE_MINIMUM = "https://stan.store/YourMindStory/p/the-bare-minimum";
   var BOOTCAMP = "https://payhip.com/b/ZhPkp";
