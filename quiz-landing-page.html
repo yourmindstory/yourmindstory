@@ -1,79 +1,41 @@
-<!DOCTYPE html>
-<html lang="en-GB">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Quiz | Your Mind Story</title>
-<meta name="description" content="Where is this cycle affecting you most? Take the free quiz to find out which part of the pattern is showing up most strongly for you right now.">
-<meta name="robots" content="index, follow">
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- STAGING ONLY. Keep off main until release checklist signed off. No live analytics. CTA target is the existing retest questionnaire for routing tests, not final engine approval. -->
+<meta name="robots" content="noindex,nofollow"><title>Free Relationship Anxiety Quiz | Your Mind Story</title><meta name="description" content="Has an avoidant or inconsistent relationship left you anxious, overthinking or doubting yourself? Get free personalised results and find out where to start.">
 <link rel="canonical" href="https://yourmindstory.co.uk/quiz-landing-page.html">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/yms-quiz-shared.css">
-<script src="assets/yms-quiz-shared.js?v=20260910-rec2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Your Mind Story"><meta property="og:locale" content="en_GB"><meta property="og:title" content="Free Relationship Anxiety Quiz | Your Mind Story"><meta property="og:description" content="Has an avoidant or inconsistent relationship left you anxious, overthinking or doubting yourself? Get free personalised results and find out where to start."><meta property="og:url" content="https://yourmindstory.co.uk/quiz-landing-page.html"><meta property="og:image" content="https://yourmindstory.co.uk/assets/img/onye-hero.jpg"><meta property="og:image:alt" content="Onye, Cognitive Behavioural Hypnotherapist"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Free Relationship Anxiety Quiz | Your Mind Story"><meta name="twitter:description" content="Has an avoidant or inconsistent relationship left you anxious, overthinking or doubting yourself? Get free personalised results and find out where to start.">
 <style>
-
-    /* ---- reskin: shared brand chrome (added by site consistency pass) ---- */
-    .navbar{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #e6e0d0;background:var(--cream, #F6F2E9);max-width:100%;}
-    .navbar .logo{font-family:'Fraunces',serif;font-weight:600;font-size:0.9375rem;color:var(--ink, #24231F);text-decoration:none;letter-spacing:.02em;}
-    .navbar .navlinks{display:none;gap:22px;font-size:0.7812rem;color:#5c584d;}
-    .navbar .navlinks a,.navbar .navlinks span{text-decoration:none;color:inherit;}
-    .navbar .navlinks a{color:var(--ink, #24231F);font-weight:600;}
-    @media(min-width:768px){.navbar .navlinks{display:flex;}}
-    .footer{padding:28px 20px;font-size:0.7188rem;color:#7a766a;background:var(--sage-soft, #DCE4D6);text-align:center;}
-    .footer a{color:inherit;text-decoration:underline;}
-
-</style>
-</head>
-<body>
-  <div class="navbar">
-    <a class="logo" href="index.html">YOUR MIND STORY</a>
-    <div class="navlinks"><a href="/assessment">Quiz</a><a href="why-this-works.html">Why This Works</a><a href="about.html">About</a><a href="success-stories.html">Success Stories</a></div>
-  </div>
-<div class="wrap">
-  <div class="brand">Your Mind Story</div>
-  <div class="card">
-    <span class="result-tag">Free Quiz</span>
-    <h1 style="font-size:1.75rem;">Where is this cycle affecting you most?</h1>
-    <p>If an avoidant relationship has left you feeling on edge, checking, second-guessing yourself or losing yourself in it, this quiz will show you which part of the cycle is showing up most strongly right now.</p>
-
-    <div class="cta-row" style="margin-top:24px;">
-      <a class="btn-cta" href="/assessment" id="ctaTop">Take the Free Quiz</a>
-      <span class="cta-microcopy">Free | Takes a few minutes | Personalised result</span>
-    </div>
-
-    <div class="divider"></div>
-
-    <p><strong>This is not about figuring him out.</strong></p>
-    <p>You may already understand the pattern. This quiz is about what it is doing to you.</p>
-    <p>You will answer 8 scored questions, then two short context questions. Your result will show the area coming through most strongly in your answers.</p>
-    <p>This quiz does not diagnose you or him.</p>
-
-    <div class="divider"></div>
-
-    <p class="muted" style="margin-bottom:2px;">Created by Onye</p>
-    <p class="muted" style="margin-bottom:2px;">Cognitive Behavioural Hypnotherapist</p>
-    <p class="muted">Your Mind Story</p>
-
-    <div class="divider"></div>
-
-    <h2 style="font-size:1.25rem;">What happens next?</h2>
-    <p>You get your personalised result straight away.</p>
-    <p>If you want me to look at the whole pattern, you can book a free 15-minute Quiz Results Call and I will tell you where I think you need to start.</p>
-
-    <div class="cta-row">
-      <a class="btn-cta" href="/assessment" id="ctaBottom">Take the Free Quiz</a>
-    </div>
-  </div>
-</div>
-
+:root{--ink:#111827;--white:#fff;--sage:#dce4d8;--sage2:#879782;--brass:#9b7a45;--line:#e7e8e6;--muted:#62666d;--soft:#f6f8f5}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--white);color:var(--ink);font-family:"DM Sans",Arial,sans-serif;line-height:1.65}h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.025em;line-height:1.1;margin:0 0 16px}h1{font-size:clamp(2.6rem,4.3vw,4.4rem);letter-spacing:-.045em;font-weight:600}h2{font-size:clamp(1.85rem,3.6vw,2.8rem);font-weight:500}p{margin:0 0 14px}header{border-bottom:1px solid var(--line);background:white}.navin,.wrap{max-width:1120px;margin:auto;padding:0 24px}.navin{height:60px;display:flex;align-items:center}.logo{font-weight:600;letter-spacing:.12em;font-size:.8125rem}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#806137;margin-bottom:12px}.hero{padding:48px 0 38px}.heroGrid{display:grid;grid-template-columns:1.08fr .92fr;gap:60px;align-items:center}.heroimg{width:100%;height:490px;object-fit:cover;object-position:50% 18%;display:block}.hook{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:23px;line-height:1.25;margin-bottom:12px}.hero p{font-size:17px;line-height:1.5}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;background:var(--ink);color:white;border:1px solid var(--ink);font:600 14px "DM Sans",Arial,sans-serif;letter-spacing:.045em;padding:14px 24px;cursor:pointer;text-transform:uppercase;max-width:100%;text-decoration:none;text-align:center}.cta{margin-top:14px}.small{font-size:13px;color:var(--muted)}.micro{margin:7px 0 0}.practitioner{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.practitioner img{width:64px;height:72px;object-fit:cover;object-position:50% 18%;flex:none}.cred strong{font-size:15px}.cred div{font-size:13px;line-height:1.4}.proof,.story,.closing{border-top:1px solid var(--line);padding:38px 0}.proof{background:var(--soft)}.proof h2{font:600 15px "DM Sans",Arial,sans-serif;letter-spacing:0;margin:0 0 12px}.quote{border-left:2px solid var(--brass);padding-left:18px;margin:0;font-family:Fraunces,Georgia,serif;font-size:clamp(1.3rem,2.4vw,1.75rem);line-height:1.4}.quote cite{font:400 13px "DM Sans",Arial,sans-serif;color:var(--muted);display:block;margin-top:8px}.story .wrap,.proof .wrap,.closing .wrap{max-width:800px}.story p{font-size:17px;line-height:1.6}.story p:last-child{margin-bottom:0}.rule{height:1px;background:var(--brass);width:52px;margin:20px 0}.closing{text-align:center}.closing p{font-family:Fraunces,Georgia,serif;font-size:25px;line-height:1.3}.footer{border-top:1px solid var(--line);padding:22px 0;font-size:12px;color:var(--muted);text-align:center}.footer a{color:inherit}.btn:focus-visible,a:focus-visible{outline:3px solid #806137;outline-offset:3px}
+@media(max-width:800px){.navin{height:51px}.navin,.wrap{padding:0 20px}.hero{padding:22px 0 20px}.heroGrid{grid-template-columns:1fr;gap:0}.heroGrid>picture{display:none}.eyebrow{margin-bottom:10px}.hero h1{font-size:clamp(30px,8.3vw,38px);line-height:1.06;margin-bottom:13px}.hook{font-size:20px;line-height:1.25;margin-bottom:10px}.hero p{font-size:16px;line-height:1.46;margin-bottom:10px}.btn{width:100%}.cta{margin-top:12px}.practitioner{margin-top:12px;padding-top:10px;gap:10px}.practitioner img{width:56px;height:62px}.cred div{font-size:12.5px}.proof,.story,.closing{padding:24px 0}.proof h2{font-size:14px}.story p{font-size:16px;line-height:1.55}.closing p{font-size:23px}.micro{margin-top:5px}}
+@media(max-width:350px){.navin{height:45px}.navin,.wrap{padding:0 16px}.hero{padding:17px 0 16px}.hero h1{font-size:29px}.hero p{font-size:15px}.hook{font-size:18px}.eyebrow{margin-bottom:7px}.btn{min-height:50px}.practitioner img{width:48px;height:54px}.cred div{font-size:12px}}
+h1,h2,h3,.hook,.cred,.btn,.quote{overflow-wrap:anywhere}.scope-note{margin:0 auto 8px;padding:0 20px;max-width:680px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header><div class="navin"><span class="logo">YOUR MIND STORY</span></div></header>
+<main><section aria-labelledby="headline" class="hero"><div class="wrap heroGrid"><div>
+<div class="eyebrow">Free online consultation</div>
+<h1 id="headline">Feel like yourself again, whether they're in your life or not.</h1>
+<div class="hook">You know his patterns. But what about yours?</div>
+<p>Find out which of your own patterns you might have been avoiding, so you can become the main character in your own life again.</p>
+<p>Answer a few questions to see how an avoidant or inconsistent relationship is affecting you and where to start.</p>
+<div class="cta"><a class="btn" id="ctaTop" href="/september-retest/quiz.html">Find out where to start</a><div class="small micro">Free · Personalised results</div></div>
+<div class="practitioner"><picture><source srcset="/assets/img/onye-portrait.avif" type="image/avif"><source srcset="/assets/img/onye-portrait.webp" type="image/webp"><img alt="" width="56" height="62" src="/assets/img/onye-portrait.jpg"></picture><div class="cred"><strong>Onye</strong><div>Cognitive Behavioural Hypnotherapist, Dip.<br>Federation of Holistic Therapists</div></div></div>
+</div><picture><source srcset="/assets/img/onye-hero.avif" type="image/avif"><source srcset="/assets/img/onye-hero.webp" type="image/webp"><img alt="Onye, founder of Your Mind Story, standing against a sage wall" class="heroimg" width="941" height="1416" src="/assets/img/onye-hero.jpg" decoding="async"></picture></div></section>
+<section class="proof"><div class="wrap"><h2>What resonated most about your results?</h2><blockquote class="quote">“That I understand the cycle but still feel stuck in it.”<cite>Amani</cite></blockquote></div></section>
+<section class="story"><div class="wrap"><h2>Understanding the cycle isn't the same as breaking it.</h2><div class="rule"></div><p>Think about how much time you've spent trying to understand him.</p><p>Why he pulls away. Why he comes back. Why he behaves the way he does.</p><p><strong>Imagine redirecting even half of that time and energy into yourself.</strong></p><p>Imagine having your peace of mind back. Being able to concentrate, trust yourself and enjoy your life without your happiness depending on what someone else does next.</p><p>What no one is telling you is that you don't need to figure them out to get yourself back.</p></div></section>
+<section class="proof"><div class="wrap"><h2>How did your results change how you saw your situation?</h2><blockquote class="quote">“That I’m not imagining things.”<cite>Amani</cite></blockquote></div></section>
+<section class="closing"><div class="wrap"><p>You don't have to leave him to start feeling like yourself again.</p><a class="btn" id="ctaBottom" href="/september-retest/quiz.html">Find out where to start</a><div class="small micro">Free · Personalised results</div></div></section></main>
+<footer class="footer"><p class="scope-note">Your results are based on your answers and are not a diagnosis.</p><div class="wrap">Your Mind Story · <a href="/privacy.html">Privacy</a></div></footer>
 <script>
-  YMSQuiz.captureAttribution();
-</script>
-  <div class="footer">
-    <div><a href="about.html">About</a> &middot; <a href="success-stories.html">Success Stories</a> &middot; <a href="/assessment">Quiz</a> &middot; <a href="why-this-works.html">Why This Works</a> &middot; <a href="/anxiety-hypnotherapy/">Hypnotherapy for anxiety</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="https://www.tiktok.com/@dontsleepwithavoidantmen" target="_blank" rel="noopener">TikTok</a></div>
-  </div>
-<script src="/assets/yms-consent.js?v=20261001-tracking" defer></script></body>
-</html>
+// Route test only: do not transmit answers, identity or arbitrary query parameters.
+(function(){
+  var incoming=new URLSearchParams(location.search), keys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','yms_ref'];
+  for (var id of ['ctaTop','ctaBottom']){
+    var a=document.getElementById(id), destination=new URL(a.href,location.href);
+    keys.forEach(function(k){if(incoming.has(k))destination.searchParams.set(k,incoming.get(k));});
+    a.href=destination.pathname+destination.search;
+  }
+})();
+</script></body></html>
