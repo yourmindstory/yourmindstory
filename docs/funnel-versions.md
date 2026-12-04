@@ -61,3 +61,6 @@ Deliberate deviations from the original September version (owner-approved):
    kept once, directly above the existing £117 button. Script version ?v=20261203-beliefs.
    Results email sentence change ("which hypnotherapy sessions I'd recommend for you and where I'd suggest you start") is ready
    in the September backend but NOT yet live: needs a new version of the backend deployment (requires the owner's Chrome).
+10. 4 Dec 2026 ~08:18 UK — commit 076f947. Self-Guided £117 button pointed at complete-selfguided-journey, which Stan prices at £149.
+    Now points to return-to-yourself-eli637kx (£117). Script version ?v=20261204-price117. Nothing else in the quiz changed.
+    Homepage and sales page simplified to one flagship offer at ~08:19 UK (commit 4ca69cb). See docs/implementation-tracker.md.
