@@ -81,19 +81,30 @@
       body: JSON.stringify(body), keepalive: true, credentials: 'omit' }).then(function (r) { return r.json(); });
   }
   var TRANSIENT = { busy: 1, server_error: 1 };
+  function bump(q, ids) { // count a failed attempt for the items just tried; give up on an item after MAX_ATTEMPTS
+    return q.filter(function (i) { if (ids[i.body.event_id]) i.attempts = (i.attempts || 0) + 1; return (i.attempts || 0) < MAX_ATTEMPTS; });
+  }
+  // Sends up to 20 queued events per request (one backend lock and write). Items leave the queue only when the backend
+  // confirms them (stored or duplicate) or rejects them as invalid; transient failures keep them for retry.
   function flush() {
     if (inFlight || consentState() !== 'granted' || !C.endpoint) return Promise.resolve();
     var q = queue(); if (!q.length) return Promise.resolve();
     inFlight = true;
-    var item = q[0];
-    return post(item.body).then(function (res) {
-      var q2 = queue();
-      if (res && (res.ok || !TRANSIENT[res.error])) { q2.shift(); stats.sent += res.ok ? 1 : 0; stats.rejected += res.ok ? 0 : 1; if (res.duplicate) stats.duplicates++; }
-      else { q2[0].attempts = (q2[0].attempts || 0) + 1; if (q2[0].attempts >= MAX_ATTEMPTS) q2.shift(); }
-      saveQueue(q2); inFlight = false; return flush();
+    var ids = {}; var batch = q.slice(0, 20).map(function (i) { ids[i.body.event_id] = 1; return i.body; });
+    return post({ action: 'batch', events: batch }).then(function (res) {
+      var q2 = queue(), removed = 0;
+      if (res && res.ok && res.results) {
+        var done = {};
+        res.results.forEach(function (r) {
+          if (r.ok || !TRANSIENT[r.error]) { done[r.event_id] = 1; if (r.ok && !r.duplicate) stats.sent++; if (r.duplicate) stats.duplicates++; if (!r.ok) stats.rejected++; }
+        });
+        q2 = q2.filter(function (i) { if (done[i.body.event_id]) { removed++; return false; } return true; });
+      } else { q2 = bump(q2, ids); stats.failures++; }
+      saveQueue(q2); inFlight = false;
+      if (removed && q2.length) return flush();
+      if (q2.length) scheduleRetry();
     }, function () {
-      var q2 = queue(); if (q2[0]) { q2[0].attempts = (q2[0].attempts || 0) + 1; if (q2[0].attempts >= MAX_ATTEMPTS) q2.shift(); }
-      saveQueue(q2); inFlight = false; stats.failures++; scheduleRetry();
+      saveQueue(bump(queue(), ids)); inFlight = false; stats.failures++; scheduleRetry();
     });
   }
   function scheduleRetry() { if (retryTimer) return; retryTimer = w.setTimeout(function () { retryTimer = null; flush(); }, 15000); }

@@ -12,7 +12,7 @@
  */
 
 var V5_FUNNEL_VERSION = 'V5-2026-12';
-var V5_BUILD_ID = 'v5-g2-20261206';
+var V5_BUILD_ID = 'v5-g3a-20261206';
 
 // Workbooks this project must never write to while in staging (production V4) or ever (V3 history).
 var V5_V4_PROD_SHEET_ID_ = '1jO33mGOLAwxDuBxsEsJMsxW5ONa78rgjkMmlAqsZoGM';
@@ -83,6 +83,7 @@ function v5Handle_(body) {
   var action = String((body && body.action) || '');
   try {
     if (action === 'event') return v5RecordEvent_(body);
+    if (action === 'batch') return v5RecordBatch_(body);
     if (action === 'submit') return v5RecordSubmission_(body);
     return v5Fail_(action, 'unknown_action', 'Unsupported action');
   } catch (err) {
@@ -92,7 +93,7 @@ function v5Handle_(body) {
 
 /* ---------------------------------------------------------------- events */
 
-function v5RecordEvent_(b) {
+function v5EventRow_(b, now) {
   var name = String(b.event_name || '');
   if (V5_EVENT_NAMES.indexOf(name) === -1) throw v5Err_('bad_event_name', 'Unknown event_name');
   var eventId = v5Id_(b.event_id, 'event_id', true);
@@ -101,40 +102,76 @@ function v5RecordEvent_(b) {
   var submissionId = v5Id_(b.submission_id, 'submission_id', false);
   var touch = v5Touch_(b.touch || {});
   var p = b.props || {};
-  var now = v5Now_();
-
-  return v5WithLock_(function() {
-    var ss = v5Book_();
-    var events = v5Tab_(ss, V5_TABS.EVENTS);
-    if (v5Exists_(events, eventId)) return {ok:true, duplicate:true, event_id:eventId, journey_id:journeyId, funnel_version:V5_FUNNEL_VERSION};
-    v5EnsureJourney_(ss, journeyId, eventId, b.first_touch ? v5Touch_(b.first_touch) : touch, now);
-    v5Append_(events, {
-      event_id:eventId, received_utc:now, client_ts_utc:v5IsoOrBlank_(b.client_ts_utc),
-      funnel_version:V5_FUNNEL_VERSION, build_id:V5_BUILD_ID, env:v5Env_(), is_test:v5IsTest_(b),
-      journey_id:journeyId, session_id:sessionId, submission_id:submissionId, event_name:name,
-      page_path:v5Path_(b.page_path), question_number:v5IntOrBlank_(p.question_number, 1, 13),
-      cta_placement:v5NoPii_(p.cta_placement, 40), product:v5NoPii_(p.product, 60),
-      consent_analytics:v5BoolOrBlank_(p.consent_analytics), consent_marketing:v5BoolOrBlank_(p.consent_marketing),
-      touch_source:touch.utm_source, touch_medium:touch.utm_medium, touch_campaign:touch.utm_campaign,
-      touch_content:touch.utm_content, touch_term:touch.utm_term, touch_yms_ref:touch.yms_ref,
-      value_gbp:v5NumOrBlank_(p.value_gbp), detail:v5NoPii_(p.detail, 200)
-    });
-    v5Remember_(eventId);
-    return {ok:true, duplicate:false, event_id:eventId, journey_id:journeyId, funnel_version:V5_FUNNEL_VERSION};
-  });
+  return {eventId:eventId, journeyId:journeyId, jtouch: b.first_touch ? v5Touch_(b.first_touch) : touch, row: {
+    event_id:eventId, received_utc:now, client_ts_utc:v5IsoOrBlank_(b.client_ts_utc),
+    funnel_version:V5_FUNNEL_VERSION, build_id:V5_BUILD_ID, env:v5Env_(), is_test:v5IsTest_(b),
+    journey_id:journeyId, session_id:sessionId, submission_id:submissionId, event_name:name,
+    page_path:v5Path_(b.page_path), question_number:v5IntOrBlank_(p.question_number, 1, 13),
+    cta_placement:v5NoPii_(p.cta_placement, 40), product:v5NoPii_(p.product, 60),
+    consent_analytics:v5BoolOrBlank_(p.consent_analytics), consent_marketing:v5BoolOrBlank_(p.consent_marketing),
+    touch_source:touch.utm_source, touch_medium:touch.utm_medium, touch_campaign:touch.utm_campaign,
+    touch_content:touch.utm_content, touch_term:touch.utm_term, touch_yms_ref:touch.yms_ref,
+    value_gbp:v5NumOrBlank_(p.value_gbp), detail:v5NoPii_(p.detail, 200)
+  }};
 }
 
-function v5EnsureJourney_(ss, journeyId, eventId, touch, now) {
-  var sh = v5Tab_(ss, V5_TABS.JOURNEYS);
-  if (v5Exists_(sh, journeyId)) return false; // first touch is never overwritten
-  v5Append_(sh, {
+function v5JourneyObj_(journeyId, eventId, touch, now) {
+  return {
     journey_id:journeyId, first_seen_utc:now, funnel_version:V5_FUNNEL_VERSION, build_id:V5_BUILD_ID,
     env:v5Env_(), is_test:v5Env_() !== 'production', first_event_id:eventId,
     entry_page:touch.entry_page, landing_path:touch.landing_path, referrer_host:touch.referrer_host,
     utm_source:touch.utm_source, utm_medium:touch.utm_medium, utm_campaign:touch.utm_campaign,
     utm_content:touch.utm_content, utm_term:touch.utm_term, utm_id:touch.utm_id, yms_ref:touch.yms_ref,
     click_id_type:touch.click_id_type, click_id:touch.click_id, device_class:touch.device_class
+  };
+}
+
+function v5RecordEvent_(b) {
+  var now = v5Now_(), x = v5EventRow_(b, now);
+  return v5WithLock_(function() {
+    var ss = v5Book_();
+    var events = v5Tab_(ss, V5_TABS.EVENTS);
+    if (v5Exists_(events, x.eventId)) return {ok:true, duplicate:true, event_id:x.eventId, journey_id:x.journeyId, funnel_version:V5_FUNNEL_VERSION};
+    v5EnsureJourney_(ss, x.journeyId, x.eventId, x.jtouch, now);
+    v5Append_(events, x.row);
+    v5Remember_(x.eventId);
+    return {ok:true, duplicate:false, event_id:x.eventId, journey_id:x.journeyId, funnel_version:V5_FUNNEL_VERSION};
   });
+}
+
+/** Up to 25 events in one request, one lock and one write per tab. Each event is deduplicated by event_id. */
+function v5RecordBatch_(b) {
+  if (!Array.isArray(b.events) || !b.events.length) throw v5Err_('bad_batch', 'events array required');
+  var now = v5Now_();
+  var prepared = b.events.slice(0, 25).map(function(ev) {
+    try { return {p: v5EventRow_(ev || {}, now)}; }
+    catch (e) { return {err: e.code || 'bad_event', id: v5Str_(ev && ev.event_id, 80)}; }
+  });
+  return v5WithLock_(function() {
+    var ss = v5Book_(), events = v5Tab_(ss, V5_TABS.EVENTS), journeys = v5Tab_(ss, V5_TABS.JOURNEYS), errors = v5Tab_(ss, V5_TABS.ERRORS);
+    var seenE = v5ColumnSet_(events), seenJ = v5ColumnSet_(journeys), eRows = [], jRows = [], errRows = [], results = [];
+    prepared.forEach(function(x) {
+      if (x.err) {
+        results.push({event_id:x.id, ok:false, error:x.err});
+        errRows.push(v5RowArr_(V5_TABS.ERRORS, {received_utc:now, env:v5Env_(), action:'batch', error_code:x.err, message:'event rejected'}));
+        return;
+      }
+      var p = x.p;
+      if (seenE[p.eventId]) { results.push({event_id:p.eventId, ok:true, duplicate:true}); return; }
+      seenE[p.eventId] = 1;
+      if (!seenJ[p.journeyId]) { seenJ[p.journeyId] = 1; jRows.push(v5RowArr_(V5_TABS.JOURNEYS, v5JourneyObj_(p.journeyId, p.eventId, p.jtouch, now))); }
+      eRows.push(v5RowArr_(V5_TABS.EVENTS, p.row));
+      results.push({event_id:p.eventId, ok:true, duplicate:false, journey_id:p.journeyId});
+    });
+    v5AppendMany_(journeys, jRows); v5AppendMany_(events, eRows); v5AppendMany_(errors, errRows);
+    return {ok:true, results:results, funnel_version:V5_FUNNEL_VERSION};
+  });
+}
+
+function v5EnsureJourney_(ss, journeyId, eventId, touch, now) {
+  var sh = v5Tab_(ss, V5_TABS.JOURNEYS);
+  if (v5Exists_(sh, journeyId)) return false; // first touch is never overwritten
+  v5Append_(sh, v5JourneyObj_(journeyId, eventId, touch, now));
   return true;
 }
 
@@ -242,6 +279,18 @@ function v5Tab_(ss, name) {
 function v5Append_(sh, obj) {
   var hdr = V5_HEADERS[sh.getName()];
   sh.appendRow(hdr.map(function(h) { return Object.prototype.hasOwnProperty.call(obj, h) && obj[h] !== undefined ? obj[h] : ''; }));
+}
+
+function v5RowArr_(tab, obj) {
+  return V5_HEADERS[tab].map(function(h) { return Object.prototype.hasOwnProperty.call(obj, h) && obj[h] !== undefined ? obj[h] : ''; });
+}
+function v5AppendMany_(sh, rows) {
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+}
+function v5ColumnSet_(sh) {
+  var set = {}, n = sh.getLastRow() - 1;
+  if (n > 0) sh.getRange(2, 1, n, 1).getValues().forEach(function(r) { set[String(r[0])] = 1; });
+  return set;
 }
 
 function v5FindRow_(sh, key) {
@@ -450,6 +499,22 @@ function runSelfTests() {
   var noKey = JSON.parse(doPost({postData:{contents:JSON.stringify({action:'event', event_name:'landing_view', event_id:u('e_'), journey_id:jid})}}).getContent());
   check('T11 request without staging key refused', 'forbidden', noKey.error);
   check('T11 nothing stored without key', e2, rows(ev));
+
+  // T12 batch: new events stored in one write, duplicates and invalid items handled per event.
+  var e3 = rows(ev), j3 = rows(jn), bj = u('j_'), b1 = u('e_'), b2 = u('e_');
+  var br = v5Handle_({action:'batch', events:[
+    {event_name:'question_view', event_id:b1, journey_id:bj, props:{question_number:1}, first_touch:{utm_source:'facebook'}},
+    {event_name:'question_answer', event_id:b2, journey_id:bj, props:{question_number:1}},
+    {event_name:'question_view', event_id:b1, journey_id:bj},
+    {event_name:'not_allowed', event_id:u('e_'), journey_id:bj}]});
+  check('T12 batch ok', true, br.ok);
+  check('T12 two new rows', e3 + 2, rows(ev));
+  check('T12 in-batch duplicate flagged', true, br.results[2].duplicate);
+  check('T12 invalid item rejected', 'bad_event_name', br.results[3].error);
+  check('T12 one journey row for batch', j3 + 1, rows(jn));
+  var br2 = v5Handle_({action:'batch', events:[{event_name:'question_view', event_id:b2, journey_id:bj}]});
+  check('T12 replayed batch is duplicate', true, br2.results[0].duplicate);
+  check('T12 no rows from replay', e3 + 2, rows(ev));
 
   v5Tab_(ss, V5_TABS.TESTS).getRange(v5Tab_(ss, V5_TABS.TESTS).getLastRow() + 1, 1, out.length, 6).setValues(out);
   var fails = out.filter(function(r) { return r[5] !== 'PASS'; }).length;
