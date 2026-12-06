@@ -12,7 +12,7 @@
  */
 
 var V5_FUNNEL_VERSION = 'V5-2026-12';
-var V5_BUILD_ID = 'v5-g1-20261206';
+var V5_BUILD_ID = 'v5-g2-20261206';
 
 // Workbooks this project must never write to while in staging (production V4) or ever (V3 history).
 var V5_V4_PROD_SHEET_ID_ = '1jO33mGOLAwxDuBxsEsJMsxW5ONa78rgjkMmlAqsZoGM';
@@ -71,6 +71,11 @@ function doPost(e) {
   var body;
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (err) { return v5Json_(v5Fail_('parse', 'bad_json', 'Body is not JSON')); }
+  // Restricted staging: every web request must carry the staging key (script property, never committed).
+  var key = PropertiesService.getScriptProperties().getProperty('V5_STAGING_KEY');
+  if (v5Env_() !== 'production' && (!key || String(body.staging_key || '') !== key)) {
+    return v5Json_(v5Fail_(String(body.action || ''), 'forbidden', 'Staging key required'));
+  }
   return v5Json_(v5Handle_(body));
 }
 
@@ -337,6 +342,15 @@ function setupStaging() {
   return ss.getId();
 }
 
+/** Staging only: creates the staging access key once. Read it from the execution log; never commit it. */
+function setStagingKey() {
+  if (v5Env_() === 'production') throw new Error('Staging only');
+  var props = PropertiesService.getScriptProperties();
+  var key = props.getProperty('V5_STAGING_KEY');
+  if (!key) { key = 'sk_' + Utilities.getUuid().replace(/-/g, ''); props.setProperty('V5_STAGING_KEY', key); }
+  Logger.log('V5 staging key: ' + key);
+}
+
 /* ----------------------------------------------------------------- tests */
 
 /** Synthetic self-tests against the staging workbook. Writes results to "V5 Funnel Test Log". */
@@ -430,6 +444,12 @@ function runSelfTests() {
   check('T10 out-of-range answer rejected', 'bad_answer', inv.error);
   check('T10 no row stored', r1, rows(rs));
   check('T10 all rows marked test in staging', true, row[H.indexOf('is_test')]);
+
+  // T11 restricted staging: web requests without the staging key are refused and store nothing.
+  var e2 = rows(ev);
+  var noKey = JSON.parse(doPost({postData:{contents:JSON.stringify({action:'event', event_name:'landing_view', event_id:u('e_'), journey_id:jid})}}).getContent());
+  check('T11 request without staging key refused', 'forbidden', noKey.error);
+  check('T11 nothing stored without key', e2, rows(ev));
 
   v5Tab_(ss, V5_TABS.TESTS).getRange(v5Tab_(ss, V5_TABS.TESTS).getLastRow() + 1, 1, out.length, 6).setValues(out);
   var fails = out.filter(function(r) { return r[5] !== 'PASS'; }).length;
