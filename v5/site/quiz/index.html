@@ -246,12 +246,9 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
   }
 
   function renderDone(){
-    // STAGING ONLY: the personalised results experience is G3B and not built yet. Not customer-facing copy.
+    // G3B: the saved result is shown on the personalised results page (secure token link; same link is used for return visits).
     progress(13);
-    var s = el('section', 'step active staging'); s.setAttribute('data-v5-staging-result', '');
-    s.appendChild(el('p', null, '[STAGING] Submission saved. Results page = G3B.'));
-    s.appendChild(el('p', null, 'recommended_product: ' + st.submitted.product + ' | qualifying: ' + (st.submitted.stages.join(' > ') || 'none')));
-    root.replaceChildren(s);
+    location.replace('/v5/results/?r=' + encodeURIComponent(st.submitted.token));
   }
 
   function render(){

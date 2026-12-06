@@ -116,7 +116,8 @@
       if (props && props[k] !== undefined) p[k] = typeof props[k] === 'number' ? props[k] : clean(props[k], k === 'detail' ? 200 : 60);
     });
     p.consent_analytics = consentState() === 'granted';
-    return { action: 'event', event_name: name, event_id: rid('e_'), journey_id: journey.journey_id, session_id: session,
+    var sub = props && /^[A-Za-z0-9_-]{8,80}$/.test(String(props.submission_id || '')) ? String(props.submission_id) : '';
+    return { action: 'event', event_name: name, event_id: rid('e_'), journey_id: journey.journey_id, session_id: session, submission_id: sub,
       client_ts_utc: nowIso(), page_path: w.location.pathname, props: p, touch: currentTouch || {}, first_touch: journey.first_touch };
   }
   function enqueue(ev) { var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); flush(); }

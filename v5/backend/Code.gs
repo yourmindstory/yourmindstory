@@ -12,7 +12,7 @@
  */
 
 var V5_FUNNEL_VERSION = 'V5-2026-12';
-var V5_BUILD_ID = 'v5-g3a-20261206';
+var V5_BUILD_ID = 'v5-g3b-20261206';
 
 // Workbooks this project must never write to while in staging (production V4) or ever (V3 history).
 var V5_V4_PROD_SHEET_ID_ = '1jO33mGOLAwxDuBxsEsJMsxW5ONa78rgjkMmlAqsZoGM';
@@ -85,6 +85,7 @@ function v5Handle_(body) {
     if (action === 'event') return v5RecordEvent_(body);
     if (action === 'batch') return v5RecordBatch_(body);
     if (action === 'submit') return v5RecordSubmission_(body);
+    if (action === 'result') return v5GetResult_(body);
     return v5Fail_(action, 'unknown_action', 'Unsupported action');
   } catch (err) {
     return v5Fail_(action, err.code || 'server_error', String(err.message || err));
@@ -230,6 +231,24 @@ function v5RecordSubmission_(b) {
     return {ok:true, duplicate:false, submission_id:submissionId, journey_id:journeyId, result_token:token,
       recommended_product:scoring.product, qualifying_stages:scoring.qualifying, funnel_version:V5_FUNNEL_VERSION};
   });
+}
+
+/** Read-only result lookup for the results page and returning results links (opaque token; no email, Q10 or free text returned). */
+function v5GetResult_(b) {
+  var token = String(b.result_token || '');
+  if (!/^r_[0-9a-f]{32}$/.test(token)) throw v5Err_('bad_token', 'Invalid result token');
+  var ss = v5Book_(), sh = v5Tab_(ss, V5_TABS.RESPONSES), H = V5_HEADERS[V5_TABS.RESPONSES];
+  if (sh.getLastRow() < 2) throw v5Err_('not_found', 'Result not found');
+  var col = H.indexOf('result_token') + 1;
+  var hit = sh.getRange(2, col, sh.getLastRow() - 1, 1).createTextFinder(token).matchEntireCell(true).findNext();
+  if (!hit) throw v5Err_('not_found', 'Result not found');
+  var r = sh.getRange(hit.getRow(), 1, 1, H.length).getValues()[0], g = function(k) { return r[H.indexOf(k)]; };
+  var items = {}; for (var i = 1; i <= 8; i++) items['q' + i] = Number(g('q' + i));
+  var scoring = v5Score_(items); // recomputed from stored answers (server/client parity source of truth)
+  return {ok:true, funnel_version:V5_FUNNEL_VERSION, submission_id:g('submission_id'), journey_id:g('journey_id'),
+    first_name:String(g('first_name') || ''), items:items, scores:scoring.scores, qualifying:scoring.qualifying,
+    product:scoring.product, price:scoring.price, q9:String(g('q9') || ''), q11:String(g('q11') || ''),
+    q12:String(g('q12') || ''), q13:String(g('q13') || ''), stored_product:String(g('recommended_product') || '')};
 }
 
 /** Locked V5 scoring: each stage 0-6 (two questions 0-3), qualifies at >=3; sorted by score, ties in programme order. */
@@ -515,6 +534,15 @@ function runSelfTests() {
   var br2 = v5Handle_({action:'batch', events:[{event_name:'question_view', event_id:b2, journey_id:bj}]});
   check('T12 replayed batch is duplicate', true, br2.results[0].duplicate);
   check('T12 no rows from replay', e3 + 2, rows(ev));
+
+  // T13 result lookup by token: answers needed for rendering, never email or free text; bad/unknown tokens refused.
+  var lr = v5Handle_({action:'result', result_token:res.result_token});
+  check('T13 lookup ok', true, lr.ok);
+  check('T13 segment returned', 'bailey', lr.q12);
+  check('T13 product matches stored', lr.stored_product, lr.product);
+  check('T13 no email or free text returned', false, /@|synthetic text|synthetic other/.test(JSON.stringify(lr)));
+  check('T13 malformed token refused', 'bad_token', v5Handle_({action:'result', result_token:'r_x'}).error);
+  check('T13 unknown token refused', 'not_found', v5Handle_({action:'result', result_token:'r_' + Utilities.getUuid().replace(/-/g, '')}).error);
 
   v5Tab_(ss, V5_TABS.TESTS).getRange(v5Tab_(ss, V5_TABS.TESTS).getLastRow() + 1, 1, out.length, 6).setValues(out);
   var fails = out.filter(function(r) { return r[5] !== 'PASS'; }).length;
