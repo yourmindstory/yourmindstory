@@ -53,7 +53,10 @@
   function deviceClass() { var x = w.innerWidth || 1024; return x < 768 ? 'mobile' : (x < 1100 ? 'tablet' : 'desktop'); }
 
   var urlTouch = readTouch();
-  var journey = (consentState() === 'granted' && get(LS, K.journey)) || get(SS, K.journey) || null;
+  var hadSession = !!get(SS, K.session), storedJourney = consentState() === 'granted' && get(LS, K.journey);
+  // new = first visit; same_session = later page in this visit; returning = stored journey seen again in a new visit (needs consent).
+  var visitType = hadSession ? 'same_session' : (storedJourney ? 'returning' : 'new');
+  var journey = storedJourney || get(SS, K.journey) || null;
   if (!journey) {
     journey = { journey_id: rid('j_'), created: nowIso(),
       first_touch: Object.assign({ landing_path: w.location.pathname, entry_page: w.location.pathname,
@@ -237,7 +240,7 @@
     funnel_version: FV, env: ENV, track: track, trackOnce: trackOnce, submitAssessment: submitAssessment, flush: flush,
     markPrivate: markPrivate,
     consent: { state: consentState, accept: accept, reject: reject, withdraw: withdraw, show: showBanner },
-    journeyId: function () { return journey.journey_id; },
+    journeyId: function () { return journey.journey_id; }, visitType: function () { return visitType; },
     _debug: { journey: function () { return journey; }, queue: queue, pending: function () { return pending.slice(); },
               stats: stats, touch: function () { return currentTouch; }, analyticsLoaded: function () { return analyticsLoaded; } }
   };
