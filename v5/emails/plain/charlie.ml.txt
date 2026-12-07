@@ -1,0 +1,36 @@
+Hi {$name|default('love')},
+
+There comes a point when you've had enough of spending your life trying to heal. You want to spend that time living.
+
+I've been there. It's why I created Return to Yourself: https://stan.store/YourMindStory/p/return-to-yourself-eli637kx.
+
+Here's what your results show.
+
+{$yms_finding}
+
+{$yms_goal}
+
+View my results: {$yms_result_url}
+
+I want you to have your peace back. Your focus. Your confidence. I created these sessions to help you break the patterns that keep taking your attention away from the life you want to live.
+
+Return to Yourself
+Feel like yourself again, whether they're in your life or not.
+
+£117. No subscription. Just one payment.
+
+21-day money-back guarantee. No questions asked.
+
+Start your first session today: https://stan.store/YourMindStory/p/return-to-yourself-eli637kx
+
+Onye
+Cognitive Behavioural Hypnotherapist
+Your Mind Story
+
+{$yms_ps1}
+
+{$yms_ps2}
+
+{$yms_ps3}
+
+Unsubscribe: {$unsubscribe}

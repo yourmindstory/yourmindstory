@@ -1,0 +1,29 @@
+Hi {$name|default('love')},
+
+Have you ever stopped to consider the impact your relationship could be having on your emotional and physical health?
+
+There are five things a woman needs to stay healthy in love.
+
+These aren't just preferences.
+
+They're about your health.
+
+That's why I wrote The Bare Minimum.
+
+To help you recognise what healthy love looks like and understand what you should never have to compromise on to maintain a connection.
+
+Get The Bare Minimum | £4.99: https://stan.store/YourMindStory/p/the-bare-minimum
+
+Your consultation results aren't showing a strong pattern in any of the four areas we explored.
+
+That doesn't mean what you're experiencing isn't important.
+
+View my results: {$yms_result_url}
+
+You shouldn't have to negotiate with your health to keep a connection.
+
+Onye
+Cognitive Behavioural Hypnotherapist
+Your Mind Story
+
+Unsubscribe: {$unsubscribe}

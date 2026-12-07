@@ -383,6 +383,8 @@ var V5_E2E_ANS = {
 function v5E2E_resultsOnly() { return v5E2E_([{consent: false, answers: V5_E2E_ANS.ashley}]); }
 /** Consented, qualifying: MailerLite Email 0 for each profile (needs ML_API_KEY and authenticated domain). */
 function v5E2E_email0() { return v5E2E_(['ashley','bailey','bailey_hesitant','charlie'].map(function(k) { return {consent: true, answers: V5_E2E_ANS[k], email: V5_E2E_INBOX.replace('+v5test', '+v5' + k.replace('_', ''))}; })); }
+/** Customer onboarding: the approved welcome email, sent to the staging test inbox only. */
+function v5E2E_welcome() { if (v5Env_() === 'production') throw new Error('Staging only'); return v5SendWelcome_(V5_E2E_INBOX.replace('+v5test', '+v5welcome'), PropertiesService.getScriptProperties()); }
 /** Q13 P.S.: one consented submission per profile, each with a different Q13 answer, to fresh test inboxes. */
 function v5E2E_q13() {
   var props = PropertiesService.getScriptProperties(), cases = [['ashley','cost'],['bailey','not_leave_him'],['bailey_hesitant','something_else'],['charlie','ready']];

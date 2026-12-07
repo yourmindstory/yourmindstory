@@ -1,0 +1,36 @@
+Hi {$name|default('love')},
+
+You understand the pattern. You could probably give someone else brilliant advice about it. But when it's you, following that advice is a completely different thing.
+
+I've been there myself.
+
+Here's what your results show.
+
+{$yms_finding}
+
+{$yms_goal}
+
+View my results: {$yms_result_url}
+
+You use hypnotherapy to practise responding differently when you feel the impulse to check, reach out or question yourself, so you're not relying on willpower alone. Because that is bloody hard.
+
+Return to Yourself
+Feel like yourself again, whether they're in your life or not.
+
+£117. No subscription. Just one payment.
+
+21-day money-back guarantee. No questions asked.
+
+Start your first session today: https://stan.store/YourMindStory/p/return-to-yourself-eli637kx
+
+Onye
+Cognitive Behavioural Hypnotherapist
+Your Mind Story
+
+{$yms_ps1}
+
+{$yms_ps2}
+
+{$yms_ps3}
+
+Unsubscribe: {$unsubscribe}

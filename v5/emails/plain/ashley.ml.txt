@@ -1,0 +1,38 @@
+Hi {$name|default('love')},
+
+You've just taken some of the time you've been spending trying to understand him and put it into understanding yourself. I'm glad you did.
+
+Here's what your results show.
+
+{$yms_finding}
+
+{$yms_goal}
+
+View my results: {$yms_result_url}
+
+I've been there myself. Hoping that if I could just understand what was happening, I'd finally get some peace.
+
+Imagine being able to get on with your day without spending hours analysing his behaviour, replaying conversations or looking for answers.
+
+You don't need to have all the answers about him to get yourself back.
+
+Return to Yourself
+Feel like yourself again, whether they're in your life or not.
+
+£117. No subscription. Just one payment.
+
+21-day money-back guarantee. No questions asked.
+
+Start your first session today: https://stan.store/YourMindStory/p/return-to-yourself-eli637kx
+
+Onye
+Cognitive Behavioural Hypnotherapist
+Your Mind Story
+
+{$yms_ps1}
+
+{$yms_ps2}
+
+{$yms_ps3}
+
+Unsubscribe: {$unsubscribe}

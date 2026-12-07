@@ -390,6 +390,51 @@ function v5Json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).
 /* ----------------------------------------------------------------- setup */
 
 /** Staging only: creates a private synthetic workbook and the V5 Funnel tabs. Safe to re-run. */
+/** READ-ONLY production check (safe to run any time): opens the production workbook without writing and reports
+ *  which V5 Funnel tabs exist and whether their headers match. Changes nothing. */
+function v5ProductionPreflight() {
+  var ss = SpreadsheetApp.openById(V5_V4_PROD_SHEET_ID_), out = {workbook: ss.getName(), tabs: {}, other_tabs: 0};
+  ss.getSheets().forEach(function(sh) { if (String(sh.getName()).indexOf('V5 Funnel ') !== 0) out.other_tabs++; });
+  Object.keys(V5_HEADERS).forEach(function(name) {
+    var sh = ss.getSheetByName(name);
+    if (!sh) { out.tabs[name] = 'missing (created at switch)'; return; }
+    var have = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String) : [];
+    var want = V5_HEADERS[name], missing = want.filter(function(h) { return have.indexOf(h) === -1; });
+    out.tabs[name] = (sh.getLastRow() - 1) + ' rows; ' + (missing.length ? 'headers to add: ' + missing.join(',') : 'headers ok');
+  });
+  Logger.log(JSON.stringify(out));
+  return out;
+}
+
+/** PRODUCTION SWITCH (owner-approved step only). Needs script property V5_GO_LIVE_APPROVED=yes, set by hand.
+ *  Creates or extends only the "V5 Funnel" tabs in the production workbook (no other tab is read or written),
+ *  then sets V5_ENV=production. In production the staging allowlist no longer applies and every consented
+ *  submission is routed. Reverse with v5RollbackToStaging. */
+function setupProduction() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('V5_GO_LIVE_APPROVED') !== 'yes') throw new Error('Refusing: V5_GO_LIVE_APPROVED is not yes');
+  var ss = SpreadsheetApp.openById(V5_V4_PROD_SHEET_ID_);
+  Object.keys(V5_HEADERS).forEach(function(name) {
+    if (name.indexOf('V5 Funnel ') !== 0) throw new Error('Not a V5 tab: ' + name);
+    var sh = ss.getSheetByName(name) || ss.insertSheet(name), want = V5_HEADERS[name];
+    var have = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String) : [];
+    if (!have.filter(String).length) { sh.getRange(1, 1, 1, want.length).setValues([want]).setFontWeight('bold'); sh.setFrozenRows(1); }
+    else if (want.some(function(h, i) { return have[i] !== h; })) throw new Error('Header mismatch in ' + name + '; not changed');
+  });
+  props.setProperties({V5_STAGING_SHEET_ID: props.getProperty('V5_SHEET_ID') || '', V5_SHEET_ID: V5_V4_PROD_SHEET_ID_,
+    V5_ENV: 'production', V5_WELCOME_ENABLED: 'true', V5_WELCOME_ALL: 'true', V5_WELCOME_FROM: new Date().toISOString(),
+    V5_GO_LIVE_AT: new Date().toISOString()});
+  Logger.log('V5 production: on. Workbook ' + ss.getName());
+}
+
+/** Back to staging: production workbook rows are kept; the project writes to the staging workbook again. */
+function v5RollbackToStaging() {
+  var props = PropertiesService.getScriptProperties(), st = props.getProperty('V5_STAGING_SHEET_ID');
+  if (!st) throw new Error('No staging workbook recorded');
+  props.setProperties({V5_SHEET_ID: st, V5_ENV: 'staging', V5_WELCOME_ALL: 'false', V5_GO_LIVE_APPROVED: 'no'});
+  Logger.log('V5 back on staging.');
+}
+
 function setupStaging() {
   var props = PropertiesService.getScriptProperties();
   if (props.getProperty('V5_ENV') === 'production') throw new Error('Refusing: project is in production mode');
