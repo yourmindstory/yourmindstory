@@ -418,6 +418,20 @@ function v5AdminVerifyEmails() {
       ' | plain text ' + (norm(st.email.plain_text) === norm(wantPt) ? 'MATCH ' : 'DIFF ') + st.email.plain_text.length);
   });
 }
+/** Design check: one consented submission per Email 0 (four Q13 answers plus Bare Minimum) to fresh test inboxes,
+ *  and one results-only submission (no consent). Tag t keeps each run's inboxes unique. */
+function v5E2E_design() {
+  var props = PropertiesService.getScriptProperties(), t = Date.now().toString(36).slice(-4);
+  var allow = String(props.getProperty('V5_ML_ALLOWLIST') || '').split(',');
+  var em = function(s) { var e = V5_E2E_INBOX.replace('+v5test', '+v5d' + t + s); if (allow.indexOf(e) === -1) allow.push(e); return e; };
+  var a = function(k, q) { var x = JSON.parse(JSON.stringify(V5_E2E_ANS[k])); x.q13 = q; return x; };
+  var cases = [{consent: true, answers: a('ashley', 'cost'), email: em('a')}, {consent: true, answers: a('bailey', 'not_leave_him'), email: em('b')},
+    {consent: true, answers: a('bailey_hesitant', 'something_else'), email: em('h')}, {consent: true, answers: a('charlie', 'ready'), email: em('c')},
+    {consent: true, answers: a('low', 'ready'), email: em('m')}, {consent: false, answers: a('bailey', 'time'), email: em('r')}];
+  props.setProperty('V5_ML_ALLOWLIST', allow.join(','));
+  Logger.log('tag ' + t);
+  return v5E2E_(cases);
+}
 /** Customer onboarding: the approved welcome email, sent to the staging test inbox only. */
 function v5E2E_welcome() { if (v5Env_() === 'production') throw new Error('Staging only'); return v5SendWelcome_(V5_E2E_INBOX.replace('+v5test', '+v5welcome'), PropertiesService.getScriptProperties()); }
 /** Q13 P.S.: one consented submission per profile, each with a different Q13 answer, to fresh test inboxes. */
