@@ -60,3 +60,11 @@ No customer email has been sent. No new automation is active. Nothing was delete
 5. **Transactional sender for results-only.** The options are MailerSend/MailerLite transactional, Brevo free transactional, or the current Gmail route. The owner decides.
 6. **V5 production cutover.** The V5 quiz and results are still on staging paths, and the September Retest is live. Switching traffic and the results URL base (`V5_RESULTS_BASE`) is a separate approved step.
 7. **Testimonials** (Nurkhan, H., Kimberly, Jan): V11 release gate. Attribution and permission must be confirmed.
+
+## Test results, 7 Dec 2026, 19:45 (staging)
+- MailerLite connection: ok. Sending domain authenticated. Sender hello@yourmindstory.co.uk, reply-to the Gmail inbox.
+- The five Email 0 automations (Ashley, Bailey, Hesitant Bailey, Charlie, Bare Minimum) are enabled. All five were delivered with correct personalisation.
+- Consent routing: a decliner gets the results-only service email and is never written to MailerLite.
+- Purchaser suppression: a flagged RTY buyer who resubmits gets no Email 0. They get the results-only email and are taken out of the trigger groups.
+- Stan reconciliation: 11 orders from the last 30 days were recorded and buyers flagged. A second run recorded 0, so there are no duplicates.
+- Test subscribers were taken out of every group, so the master count is not inflated, and tagged yms_source=v5_test.
