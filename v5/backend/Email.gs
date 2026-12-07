@@ -389,7 +389,7 @@ function v5E2E_resultsOnly() { return v5E2E_([{consent: false, answers: V5_E2E_A
 function v5E2E_email0() { return v5E2E_(['ashley','bailey','bailey_hesitant','charlie'].map(function(k) { return {consent: true, answers: V5_E2E_ANS[k], email: V5_E2E_INBOX.replace('+v5test', '+v5' + k.replace('_', ''))}; })); }
 /** Admin (staging): upload the designed Email 0 HTML to the five MailerLite automations, byte for byte from the
  *  repository commit named in V5_EMAIL_DESIGN_COMMIT. Each automation must be paused first. */
-var V5_EMAIL_DESIGN_COMMIT_DEFAULT = 'a995f02';
+var V5_EMAIL_DESIGN_COMMIT_DEFAULT = '108ce78';
 var V5_ML_EMAIL_STEPS = {ashley: ['206221909628553113', '206221909687273423'], bailey: ['206221921071663015', '206221921123043296'],
   bailey_hesitant: ['206221921811957297', '206221921909475073'], charlie: ['206221922582660433', '206221922638234980'],
   bare_minimum: ['206223101537552363', '206223101595224050']};
