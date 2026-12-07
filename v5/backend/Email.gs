@@ -336,12 +336,43 @@ function v5ConfigStatus() {
 function setupV5EmailStagingTest() {
   if (v5Env_() === 'production') throw new Error('Staging only');
   PropertiesService.getScriptProperties().setProperties({
-    V5_ML_ENABLED: 'true', V5_ML_ALLOWLIST: 'yourmindstory.co.uk@gmail.com,kacijv@gmail.com',
+    V5_ML_ENABLED: 'true', V5_ML_ALLOWLIST: ['yourmindstory.co.uk@gmail.com', 'kacijv@gmail.com'].concat(['test','ashley','bailey','baileyhesitant','charlie','bm'].map(function(t) { return V5_E2E_INBOX.replace('+v5test', '+v5' + t); })).join(','),
     V5_WELCOME_ENABLED: 'true', V5_WELCOME_FROM: new Date().toISOString(), V5_WELCOME_ALL: 'false'
   });
   setupStaging();
   return setupV5MailerLiteTriggers();
 }
+
+/* ------------------------------------------------- end-to-end tests (staging) */
+
+var V5_E2E_INBOX = 'yourmindstory.co.uk+v5test@gmail.com';
+
+/** Staging only: writes synthetic submissions for the owner's test inbox, then runs the real sync. */
+function v5E2E_(cases) {
+  if (v5Env_() === 'production') throw new Error('Staging only');
+  var stamp = Date.now().toString(36);
+  cases.forEach(function(c, i) {
+    v5RecordSubmission_({submission_id: 'e2e_' + stamp + '_' + i, journey_id: 'e2e_j_' + stamp + '_' + i, test: true,
+      first_name: 'Onye', email: c.email || V5_E2E_INBOX, consent_marketing: c.consent, consent_version: 'cj-v1.63-s5',
+      answers: c.answers});
+  });
+  var r = v5MlSync();
+  Logger.log('sync: ' + r);
+  return r;
+}
+var V5_E2E_ANS = {
+  ashley: {q1:0,q2:0,q3:3,q4:3,q5:0,q6:0,q7:0,q8:0,q9:'still_in_it',q11:'move_on',q12:'ashley',q13:'ready'},
+  bailey: {q1:3,q2:1,q3:0,q4:0,q5:0,q6:0,q7:0,q8:0,q9:'ended_still_caught',q11:'peace_of_mind',q12:'bailey',q13:'ready'},
+  bailey_hesitant: {q1:0,q2:0,q3:0,q4:0,q5:2,q6:2,q7:0,q8:0,q9:'still_in_it',q11:'trust_myself',q12:'bailey_hesitant',q13:'ready'},
+  charlie: {q1:0,q2:0,q3:0,q4:0,q5:0,q6:0,q7:3,q8:2,q9:'new_pattern',q11:'feel_like_myself',q12:'charlie',q13:'ready'},
+  low: {q1:1,q2:0,q3:0,q4:1,q5:0,q6:0,q7:1,q8:0,q9:'still_in_it',q11:'understand',q12:'ashley',q13:'ready'}
+};
+/** Results-only (no marketing consent): one Gmail service email, MailerLite untouched. */
+function v5E2E_resultsOnly() { return v5E2E_([{consent: false, answers: V5_E2E_ANS.ashley}]); }
+/** Consented, qualifying: MailerLite Email 0 for each profile (needs ML_API_KEY and authenticated domain). */
+function v5E2E_email0() { return v5E2E_(['ashley','bailey','bailey_hesitant','charlie'].map(function(k) { return {consent: true, answers: V5_E2E_ANS[k], email: V5_E2E_INBOX.replace('+v5test', '+v5' + k.replace('_', ''))}; })); }
+/** Consented, zero qualifying: Bare Minimum Email 0. */
+function v5E2E_bareMinimum() { return v5E2E_([{consent: true, answers: V5_E2E_ANS.low, email: V5_E2E_INBOX.replace('+v5test', '+v5bm')}]); }
 
 /** Owner runs once after setting ML_API_KEY: installs the two time triggers. Safe to re-run. */
 function setupV5MailerLiteTriggers() {
