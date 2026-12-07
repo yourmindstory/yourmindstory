@@ -234,7 +234,10 @@
     banner = d.createElement('div');
     banner.setAttribute('role', 'region'); banner.setAttribute('aria-label', 'Cookie choices'); banner.setAttribute('data-yms-v5-consent', '');
     banner.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#fff;border-top:1px solid #dce4d8;padding:16px;font:16px/1.48 "DM Sans",system-ui,sans-serif;color:#111827';
-    var p = d.createElement('p'); p.style.margin = '0 0 12px'; p.textContent = t.body || '[DRAFT — needs owner wording] Analytics choice text.';
+    var p = d.createElement('p'); p.style.margin = '0 0 12px';
+    if (t.heading) { var hd = d.createElement('strong'); hd.textContent = t.heading; p.appendChild(hd); p.appendChild(d.createElement('br')); }
+    p.appendChild(d.createTextNode(t.body || '[DRAFT — needs owner wording] Analytics choice text.'));
+    if (t.privacyUrl) { var pl = d.createElement('a'); pl.href = t.privacyUrl; pl.textContent = t.privacyLabel || 'Privacy'; pl.style.color = 'inherit'; p.appendChild(d.createTextNode(' ')); p.appendChild(pl); }
     var a = d.createElement('button'), r = d.createElement('button');
     a.type = r.type = 'button'; a.textContent = t.accept || 'Accept analytics'; r.textContent = t.reject || 'Reject';
     [a, r].forEach(function (b) { b.style.cssText = 'min-height:48px;padding:0 18px;margin-right:8px;border:1px solid #111827;background:#fff;color:#111827;font:inherit;cursor:pointer'; });
