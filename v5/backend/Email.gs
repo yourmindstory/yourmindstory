@@ -402,6 +402,22 @@ function v5AdminPushEmailHtml() {
     Logger.log(k + ': ' + html.length + ' chars -> ' + (res && res.data ? 'ok ' + String(res.data.content || '').length : JSON.stringify(res).slice(0, 200)));
   });
 }
+/** Admin (staging): compare what MailerLite stores (HTML body, plain text, subject, sender) with the repository files. */
+function v5AdminVerifyEmails() {
+  var c = PropertiesService.getScriptProperties().getProperty('V5_EMAIL_DESIGN_COMMIT') || V5_EMAIL_DESIGN_COMMIT_DEFAULT;
+  var raw = function(p) { return UrlFetchApp.fetch('https://raw.githubusercontent.com/yourmindstory/yourmindstory/' + c + '/v5/emails/' + p).getContentText('UTF-8'); };
+  var norm = function(s) { return String(s).replace(/\r\n/g, '\n').replace(/\s+$/, ''); };
+  var text = function(h) { return String(h).replace(/<div style="display:none[\s\S]*?<\/div>/, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&middot;/g, '·').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); };
+  Object.keys(V5_ML_EMAIL_STEPS).forEach(function(k) {
+    var ids = V5_ML_EMAIL_STEPS[k];
+    var a = v5MlFetch_('get', 'automations/' + ids[0]).data, st = a.steps.filter(function(s) { return s.email_id === ids[1]; })[0];
+    var html = v5MlFetch_('get', 'automations/' + ids[0] + '/emails/' + ids[1] + '/content').data.html;
+    var wantHtml = raw('ml/' + k + '.html'), wantPt = raw('plain/' + k + '.txt');
+    Logger.log(k + ' | enabled ' + a.enabled + ' | from ' + st.from + ' / ' + st.from_name + ' reply ' + st.reply_to +
+      ' | subject "' + st.subject + '" | body text ' + (text(html) === text(wantHtml) ? 'MATCH' : 'DIFF') +
+      ' | plain text ' + (norm(st.email.plain_text) === norm(wantPt) ? 'MATCH ' : 'DIFF ') + st.email.plain_text.length);
+  });
+}
 /** Customer onboarding: the approved welcome email, sent to the staging test inbox only. */
 function v5E2E_welcome() { if (v5Env_() === 'production') throw new Error('Staging only'); return v5SendWelcome_(V5_E2E_INBOX.replace('+v5test', '+v5welcome'), PropertiesService.getScriptProperties()); }
 /** Q13 P.S.: one consented submission per profile, each with a different Q13 answer, to fresh test inboxes. */
