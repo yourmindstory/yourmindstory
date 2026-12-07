@@ -380,6 +380,16 @@ var V5_E2E_ANS = {
 function v5E2E_resultsOnly() { return v5E2E_([{consent: false, answers: V5_E2E_ANS.ashley}]); }
 /** Consented, qualifying: MailerLite Email 0 for each profile (needs ML_API_KEY and authenticated domain). */
 function v5E2E_email0() { return v5E2E_(['ashley','bailey','bailey_hesitant','charlie'].map(function(k) { return {consent: true, answers: V5_E2E_ANS[k], email: V5_E2E_INBOX.replace('+v5test', '+v5' + k.replace('_', ''))}; })); }
+/** Purchaser suppression: flag a test inbox as a Return to Yourself buyer, then submit again with consent.
+ *  Expected: no MailerLite Email 0 (results arrive as the one-off service email). */
+function v5E2E_purchaser() {
+  var em = V5_E2E_INBOX.replace('+v5test', '+v5bailey');
+  Logger.log('flag: ' + v5FlagPurchaser_(em, 'rty', new Date()));
+  return v5E2E_([{consent: true, answers: V5_E2E_ANS.bailey, email: em}]);
+}
+/** Purchase reconciliation: read the last 30 days of Stan order emails into the Sales tab and flag buyers. */
+function v5E2E_stanReconcile() { var n = v5StanSync(30); Logger.log('stan orders recorded: ' + n); return n; }
+
 /** Consented, zero qualifying: Bare Minimum Email 0. */
 function v5E2E_bareMinimum() { return v5E2E_([{consent: true, answers: V5_E2E_ANS.low, email: V5_E2E_INBOX.replace('+v5test', '+v5bm')}]); }
 
