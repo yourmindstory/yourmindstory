@@ -1,0 +1,47 @@
+YOUR MIND STORY
+
+Break the cycle. Take your life back.
+
+Hi {$name|default('love')},
+
+You understand the pattern. You could probably give someone else brilliant advice about it. But when it's you, following that advice is a completely different thing.
+
+I've been there myself.
+
+Here's what your results show.
+
+{$yms_finding}
+
+{$yms_goal}
+
+Imagine watching an entire episode of your favourite show without repeatedly checking your phone. Setting a boundary without spending the next three days questioning whether you've done the right thing.
+
+H. listened to my hypnotherapy sessions and said:
+
+“I actually want to put my phone down and watch tv.”
+
+You use hypnotherapy to practise responding differently when you feel the impulse to check, reach out or question yourself, so you're not relying on willpower alone. Because that is bloody hard.
+
+Return to Yourself
+Feel like yourself again, whether they're in your life or not.
+
+£117. No subscription. Just one payment.
+
+21-day money-back guarantee. No questions asked.
+
+Start your first session today: https://stan.store/YourMindStory/p/return-to-yourself-eli637kx?utm_source=mailerlite&utm_medium=email&utm_campaign=v5_email0_bailey&utm_content=purchase_button
+
+View my results: {$yms_result_url}&utm_source=mailerlite&utm_medium=email&utm_campaign=v5_email0_bailey&utm_content=results_link
+
+Onye 💜
+Cognitive Behavioural Hypnotherapist
+Your Mind Story
+
+{$yms_ps1}
+
+{$yms_ps2}
+
+{$yms_ps3}
+
+Your Mind Story · You are receiving this because you took the Your Mind Story assessment and asked me to keep in touch.
+Unsubscribe: {$unsubscribe}

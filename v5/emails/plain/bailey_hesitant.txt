@@ -1,0 +1,51 @@
+YOUR MIND STORY
+
+Break the cycle. Take your life back.
+
+Hi {$name|default('love')},
+
+I've been there. I know how overwhelming these types of relationships can be.
+
+Wanting things to change and having absolutely no idea where to start.
+
+I'm glad you've taken this time for yourself.
+
+Here's what your results show.
+
+{$yms_finding}
+
+{$yms_goal}
+
+Imagine getting into bed at night and being able to go to sleep instead of spending another hour replaying conversations in your head.
+
+We start with Quiet the Alarm. One guided hypnotherapy session a day. Just press play.
+
+Kimberly listened to one of my hypnotherapy sessions and said:
+
+“I listen to it every night when I go to sleep.”
+
+I'll support you as you work through the sessions. We'll recognise your progress and celebrate your wins as you spend more of your time actually living your life and less of it healing from an avoidant relationship.
+
+Return to Yourself
+Feel like yourself again, whether they're in your life or not.
+
+£117. No subscription. Just one payment.
+
+21-day money-back guarantee. No questions asked.
+
+Start your first session today: https://stan.store/YourMindStory/p/return-to-yourself-eli637kx?utm_source=mailerlite&utm_medium=email&utm_campaign=v5_email0_bailey_hesitant&utm_content=purchase_button
+
+View my results: {$yms_result_url}&utm_source=mailerlite&utm_medium=email&utm_campaign=v5_email0_bailey_hesitant&utm_content=results_link
+
+Onye 💜
+Cognitive Behavioural Hypnotherapist
+Your Mind Story
+
+{$yms_ps1}
+
+{$yms_ps2}
+
+{$yms_ps3}
+
+Your Mind Story · You are receiving this because you took the Your Mind Story assessment and asked me to keep in touch.
+Unsubscribe: {$unsubscribe}
