@@ -386,6 +386,22 @@ var V5_E2E_ANS = {
 function v5E2E_resultsOnly() { return v5E2E_([{consent: false, answers: V5_E2E_ANS.ashley}]); }
 /** Consented, qualifying: MailerLite Email 0 for each profile (needs ML_API_KEY and authenticated domain). */
 function v5E2E_email0() { return v5E2E_(['ashley','bailey','bailey_hesitant','charlie'].map(function(k) { return {consent: true, answers: V5_E2E_ANS[k], email: V5_E2E_INBOX.replace('+v5test', '+v5' + k.replace('_', ''))}; })); }
+/** Admin (staging): upload the designed Email 0 HTML to the five MailerLite automations, byte for byte from the
+ *  repository commit named in V5_EMAIL_DESIGN_COMMIT. Each automation must be paused first. */
+var V5_EMAIL_DESIGN_COMMIT_DEFAULT = 'a995f02';
+var V5_ML_EMAIL_STEPS = {ashley: ['206221909628553113', '206221909687273423'], bailey: ['206221921071663015', '206221921123043296'],
+  bailey_hesitant: ['206221921811957297', '206221921909475073'], charlie: ['206221922582660433', '206221922638234980'],
+  bare_minimum: ['206223101537552363', '206223101595224050']};
+function v5AdminPushEmailHtml() {
+  var c = PropertiesService.getScriptProperties().getProperty('V5_EMAIL_DESIGN_COMMIT') || V5_EMAIL_DESIGN_COMMIT_DEFAULT;
+  if (!/^[0-9a-f]{7,40}$/.test(c || '')) throw new Error('Set V5_EMAIL_DESIGN_COMMIT');
+  Object.keys(V5_ML_EMAIL_STEPS).forEach(function(k) {
+    var html = UrlFetchApp.fetch('https://raw.githubusercontent.com/yourmindstory/yourmindstory/' + c + '/v5/emails/ml/' + k + '.html').getContentText('UTF-8');
+    var ids = V5_ML_EMAIL_STEPS[k];
+    var res = v5MlFetch_('put', 'automations/' + ids[0] + '/emails/' + ids[1] + '/content', {html: html});
+    Logger.log(k + ': ' + html.length + ' chars -> ' + (res && res.data ? 'ok ' + String(res.data.content || '').length : JSON.stringify(res).slice(0, 200)));
+  });
+}
 /** Customer onboarding: the approved welcome email, sent to the staging test inbox only. */
 function v5E2E_welcome() { if (v5Env_() === 'production') throw new Error('Staging only'); return v5SendWelcome_(V5_E2E_INBOX.replace('+v5test', '+v5welcome'), PropertiesService.getScriptProperties()); }
 /** Q13 P.S.: one consented submission per profile, each with a different Q13 answer, to fresh test inboxes. */
