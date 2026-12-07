@@ -120,7 +120,9 @@ if __name__ == '__main__':
         body = (sdoc.replace("{$name|default('love')}", '{{name}}').replace('{$yms_finding}', '{{finding}}')
                     .replace('{$yms_goal}', '{{goal}}').replace('{$yms_result_url}', '{{result_url}}'))
         assert '{$' not in body, k
-        tpl[k] = {'subject': html.unescape(subject), 'html': body}
+        text = plain(body)
+        assert '{$' not in text, k
+        tpl[k] = {'subject': html.unescape(subject), 'html': body, 'text': text}
         print('%-16s html %5d  plain %5d' % (k, len(doc), len(pt)))
     # welcome email (post-purchase, approved V4) keeps its own file; carry it over unchanged
     old = open(os.path.join(ROOT, 'backend', 'Templates.gs'), encoding='utf-8').read()

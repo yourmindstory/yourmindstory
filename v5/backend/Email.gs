@@ -179,7 +179,8 @@ function v5Render_(key, vals) {
   var t = V5_TEMPLATES[key];
   if (!t) throw new Error('No template ' + key);
   var html = t.html.replace(/\{\{(\w+)\}\}/g, function(m, k) { return v5Esc_(vals[k] !== undefined ? vals[k] : ''); });
-  return {subject: t.subject, html: html};
+  var text = String(t.text || '').replace(/\{\{(\w+)\}\}/g, function(m, k) { return vals[k] !== undefined ? String(vals[k]) : ''; });
+  return {subject: t.subject, html: html, text: text};
 }
 
 /** Results-only delivery: the same approved Email 0 template for her result, sent once from the owner's Gmail. */
@@ -188,7 +189,7 @@ function v5SendResultsOnly_(r, props) {
   var key = r.qualifying.length ? (V5_ML.EMAIL0[r.q12] ? r.q12 : 'ashley') : 'bare_minimum';
   var f = v5EmailFindings_(r.items, r.qualifying, r.q11);
   var m = v5Render_(key, {name: v5CleanName_(r.first_name) || 'love', finding: f.finding, goal: f.goal, result_url: v5ResultUrl_(r, props)});
-  MailApp.sendEmail({to: r.email, subject: m.subject, htmlBody: m.html, name: 'Onye | Your Mind Story',
+  MailApp.sendEmail({to: r.email, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Onye | Your Mind Story',
     replyTo: props.getProperty('V5_REPLY_TO') || 'yourmindstory.co.uk@gmail.com'});
   return true;
 }
