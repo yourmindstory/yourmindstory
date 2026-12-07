@@ -117,7 +117,7 @@ function v5ResponseObj_(g) {
   return {submission_id: String(g('submission_id')), email: String(g('email') || '').toLowerCase(), first_name: String(g('first_name') || ''),
     consent_marketing: g('consent_marketing') === true || String(g('consent_marketing')).toUpperCase() === 'TRUE',
     consent_version: String(g('consent_version') || ''), received_utc: g('received_utc'), is_test: g('is_test') === true || String(g('is_test')).toUpperCase() === 'TRUE',
-    items: items, qualifying: qual, q11: String(g('q11') || ''), q12: String(g('q12') || ''), token: String(g('result_token') || ''),
+    items: items, qualifying: qual, q11: String(g('q11') || ''), q12: String(g('q12') || ''), q13: String(g('q13') || ''), token: String(g('result_token') || ''),
     product: String(g('recommended_product') || '')};
 }
 
@@ -154,7 +154,10 @@ function v5MlUpsertProfile_(r, sub, props, route) {
   };
   var groups = [V5_ML.MASTER];
   if (V5_ML.SEGMENT[r.q12]) groups.push(V5_ML.SEGMENT[r.q12]);
-  if (route === 'email0') { groups.push(V5_ML.EMAIL0[r.q12]); fields.yms_results_email_sent = 'email0 ' + r.submission_id; }
+  if (route === 'email0') {
+    groups.push(V5_ML.EMAIL0[r.q12]); fields.yms_results_email_sent = 'email0 ' + r.submission_id;
+    var ps = v5Ps_(r.q12, r.q13); fields.yms_ps1 = ps.yms_ps1; fields.yms_ps2 = ps.yms_ps2 || null; fields.yms_ps3 = ps.yms_ps3 || null;
+  }
   if (route === 'email0_bm') { groups.push(V5_ML.EMAIL0_BM); fields.yms_results_email_sent = 'email0_bm ' + r.submission_id; }
   // Consented: create or update as active. Existing non-active subscribers were stopped above.
   var body = {email: r.email, fields: fields, groups: groups};
@@ -380,6 +383,18 @@ var V5_E2E_ANS = {
 function v5E2E_resultsOnly() { return v5E2E_([{consent: false, answers: V5_E2E_ANS.ashley}]); }
 /** Consented, qualifying: MailerLite Email 0 for each profile (needs ML_API_KEY and authenticated domain). */
 function v5E2E_email0() { return v5E2E_(['ashley','bailey','bailey_hesitant','charlie'].map(function(k) { return {consent: true, answers: V5_E2E_ANS[k], email: V5_E2E_INBOX.replace('+v5test', '+v5' + k.replace('_', ''))}; })); }
+/** Q13 P.S.: one consented submission per profile, each with a different Q13 answer, to fresh test inboxes. */
+function v5E2E_q13() {
+  var props = PropertiesService.getScriptProperties(), cases = [['ashley','cost'],['bailey','not_leave_him'],['bailey_hesitant','something_else'],['charlie','ready']];
+  var allow = String(props.getProperty('V5_ML_ALLOWLIST') || '').split(',');
+  return v5E2E_(cases.map(function(c, i) {
+    var em = V5_E2E_INBOX.replace('+v5test', '+v5q13' + (i + 1));
+    if (allow.indexOf(em) === -1) allow.push(em);
+    props.setProperty('V5_ML_ALLOWLIST', allow.join(','));
+    var a = JSON.parse(JSON.stringify(V5_E2E_ANS[c[0]])); a.q13 = c[1];
+    return {consent: true, answers: a, email: em};
+  }));
+}
 /** Purchaser suppression: flag a test inbox as a Return to Yourself buyer, then submit again with consent.
  *  Expected: no MailerLite Email 0 (results arrive as the one-off service email). */
 function v5E2E_purchaser() {
@@ -407,6 +422,11 @@ function setupV5MailerLiteTriggers() {
 function v5EmailSelfTests() {
   var fails = [], eq = function(n, a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) fails.push(n + ': ' + JSON.stringify(a)); };
   var base = {consent_marketing: true, qualifying: ['Break the Pull'], q12: 'ashley'};
+  eq('ps ready keeps template', v5Ps_('bailey', 'ready').yms_ps1.indexOf("P.S. You've spent enough time") === 0, true);
+  eq('ps blank keeps template', v5Ps_('charlie', '').yms_ps1.indexOf('P.S. Give yourself') === 0, true);
+  eq('ps cost 3 paras', [!!v5Ps_('ashley', 'cost').yms_ps3, v5Ps_('ashley', 'cost').yms_ps1.indexOf('P.S. I understand that £117') === 0], [true, true]);
+  eq('ps leave replaces not stacks', [v5Ps_('ashley', 'not_leave_him').yms_ps1.indexOf("P.S. I'm not asking you to leave") === 0, v5Ps_('ashley', 'not_leave_him').yms_ps2], [true, '']);
+  eq('ps something else', v5Ps_('bailey', 'something_else').yms_ps1.indexOf('P.S. If you have a question') === 0, true);
   eq('no consent', v5Route_({consent_marketing: false, qualifying: ['x'], q12: 'ashley'}, null), 'held_results_only');
   eq('new email0', v5Route_(base, null), 'email0');
   eq('unsubscribed', v5Route_(base, {status: 'unsubscribed'}), 'suppressed_status');
