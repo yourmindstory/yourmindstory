@@ -1,0 +1,63 @@
+# G4: V5 → MailerLite integration status (7 Dec 2026)
+
+No customer email has been sent. No new automation is active. Nothing was deleted.
+
+## Done in MailerLite
+- Four legacy automations **paused** (emails, subscribers and stats kept): Stage 0 lead magnet, The Bare minimum book, competition for reviews, all lead magnet customer unpaid. Enabled automations: 0.
+- Legacy popup "lead magnet 6-Node Diagnostic": inactive, never embedded on yourmindstory.co.uk (0 opens, 0 sign-ups). Renamed `[RETIRED 2026-12-07 …]`; not deleted. Every active subscriber (2,124) is in All Master Subscribers, so nobody is stranded in a legacy group.
+- Groups created (no automations attach to segment or purchaser groups):
+  - `V5 | Segment | Ashley/Bailey/Hesitant Bailey/Charlie`
+  - `V5 | Email 0 trigger | <segment>` (entry-only groups that start Email 0)
+  - `Purchasers | Return to Yourself`, `Purchasers | Previous hypnotherapy`, `Purchasers | Bare Minimum`
+  - `Historical | Eligible respondents` (empty; historical respondents never get Email 0)
+- Fields created: yms_v5_segment, yms_segment_confidence, yms_segment_source, yms_funnel_version, yms_submission_id, yms_result_url, yms_finding, yms_goal, yms_product_recommended, yms_consent_marketing, yms_consent_version, yms_consent_date, yms_results_email_sent, yms_purchaser_rty, yms_purchaser_hypno, yms_purchaser_bm, yms_last_purchase_at, yms_source, yms_import_batch.
+- Segment `V5 | Suppress | Any known purchaser` = existing YMS_PURCHASER=YES, any new purchaser flag, or any legacy buyer group (76 people when created).
+- Purchaser backfill from Stan admin orders (12 Aug–7 Dec) and legacy buyer groups: 55 existing subscribers tagged (7 RTY, hypnotherapy and Bare Minimum as applicable). 5 Stan buyers are not subscribers and were **not** added.
+- Four Email 0 automations built **disabled**: `V5 | Email 0 | Ashley/Bailey/Hesitant Bailey/Charlie (V11)`.
+  - Trigger: joins its Email 0 trigger group. The trigger excludes the purchaser and legacy buyer groups. A first condition step ends the run for anyone in the purchaser segment. The automation cannot be repeated.
+  - Body: Email Master V11 locked copy, verbatim, as HTML. Placeholders become merge fields:
+
+    | V11 placeholder | Merge field |
+    |---|---|
+    | first name | `{$name\|default('love')}` |
+    | findings | `{$yms_finding}` and `{$yms_goal}` |
+    | results button | `{$yms_result_url}` |
+    | product buttons and Charlie's text link | the verified £117 Stan URL |
+
+  - One added line (not V11 copy, needs owner OK): the footer "You are receiving this because you took the Your Mind Story assessment and asked me to keep in touch. Unsubscribe".
+
+## Done in code (v5/backend, not yet deployed)
+- `Email.gs`:
+  - `v5MlSync`, a 1-minute trigger: routes each new V5 response, upserts MailerLite and adds Email 0 trigger groups.
+  - `v5StanSync`, a 5-minute trigger: reads Stan seller notifications from Gmail (read-only), records each order once in `V5 Funnel Sales Events` (email stored only as SHA-256), flags the buyer and removes them from Email 0 trigger groups.
+  - Retries and a delivery log in `V5 Funnel Email Delivery Log`. Idempotent by submission_id and Gmail message id.
+  - Master switch `V5_ML_ENABLED`. Staging allowlist.
+  - 20 pure self-tests (`v5EmailSelfTests`) pass.
+- `Modules.gs`: generated from the same locked v19 modules as the results page, so the email finding always matches the page.
+- Manifest scopes added: `script.external_request`, `gmail.readonly`, `script.scriptapp`. The owner must authorise them once.
+
+## Routing rules (enforced in code and again in MailerLite)
+| Situation | Outcome |
+|---|---|
+| Consent yes, ≥1 qualifying stage, not a purchaser, never sent | Email 0 for the Q12 segment |
+| Consent yes, purchaser | Fields and segment updated, **no** Email 0 |
+| Consent yes, 0 qualifying stages | Fields and segment updated, **held**: the £4.99 results email copy is not approved |
+| Consent no ("just my result") | **Not added to MailerLite. Held**: the neutral results-only email copy and a transactional sender are not approved |
+| Unsubscribed, bounced or junk in MailerLite | Never re-subscribed, never grouped |
+| Already received Email 0 | Not sent again |
+
+## Launch blockers (owner)
+1. **Brand domain not authenticated.** Nothing can send until it is. Add two DNS records for yourmindstory.co.uk at Namecheap:
+   - CNAME `litesrv._domainkey` → `litesrv._domainkey.mlsend.com`
+   - TXT `@` `mailerlite-domain-verification=0fd4a02d463fd37ae519b58a1754d91a8cedb977`
+
+   The SPF record is already correct. After that, verify sender hello@yourmindstory.co.uk.
+2. **MailerLite API key.** The owner creates it in MailerLite (Integrations → API) and pastes it into the Apps Script Script Properties as `ML_API_KEY`. Claude does not handle keys.
+3. **Deploy G4 backend.** Paste the files, authorise the new scopes, run `setupStaging` (adds the `email_sha256` column) and `setupV5MailerLiteTriggers`, then set `V5_ML_ENABLED=true` and `V5_ML_ALLOWLIST` (test inboxes).
+4. **Missing approved copy** (not invented):
+   - the neutral results-only email (no-consent route)
+   - the £4.99 zero-qualifying results email
+   - the purchaser onboarding and welcome sequence trigger (welcome v3/v4 copy exists, but no automation or sender yet)
+5. **Transactional sender for results-only.** The options are MailerSend/MailerLite transactional, Brevo free transactional, or the current Gmail route. The owner decides.
+6. **V5 production cutover.** The V5 quiz and results are still on staging paths, and the September Retest is live. Switching traffic and the results URL base (`V5_RESULTS_BASE`) is a separate approved step.
+7. **Testimonials** (Nurkhan, H., Kimberly, Jan): V11 release gate. Attribution and permission must be confirmed.

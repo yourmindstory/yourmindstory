@@ -4,15 +4,15 @@
  *
  * G1 scope: tracking infrastructure only (journeys, events, responses, dedup, attribution).
  * - Writes ONLY to tabs whose names start "V5 Funnel" in the workbook named by script property V5_SHEET_ID.
- * - Uses ONLY SpreadsheetApp, LockService, CacheService, PropertiesService, Utilities, ContentService.
- *   No MailApp / GmailApp / UrlFetchApp: the manifest grants the spreadsheets scope only, so this
- *   project cannot send email or call Brevo.
+ * - G1-G3: SpreadsheetApp, LockService, CacheService, PropertiesService, Utilities, ContentService only.
+ * - G4 (Email.gs): UrlFetchApp to MailerLite only, GmailApp read-only for Stan seller notifications,
+ *   ScriptApp for its two time triggers. No MailApp: this project never sends email itself.
  * - Script properties (set by setupStaging, never committed): V5_SHEET_ID, V5_ENV ('staging' | 'production').
  * - No secrets in this file.
  */
 
 var V5_FUNNEL_VERSION = 'V5-2026-12';
-var V5_BUILD_ID = 'v5-g3b-20261206';
+var V5_BUILD_ID = 'v5-g4-20261207';
 
 // Workbooks this project must never write to while in staging (production V4) or ever (V3 history).
 var V5_V4_PROD_SHEET_ID_ = '1jO33mGOLAwxDuBxsEsJMsxW5ONa78rgjkMmlAqsZoGM';
@@ -43,7 +43,7 @@ V5_HEADERS[V5_TABS.RESPONSES] = ['submission_id','received_utc','funnel_version'
   'qualifying_stages','qualifying_count','recommended_product','recommended_price_gbp',
   'first_touch_source','first_touch_medium','first_touch_campaign'];
 V5_HEADERS[V5_TABS.SALES] = ['event_id','received_utc','funnel_version','env','is_test','journey_id','submission_id',
-  'provider','order_key','product','amount','currency','status','match_method'];
+  'provider','order_key','product','amount','currency','status','match_method','email_sha256'];
 V5_HEADERS[V5_TABS.EMAIL] = ['event_id','received_utc','funnel_version','env','is_test','submission_id','template',
   'status','provider_message_id','attempts'];
 V5_HEADERS[V5_TABS.ERRORS] = ['received_utc','env','action','error_code','message'];

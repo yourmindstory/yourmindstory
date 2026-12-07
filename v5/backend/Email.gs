@@ -1,0 +1,303 @@
+/**
+ * Your Mind Story V5 (V5-2026-12): MailerLite sync, Email 0 routing and Stan purchase suppression (G4).
+ *
+ * How the immediate results email works:
+ *   submit (Code.gs) stores the response  ->  v5MlSync (time trigger, every minute) decides the route
+ *   ->  for a qualifying, marketing-consented non-purchaser it upserts the MailerLite subscriber with the
+ *   personalised fields and adds them to "V5 | Email 0 trigger | <segment>". The matching MailerLite
+ *   automation (built from Email Master V11, locked) sends Email 0 when that group is joined.
+ *   The submit request never waits on MailerLite.
+ *
+ * Safety rules enforced here (not only in MailerLite):
+ *   - Never creates or re-subscribes anyone without marketing consent; never changes an unsubscribed,
+ *     bounced or junk subscriber's status; never adds them to any group.
+ *   - Purchasers (any known purchase) never enter an Email 0 trigger group.
+ *   - One Email 0 per person: yms_results_email_sent blocks re-entry, keyed by submission_id.
+ *   - Results-only (no consent) and zero-qualifying routes are logged and HELD until their approved copy
+ *     and sender exist. Nothing is invented.
+ *   - Staging: only addresses on V5_ML_ALLOWLIST (comma-separated, owner test inboxes) are ever synced.
+ *   - Master switch V5_ML_ENABLED must be 'true' or nothing is sent to MailerLite.
+ *
+ * Script properties (set in the Apps Script UI by the owner; never committed):
+ *   ML_API_KEY, V5_ML_ENABLED ('true'|'false'), V5_ML_ALLOWLIST, V5_RESULTS_BASE (optional).
+ */
+
+var V5_ML = {
+  API: 'https://connect.mailerlite.com/api/',
+  MASTER: '205756095795299684',
+  SEGMENT: {ashley:'206221565755393319', bailey:'206221565771121964', bailey_hesitant:'206221565784753456', charlie:'206221565798384947'},
+  EMAIL0: {ashley:'206221565813065017', bailey:'206221565827745090', bailey_hesitant:'206221565840328006', charlie:'206221565852910923'},
+  PURCHASER: {rty:'206221565866542419', hypno:'206221565882271066', bm:'206221565894853985'},
+  // Legacy buyer groups that also mean "has purchased" (read-only).
+  LEGACY_BUYER: ['184915999778145550','178745877559510118','184729246331045139','178330246442911105','179383901503882516',
+    '177693352699889303','179389409589724160','179386329843369738','179289308702705343'],
+  SEGMENT_NAME: {ashley:'Ashley', bailey:'Bailey', bailey_hesitant:'Hesitant Bailey', charlie:'Charlie'},
+  MAX_ATTEMPTS: 5,
+  BATCH: 20
+};
+
+var V5_RESULTS_BASE_DEFAULT = 'https://yourmindstory.co.uk/v5/results/?r=';
+
+/* ------------------------------------------------------------- findings */
+
+/** One supported finding + one desired-outcome sentence (Email Master V11 rule), from the locked v19 modules. */
+function v5EmailFindings_(items, qualifying, q11) {
+  var M = V5_MODULES, N2K = {'Quiet the Alarm':'quiet_the_alarm','Break the Pull':'break_the_pull','Restore Self-Trust':'restore_self_trust','Return to You':'return_to_you'};
+  var finding = '';
+  for (var i = 0; i < qualifying.length && !finding; i++) {
+    var k = N2K[qualifying[i]] || qualifying[i], pair = M.items[k];
+    if (!pair) continue;
+    var sig = pair.filter(function(q) { return Number(items[q]) >= M.significant; });
+    finding = sig.length === 2 ? M.area[k] : (sig.length ? M.item[sig[0]] : '');
+  }
+  var goal = (M.goals[q11] || [])[0] || '';
+  return {finding: finding, goal: goal};
+}
+
+/* ------------------------------------------------------------- routing */
+
+/** Pure decision (unit-tested): what to do with one submission given the MailerLite subscriber state. */
+function v5Route_(r, sub) {
+  if (r.consent_marketing !== true) return 'held_results_only';          // needs neutral results email + transactional sender
+  if (sub && sub.status && sub.status !== 'active') return 'suppressed_status';
+  if (!r.qualifying.length) return 'held_bare_minimum';                    // £4.99 route copy not yet approved
+  if (v5IsPurchaser_(sub)) return 'suppressed_purchaser';
+  if (!V5_ML.EMAIL0[r.q12]) return 'held_no_segment';
+  if (sub && sub.fields && sub.fields.yms_results_email_sent) return 'suppressed_already_sent';
+  return 'email0';
+}
+
+function v5IsPurchaser_(sub) {
+  if (!sub) return false;
+  var f = sub.fields || {};
+  if (String(f.yms_purchaser || '').toUpperCase() === 'YES' || f.yms_purchaser_rty || f.yms_purchaser_hypno || f.yms_purchaser_bm) return true;
+  var ids = (sub.groups || []).map(function(g) { return String(g.id); });
+  var buyer = [V5_ML.PURCHASER.rty, V5_ML.PURCHASER.hypno, V5_ML.PURCHASER.bm].concat(V5_ML.LEGACY_BUYER);
+  return ids.some(function(id) { return buyer.indexOf(id) !== -1; });
+}
+
+/* ------------------------------------------------------------- runner */
+
+/** Time-driven (every minute). Processes unsynced V5 responses. Idempotent by submission_id. */
+function v5MlSync() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('V5_ML_ENABLED') !== 'true') return 'disabled';
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return 'busy';
+  try {
+    var ss = v5Book_(), resp = v5Tab_(ss, V5_TABS.RESPONSES), log = v5Tab_(ss, V5_TABS.EMAIL);
+    var H = V5_HEADERS[V5_TABS.RESPONSES], n = resp.getLastRow() - 1;
+    if (n < 1) return 'empty';
+    var rows = resp.getRange(2, 1, n, H.length).getValues();
+    var done = v5LogIndex_(log), processed = 0;
+    for (var i = 0; i < rows.length && processed < V5_ML.BATCH; i++) {
+      var g = function(k) { return rows[i][H.indexOf(k)]; };
+      var sid = String(g('submission_id')), key = 'ml_' + sid, prev = done[key];
+      if (prev && (prev.final || prev.attempts >= V5_ML.MAX_ATTEMPTS)) continue;
+      processed++;
+      var r = v5ResponseObj_(g);
+      var outcome;
+      try { outcome = v5SyncOne_(r, props); }
+      catch (e) { outcome = {status: 'retry', detail: String(e.message || e).slice(0, 180)}; }
+      v5LogUpsert_(log, done, key, r, outcome);
+    }
+    return 'ok:' + processed;
+  } finally { lock.releaseLock(); }
+}
+
+function v5ResponseObj_(g) {
+  var items = {}; for (var q = 1; q <= 8; q++) items['q' + q] = Number(g('q' + q));
+  var qual = String(g('qualifying_stages') || '').split(' > ').filter(String);
+  return {submission_id: String(g('submission_id')), email: String(g('email') || '').toLowerCase(), first_name: String(g('first_name') || ''),
+    consent_marketing: g('consent_marketing') === true || String(g('consent_marketing')).toUpperCase() === 'TRUE',
+    consent_version: String(g('consent_version') || ''), received_utc: g('received_utc'), is_test: g('is_test') === true || String(g('is_test')).toUpperCase() === 'TRUE',
+    items: items, qualifying: qual, q11: String(g('q11') || ''), q12: String(g('q12') || ''), token: String(g('result_token') || ''),
+    product: String(g('recommended_product') || '')};
+}
+
+function v5SyncOne_(r, props) {
+  if (v5Env_() !== 'production' || r.is_test) {
+    var allow = String(props.getProperty('V5_ML_ALLOWLIST') || '').toLowerCase().split(',').map(function(s) { return s.trim(); }).filter(String);
+    if (allow.indexOf(r.email) === -1) return {status: 'skipped_not_allowlisted', final: true};
+  }
+  var sub = v5MlGetSubscriber_(r.email);
+  var route = v5Route_(r, sub);
+  if (route === 'held_results_only' || route === 'suppressed_status') return {status: route, final: true, ml_id: sub ? sub.id : ''};
+
+  var f = v5EmailFindings_(r.items, r.qualifying, r.q11);
+  var fields = {
+    name: v5CleanName_(r.first_name) || (sub && sub.fields && sub.fields.name) || null,
+    yms_v5_segment: V5_ML.SEGMENT_NAME[r.q12] || '', yms_segment_confidence: 'high', yms_segment_source: 'V5 Q12 ' + String(r.received_utc).slice(0, 10),
+    yms_funnel_version: V5_FUNNEL_VERSION, yms_submission_id: r.submission_id,
+    yms_result_url: (props.getProperty('V5_RESULTS_BASE') || V5_RESULTS_BASE_DEFAULT) + encodeURIComponent(r.token),
+    yms_finding: f.finding, yms_goal: f.goal, yms_product_recommended: r.product,
+    yms_consent_marketing: 'yes', yms_consent_version: r.consent_version, yms_consent_date: String(r.received_utc).slice(0, 10),
+    yms_source: 'v5'
+  };
+  var groups = [V5_ML.MASTER];
+  if (V5_ML.SEGMENT[r.q12]) groups.push(V5_ML.SEGMENT[r.q12]);
+  if (route === 'email0') { groups.push(V5_ML.EMAIL0[r.q12]); fields.yms_results_email_sent = 'email0 ' + r.submission_id; }
+  // Consented: create or update as active. Existing non-active subscribers were stopped above.
+  var body = {email: r.email, fields: fields, groups: groups};
+  if (!sub) body.status = 'active';
+  var res = v5MlFetch_('post', 'subscribers', body);
+  return {status: route, final: true, ml_id: res && res.data ? res.data.id : ''};
+}
+
+function v5CleanName_(s) {
+  s = String(s || '').trim().split(/\s+/)[0] || '';
+  return /^[\p{L}][\p{L}'’\-]{0,39}$/u.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
+
+/* ----------------------------------------------------- Stan purchases */
+
+/** Time-driven (every 5 min). Reads Stan seller notifications, records each order once, flags the buyer. */
+function v5StanSync(days) {
+  var props = PropertiesService.getScriptProperties();
+  var ss = v5Book_(), sales = v5Tab_(ss, V5_TABS.SALES), seen = v5ColumnSet_(sales), added = 0;
+  var threads = GmailApp.search('from:orders@stan.store subject:"Purchase Confirmation @Yourmindstory" newer_than:' + (days || 3) + 'd', 0, 100);
+  threads.forEach(function(t) {
+    t.getMessages().forEach(function(m) {
+      var id = 'stan_' + m.getId();
+      if (seen[id]) return;
+      var o = v5ParseStan_(m.getSubject(), m.getPlainBody());
+      if (!o) { v5Fail_('stan_sync', 'parse', 'Unparsed Stan message ' + m.getId()); return; }
+      var kind = v5ProductKind_(o.product, o.amount);
+      var status = 'recorded';
+      if (props.getProperty('V5_ML_ENABLED') === 'true') {
+        try { status = v5FlagPurchaser_(o.email, kind, m.getDate()); } catch (e) { status = 'ml_retry'; }
+      }
+      v5Append_(sales, {event_id: id, received_utc: v5Now_(), funnel_version: V5_FUNNEL_VERSION, env: v5Env_(), is_test: false,
+        provider: 'stan', order_key: m.getId(), product: o.product, amount: o.amount, currency: 'GBP', status: status,
+        match_method: kind, email_sha256: v5Sha256_(o.email)});
+      seen[id] = 1; added++;
+    });
+  });
+  return added;
+}
+
+function v5ParseStan_(subject, body) {
+  var p = /Purchase Confirmation @Yourmindstory:\s*(.+)$/.exec(String(subject || ''));
+  var e = /Email:\s*\*?([^\s*|]+@[^\s*|]+)\*?/.exec(body || '');
+  var a = /Amount:\s*\*?£\s?([0-9]+(?:\.[0-9]{2})?)/.exec(body || '');
+  if (!p || !e) return null;
+  return {product: p[1].trim(), email: e[1].trim().toLowerCase(), amount: a ? Number(a[1]) : ''};
+}
+
+/** The £117 programme and the stage-4 single share similar titles, so the amount decides (>= £100 = programme). */
+function v5ProductKind_(name, amount) {
+  var n = String(name).toLowerCase();
+  if (/bare minimum/.test(n)) return 'bm';
+  if (Number(amount) >= 100 || /complete self-?guided journey|return to you series/.test(n)) return 'rty';
+  return 'hypno';
+}
+
+/** Flags an EXISTING subscriber as a purchaser and removes them from every Email 0 trigger group. Never creates contacts. */
+function v5FlagPurchaser_(email, kind, when) {
+  var sub = v5MlGetSubscriber_(email);
+  if (!sub) return 'buyer_not_subscriber';
+  var fields = {yms_last_purchase_at: Utilities.formatDate(when, 'Etc/UTC', 'yyyy-MM-dd')};
+  fields['yms_purchaser_' + kind] = 'yes';
+  v5MlFetch_('put', 'subscribers/' + sub.id, {fields: fields});
+  v5MlFetch_('post', 'subscribers/' + sub.id + '/groups/' + V5_ML.PURCHASER[kind], null);
+  Object.keys(V5_ML.EMAIL0).forEach(function(k) {
+    if ((sub.groups || []).some(function(g) { return String(g.id) === V5_ML.EMAIL0[k]; }))
+      v5MlFetch_('delete', 'subscribers/' + sub.id + '/groups/' + V5_ML.EMAIL0[k], null);
+  });
+  return 'flagged_' + kind;
+}
+
+/* ------------------------------------------------------- MailerLite IO */
+
+function v5MlGetSubscriber_(email) {
+  var res = v5MlFetch_('get', 'subscribers/' + encodeURIComponent(email), null, true);
+  return res && res.data ? res.data : null;
+}
+
+/** Retries 429/5xx with backoff (3 tries per call); the runner retries the whole job up to MAX_ATTEMPTS. */
+function v5MlFetch_(method, path, body, allow404) {
+  var key = PropertiesService.getScriptProperties().getProperty('ML_API_KEY');
+  if (!key) throw new Error('ML_API_KEY not set');
+  var opt = {method: method, muteHttpExceptions: true, contentType: 'application/json',
+    headers: {Authorization: 'Bearer ' + key, Accept: 'application/json'}};
+  if (body) opt.payload = JSON.stringify(body);
+  for (var t = 0; t < 3; t++) {
+    var r = UrlFetchApp.fetch(V5_ML.API + path, opt), c = r.getResponseCode();
+    if (c === 404 && allow404) return null;
+    if (c >= 200 && c < 300) { var txt = r.getContentText(); return txt ? JSON.parse(txt) : {}; }
+    if (c === 429 || c >= 500) { Utilities.sleep(1000 * Math.pow(2, t)); continue; }
+    throw new Error('MailerLite ' + method + ' ' + path.split('/')[0] + ' ' + c);
+  }
+  throw new Error('MailerLite retry exhausted ' + path.split('/')[0]);
+}
+
+/* ------------------------------------------------------- delivery log */
+
+function v5LogIndex_(log) {
+  var idx = {}, n = log.getLastRow() - 1, H = V5_HEADERS[V5_TABS.EMAIL];
+  if (n < 1) return idx;
+  log.getRange(2, 1, n, H.length).getValues().forEach(function(v, i) {
+    var st = String(v[H.indexOf('status')]);
+    idx[String(v[0])] = {row: i + 2, attempts: Number(v[H.indexOf('attempts')]) || 0, final: st !== 'retry'};
+  });
+  return idx;
+}
+
+function v5LogUpsert_(log, idx, key, r, out) {
+  var prev = idx[key], attempts = (prev ? prev.attempts : 0) + 1;
+  var row = v5RowArr_(V5_TABS.EMAIL, {event_id: key, received_utc: v5Now_(), funnel_version: V5_FUNNEL_VERSION, env: v5Env_(),
+    is_test: r.is_test, submission_id: r.submission_id, template: out.status === 'email0' ? 'email0_' + r.q12 : '',
+    status: out.status, provider_message_id: out.ml_id || out.detail || '', attempts: attempts});
+  if (prev) log.getRange(prev.row, 1, 1, row.length).setValues([row]);
+  else log.appendRow(row);
+  idx[key] = {row: prev ? prev.row : log.getLastRow(), attempts: attempts, final: out.status !== 'retry'};
+  if (out.status === 'retry' && attempts >= V5_ML.MAX_ATTEMPTS) v5Fail_('ml_sync', 'gave_up', key + ' ' + (out.detail || ''));
+}
+
+function v5Sha256_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s).toLowerCase().trim())
+    .map(function(b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+
+/* ------------------------------------------------------------- setup */
+
+/** Owner runs once after setting ML_API_KEY: installs the two time triggers. Safe to re-run. */
+function setupV5MailerLiteTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function(t) {
+    if (['v5MlSync', 'v5StanSync'].indexOf(t.getHandlerFunction()) !== -1) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('v5MlSync').timeBased().everyMinutes(1).create();
+  ScriptApp.newTrigger('v5StanSync').timeBased().everyMinutes(5).create();
+  return 'triggers installed';
+}
+
+/** Pure tests for routing, findings and Stan parsing (no network). Returns failures (empty = pass). */
+function v5EmailSelfTests() {
+  var fails = [], eq = function(n, a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) fails.push(n + ': ' + JSON.stringify(a)); };
+  var base = {consent_marketing: true, qualifying: ['Break the Pull'], q12: 'ashley'};
+  eq('no consent', v5Route_({consent_marketing: false, qualifying: ['x'], q12: 'ashley'}, null), 'held_results_only');
+  eq('new email0', v5Route_(base, null), 'email0');
+  eq('unsubscribed', v5Route_(base, {status: 'unsubscribed'}), 'suppressed_status');
+  eq('bounced', v5Route_(base, {status: 'bounced'}), 'suppressed_status');
+  eq('zero qualifying', v5Route_({consent_marketing: true, qualifying: [], q12: 'charlie'}, null), 'held_bare_minimum');
+  eq('purchaser flag', v5Route_(base, {status: 'active', fields: {yms_purchaser: 'YES'}}), 'suppressed_purchaser');
+  eq('purchaser group', v5Route_(base, {status: 'active', fields: {}, groups: [{id: V5_ML.PURCHASER.rty}]}), 'suppressed_purchaser');
+  eq('legacy buyer', v5Route_(base, {status: 'active', fields: {}, groups: [{id: '184915999778145550'}]}), 'suppressed_purchaser');
+  eq('already sent', v5Route_(base, {status: 'active', fields: {yms_results_email_sent: 'email0 x'}}), 'suppressed_already_sent');
+  eq('bad segment', v5Route_({consent_marketing: true, qualifying: ['x'], q12: ''}, null), 'held_no_segment');
+  var f = v5EmailFindings_({q1:0,q2:0,q3:3,q4:3,q5:0,q6:0,q7:0,q8:0}, ['Break the Pull'], 'move_on');
+  eq('area finding', f.finding, V5_MODULES.area.break_the_pull);
+  eq('goal', f.goal, V5_MODULES.goals.move_on[0]);
+  f = v5EmailFindings_({q1:3,q2:1,q3:0,q4:0,q5:0,q6:0,q7:0,q8:0}, ['Quiet the Alarm'], 'understand');
+  eq('item finding', f.finding, V5_MODULES.item.q1);
+  eq('stan parse', v5ParseStan_('Purchase Confirmation @Yourmindstory: Break the Pull',
+    '| Purchase Details: Name: *A B* Email: *a.b@example.com* Amount: *£37.00* *Details:* |'),
+    {product: 'Break the Pull', email: 'a.b@example.com', amount: 37});
+  eq('kind rty', v5ProductKind_('Return to Yourself', 117), 'rty');
+  eq('kind single', v5ProductKind_('Return to Yourself', 37), 'hypno');
+  eq('kind bm', v5ProductKind_('The Bare Minimum', 4.99), 'bm');
+  eq('kind hypno', v5ProductKind_('Quiet the Alarm', 37), 'hypno');
+  eq('name clean', v5CleanName_(' misa polanco '), 'Misa');
+  eq('name reject', v5CleanName_('<b>'), '');
+  return fails;
+}
