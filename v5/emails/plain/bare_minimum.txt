@@ -35,4 +35,5 @@ Cognitive Behavioural Hypnotherapist
 Your Mind Story
 
 Your Mind Story · You are receiving this because you took the Your Mind Story assessment and asked me to keep in touch.
-Unsubscribe: {$unsubscribe}
+
+If I'm no longer giving you what you need, you don't have to hold on to me either. Unsubscribe ({$unsubscribe}). No hard feelings.

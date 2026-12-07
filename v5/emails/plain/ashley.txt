@@ -12,6 +12,8 @@ Here's what your results show.
 
 {$yms_goal}
 
+Start your first session today with Return to Yourself: https://stan.store/YourMindStory/p/return-to-yourself-eli637kx?utm_source=mailerlite&utm_medium=email&utm_campaign=v5_email0_ashley&utm_content=purchase_early
+
 I've been there myself. Hoping that if I could just understand what was happening, I'd finally get some peace.
 
 Imagine being able to get on with your day without spending hours analysing his behaviour, replaying conversations or looking for answers.
@@ -44,4 +46,5 @@ Your Mind Story
 {$yms_ps3}
 
 Your Mind Story · You are receiving this because you took the Your Mind Story assessment and asked me to keep in touch.
-Unsubscribe: {$unsubscribe}
+
+If I'm no longer giving you what you need, you don't have to hold on to me either. Unsubscribe ({$unsubscribe}). No hard feelings.

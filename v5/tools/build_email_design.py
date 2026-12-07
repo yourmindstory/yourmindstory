@@ -28,9 +28,11 @@ INLINE = 'style="color:#0645AD;text-decoration:underline"'
 HEADER = ('<div style="border-bottom:1px solid #e7e8e6;padding:18px 0;margin-bottom:26px">'
           '<div style="font-weight:700;letter-spacing:3px;font-size:13px">YOUR MIND STORY</div>'
           '<div style="font-family:Georgia,serif;color:#9b7a45;font-size:15px">Break the cycle. Take your life back.</div></div>')
-MKT_FOOTER = ('<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e7e8e6;font-size:12px;line-height:1.5;color:#4b5563">'
-              'Your Mind Story &middot; You are receiving this because you took the Your Mind Story assessment and asked me to keep in touch.'
-              '<br><a href="{$unsubscribe}" style="color:#4b5563;text-decoration:underline">Unsubscribe</a></p>')
+MKT_FOOTER = ('<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e7e8e6;font-size:13px;line-height:1.6;color:#4b5563">'
+              'Your Mind Story &middot; You are receiving this because you took the Your Mind Story assessment and asked me to keep in touch.</p>'
+              # Owner-approved permanent unsubscribe wording, 7 Dec 2026 21:09. Every marketing email. Do not edit.
+              '<p style="margin:8px 0 0;font-size:13px;line-height:1.6;color:#4b5563">If I&#x27;m no longer giving you what you need, you don&#x27;t have to hold on to me either. '
+              '<a href="{$unsubscribe}" style="color:#0645AD;text-decoration:underline">Unsubscribe</a>. No hard feelings.</p>')
 SVC_FOOTER = ('<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e7e8e6;font-size:12px;line-height:1.5;color:#4b5563">'
               'Your Mind Story &middot; You are receiving this one-off email because you asked for your assessment results. '
               'You have not been added to any mailing list.</p>')
@@ -60,12 +62,15 @@ def build(key, mode):
     """mode: 'ml' (MailerLite, Q13 P.S. fields) or 'svc' (results-only Gmail service email, static P.S.)."""
     subject, pre, B = parse(key)
     source = 'mailerlite' if mode == 'ml' else 'results_email'
-    if key != 'bare_minimum':      # owner 7 Dec: results link below the purchase button, purchase link first
+    if key not in ('bare_minimum', 'welcome_tips'):      # owner 7 Dec: results link below the purchase button, purchase link first
         res = [b for b in B if b['t'] == 'button' and b['href'] == '{$yms_result_url}']
         assert len(res) == 1, key
         B.remove(res[0])
         i = next(n for n, b in enumerate(B) if b['t'] == 'button' and b['href'] == STAN_RTY)
         B.insert(i + 1, {'t': 'results_link', 'label': res[0]['label']})
+        # Owner 7 Dec 21:09: early purchase link straight after the personalised finding and desired outcome.
+        g = next(n for n, b in enumerate(B) if b['t'] == 'p' and b['html'].strip() == '{$yms_goal}')
+        B.insert(g + 1, {'t': 'early_link'})
     out = []
     for b in B:
         if b['t'] == 'p':
@@ -78,6 +83,9 @@ def build(key, mode):
         elif b['t'] == 'results_link':
             out.append('<p style="margin:0 0 24px"><a href="%s" style="color:#0645AD;text-decoration:underline;font-weight:bold">%s</a></p>'
                        % (utm('{$yms_result_url}', key, 'results_link', source), b['label']))
+        elif b['t'] == 'early_link':
+            out.append('<p style="margin:0 0 18px"><a href="%s" %s>Start your first session today with Return to Yourself</a></p>'
+                       % (utm(STAN_RTY, key, 'purchase_early', source), INLINE))
         elif b['t'] == 'sig':
             out.append(P + b['html'].replace('Onye<br>', 'Onye &#x1F49C;<br>', 1) + '</p>')
         elif b['t'] == 'ps':
@@ -85,7 +93,7 @@ def build(key, mode):
                 out += [P + '{$yms_ps1}</p>', P + '{$yms_ps2}</p>', P + '{$yms_ps3}</p>']
             else:
                 out.append(P + b['html'] + '</p>')
-    footer = MKT_FOOTER if mode == 'ml' else SVC_FOOTER
+    footer = MKT_FOOTER if mode == 'ml' else (SVC_FOOTER if mode == 'svc' else '')
     doc = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
            '<title>%s</title></head><body style="margin:0;padding:0;background:#ffffff">'
            '<div style="display:none;max-height:0;overflow:hidden">%s</div>'
@@ -100,7 +108,7 @@ def plain(doc):
     t = re.sub(r'<title>.*?</title>', '', t)
     t = re.sub(r'<div style="font-weight:700[^>]*>YOUR MIND STORY</div>', '<p>YOUR MIND STORY</p>', t)
     t = re.sub(r'<div style="font-family:Georgia[^>]*>(.*?)</div>', r'<p>\1</p>', t)
-    t = re.sub(r'<a href="(\{\$unsubscribe\})"[^>]*>Unsubscribe</a>', r'Unsubscribe: \1', t)
+    t = re.sub(r'<a href="(\{\$unsubscribe\})"[^>]*>Unsubscribe</a>', r'Unsubscribe (\1)', t)
     t = re.sub(r'<a href="([^"]+)"[^>]*>(.*?)</a>', r'\2: \1', t)
     t = t.replace('<br>', '\n')
     paras = [html.unescape(re.sub(r'<[^>]+>', '', p)).strip() for p in re.findall(r'<p[^>]*>(.*?)</p>', t, re.S)]
@@ -124,10 +132,11 @@ if __name__ == '__main__':
         assert '{$' not in text, k
         tpl[k] = {'subject': html.unescape(subject), 'html': body, 'text': text}
         print('%-16s html %5d  plain %5d' % (k, len(doc), len(pt)))
-    # welcome email (post-purchase, approved V4) keeps its own file; carry it over unchanged
-    old = open(os.path.join(ROOT, 'backend', 'Templates.gs'), encoding='utf-8').read()
-    prev = json.loads(old[old.index('{'):old.rindex('}') + 1])
-    tpl['welcome_tips'] = prev['welcome_tips']
+    # post-purchase welcome (approved Email Master V4): same design, no marketing footer, wording unchanged
+    _, _, wdoc = build('welcome_tips', 'welcome')
+    os.makedirs(os.path.join(ROOT, 'emails', 'service'), exist_ok=True)
+    open(os.path.join(ROOT, 'emails', 'service', 'welcome_tips.html'), 'w', encoding='utf-8').write(wdoc)
+    tpl['welcome_tips'] = {'subject': 'A few tips before you press play', 'html': wdoc, 'text': plain(wdoc)}
     open(os.path.join(ROOT, 'backend', 'Templates.gs'), 'w', encoding='utf-8').write(
         '/** GENERATED by v5/tools/build_email_design.py from v5/emails/*.html. Do not edit. */\n'
         'var V5_TEMPLATES = ' + json.dumps(tpl, ensure_ascii=False, indent=1) + ';\n')
