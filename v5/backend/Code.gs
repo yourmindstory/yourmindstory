@@ -384,7 +384,10 @@ function v5IsoOrBlank_(v) { var d = new Date(v); return v && !isNaN(d.getTime())
 function v5IntOrBlank_(v, lo, hi) { var n = Number(v); return (v !== undefined && v !== '' && Math.floor(n) === n && n >= lo && n <= hi) ? n : ''; }
 function v5NumOrBlank_(v) { var n = Number(v); return (v !== undefined && v !== '' && isFinite(n)) ? n : ''; }
 function v5BoolOrBlank_(v) { return v === true ? true : (v === false ? false : ''); }
-function v5IsTest_(b) { return v5Env_() !== 'production' || b.test === true; }
+function v5IsTest_(b) {
+  // Owner test inboxes (+test / +v5…) are always marked test, so production checks never count as customers.
+  return v5Env_() !== 'production' || b.test === true || /\+(test|v5)[^@]*@/i.test(String((b && b.email) || ''));
+}
 function v5Json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /* ----------------------------------------------------------------- setup */
