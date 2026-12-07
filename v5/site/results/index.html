@@ -88,7 +88,9 @@ main:not(.has-bar){padding-bottom:24px}
   /* Personalised opening: CJ v1.63 s10 modules chosen from the visitor's real answers (Q9 context, Q1-Q8 findings in score
      order, one connecting insight for the qualifying set, Q11 desired-progress close). Text only; never innerHTML. */
   function personal(res){
-    var out = [], q = res.qualifying || [];
+    // Backend returns qualifying stage names in score order (ties in programme order); map to internal keys.
+    var N2K = {'Quiet the Alarm':'quiet_the_alarm','Break the Pull':'break_the_pull','Restore Self-Trust':'restore_self_trust','Return to You':'return_to_you'};
+    var out = [], q = (res.qualifying || []).map(function(n){ return N2K[n] || n; });
     var ctx = M.context[res.q9]; if (ctx) out.push(ctx);
     q.forEach(function(k){ var f = M.findings[k]; if (f) out.push(f); });
     var areas = q.map(function(k){ return {k: k, i: M.order.indexOf(k)}; }).sort(function(a, b){ return a.i - b.i; }).map(function(o){ return M.area[o.k]; });
