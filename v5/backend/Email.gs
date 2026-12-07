@@ -160,6 +160,9 @@ function v5MlUpsertProfile_(r, sub, props, route) {
   }
   if (route === 'email0_bm') { groups.push(V5_ML.EMAIL0_BM); fields.yms_results_email_sent = 'email0_bm ' + r.submission_id; }
   // Consented: create or update as active. Existing non-active subscribers were stopped above.
+  // MailerLite HTML-escapes straight apostrophes in field values, which shows as &#039; in the plain-text version.
+  // The typographic apostrophe looks the same in the HTML email and stays readable in plain text.
+  ['yms_finding', 'yms_goal', 'yms_ps1', 'yms_ps2', 'yms_ps3'].forEach(function(k) { if (fields[k]) fields[k] = String(fields[k]).replace(/'/g, '\u2019'); });
   var body = {email: r.email, fields: fields, groups: groups};
   if (!sub) body.status = 'active';
   return v5MlFetch_('post', 'subscribers', body);
