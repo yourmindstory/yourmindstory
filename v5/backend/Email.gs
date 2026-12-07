@@ -13,8 +13,8 @@
  *     bounced or junk subscriber's status; never adds them to any group.
  *   - Purchasers (any known purchase) never enter an Email 0 trigger group.
  *   - One Email 0 per person: yms_results_email_sent blocks re-entry, keyed by submission_id.
- *   - Results-only (no consent) and zero-qualifying routes are logged and HELD until their approved copy
- *     and sender exist. Nothing is invented.
+ *   - Zero qualifying stages -> Bare Minimum Email 0 (Email Master v13). Results-only (no consent) is logged
+ *     and HELD until its approved copy and a transactional sender exist. Nothing is invented.
  *   - Staging: only addresses on V5_ML_ALLOWLIST (comma-separated, owner test inboxes) are ever synced.
  *   - Master switch V5_ML_ENABLED must be 'true' or nothing is sent to MailerLite.
  *
@@ -27,6 +27,7 @@ var V5_ML = {
   MASTER: '205756095795299684',
   SEGMENT: {ashley:'206221565755393319', bailey:'206221565771121964', bailey_hesitant:'206221565784753456', charlie:'206221565798384947'},
   EMAIL0: {ashley:'206221565813065017', bailey:'206221565827745090', bailey_hesitant:'206221565840328006', charlie:'206221565852910923'},
+  EMAIL0_BM: '206223096898652112',   // Bare Minimum Email 0 (Email Master v13, locked)
   PURCHASER: {rty:'206221565866542419', hypno:'206221565882271066', bm:'206221565894853985'},
   // Legacy buyer groups that also mean "has purchased" (read-only).
   LEGACY_BUYER: ['184915999778145550','178745877559510118','184729246331045139','178330246442911105','179383901503882516',
@@ -60,8 +61,9 @@ function v5EmailFindings_(items, qualifying, q11) {
 function v5Route_(r, sub) {
   if (r.consent_marketing !== true) return 'held_results_only';          // needs neutral results email + transactional sender
   if (sub && sub.status && sub.status !== 'active') return 'suppressed_status';
-  if (!r.qualifying.length) return 'held_bare_minimum';                    // £4.99 route copy not yet approved
   if (v5IsPurchaser_(sub)) return 'suppressed_purchaser';
+  if (sub && sub.fields && sub.fields.yms_results_email_sent) return 'suppressed_already_sent';
+  if (!r.qualifying.length) return 'email0_bm';                            // zero qualifying: Bare Minimum Email 0 (v13)
   if (!V5_ML.EMAIL0[r.q12]) return 'held_no_segment';
   if (sub && sub.fields && sub.fields.yms_results_email_sent) return 'suppressed_already_sent';
   return 'email0';
@@ -137,6 +139,7 @@ function v5SyncOne_(r, props) {
   var groups = [V5_ML.MASTER];
   if (V5_ML.SEGMENT[r.q12]) groups.push(V5_ML.SEGMENT[r.q12]);
   if (route === 'email0') { groups.push(V5_ML.EMAIL0[r.q12]); fields.yms_results_email_sent = 'email0 ' + r.submission_id; }
+  if (route === 'email0_bm') { groups.push(V5_ML.EMAIL0_BM); fields.yms_results_email_sent = 'email0_bm ' + r.submission_id; }
   // Consented: create or update as active. Existing non-active subscribers were stopped above.
   var body = {email: r.email, fields: fields, groups: groups};
   if (!sub) body.status = 'active';
@@ -200,9 +203,9 @@ function v5FlagPurchaser_(email, kind, when) {
   fields['yms_purchaser_' + kind] = 'yes';
   v5MlFetch_('put', 'subscribers/' + sub.id, {fields: fields});
   v5MlFetch_('post', 'subscribers/' + sub.id + '/groups/' + V5_ML.PURCHASER[kind], null);
-  Object.keys(V5_ML.EMAIL0).forEach(function(k) {
-    if ((sub.groups || []).some(function(g) { return String(g.id) === V5_ML.EMAIL0[k]; }))
-      v5MlFetch_('delete', 'subscribers/' + sub.id + '/groups/' + V5_ML.EMAIL0[k], null);
+  Object.keys(V5_ML.EMAIL0).map(function(k) { return V5_ML.EMAIL0[k]; }).concat([V5_ML.EMAIL0_BM]).forEach(function(gid) {
+    if ((sub.groups || []).some(function(g) { return String(g.id) === gid; }))
+      v5MlFetch_('delete', 'subscribers/' + sub.id + '/groups/' + gid, null);
   });
   return 'flagged_' + kind;
 }
@@ -246,7 +249,7 @@ function v5LogIndex_(log) {
 function v5LogUpsert_(log, idx, key, r, out) {
   var prev = idx[key], attempts = (prev ? prev.attempts : 0) + 1;
   var row = v5RowArr_(V5_TABS.EMAIL, {event_id: key, received_utc: v5Now_(), funnel_version: V5_FUNNEL_VERSION, env: v5Env_(),
-    is_test: r.is_test, submission_id: r.submission_id, template: out.status === 'email0' ? 'email0_' + r.q12 : '',
+    is_test: r.is_test, submission_id: r.submission_id, template: out.status === 'email0' ? 'email0_' + r.q12 : (out.status === 'email0_bm' ? 'email0_bm' : ''),
     status: out.status, provider_message_id: out.ml_id || out.detail || '', attempts: attempts});
   if (prev) log.getRange(prev.row, 1, 1, row.length).setValues([row]);
   else log.appendRow(row);
@@ -279,7 +282,8 @@ function v5EmailSelfTests() {
   eq('new email0', v5Route_(base, null), 'email0');
   eq('unsubscribed', v5Route_(base, {status: 'unsubscribed'}), 'suppressed_status');
   eq('bounced', v5Route_(base, {status: 'bounced'}), 'suppressed_status');
-  eq('zero qualifying', v5Route_({consent_marketing: true, qualifying: [], q12: 'charlie'}, null), 'held_bare_minimum');
+  eq('zero qualifying', v5Route_({consent_marketing: true, qualifying: [], q12: 'charlie'}, null), 'email0_bm');
+  eq('zero qualifying buyer', v5Route_({consent_marketing: true, qualifying: [], q12: 'charlie'}, {status: 'active', fields: {yms_purchaser_bm: 'yes'}}), 'suppressed_purchaser');
   eq('purchaser flag', v5Route_(base, {status: 'active', fields: {yms_purchaser: 'YES'}}), 'suppressed_purchaser');
   eq('purchaser group', v5Route_(base, {status: 'active', fields: {}, groups: [{id: V5_ML.PURCHASER.rty}]}), 'suppressed_purchaser');
   eq('legacy buyer', v5Route_(base, {status: 'active', fields: {}, groups: [{id: '184915999778145550'}]}), 'suppressed_purchaser');

@@ -41,7 +41,7 @@ No customer email has been sent. No new automation is active. Nothing was delete
 |---|---|
 | Consent yes, ≥1 qualifying stage, not a purchaser, never sent | Email 0 for the Q12 segment |
 | Consent yes, purchaser | Fields and segment updated, **no** Email 0 |
-| Consent yes, 0 qualifying stages | Fields and segment updated, **held**: the £4.99 results email copy is not approved |
+| Consent yes, 0 qualifying stages, not a purchaser | Bare Minimum Email 0 (Email Master v13, locked), automation `V5 \| Email 0 \| Bare Minimum (V13)` built disabled |
 | Consent no ("just my result") | **Not added to MailerLite. Held**: the neutral results-only email copy and a transactional sender are not approved |
 | Unsubscribed, bounced or junk in MailerLite | Never re-subscribed, never grouped |
 | Already received Email 0 | Not sent again |
@@ -56,7 +56,6 @@ No customer email has been sent. No new automation is active. Nothing was delete
 3. **Deploy G4 backend.** Paste the files, authorise the new scopes, run `setupStaging` (adds the `email_sha256` column) and `setupV5MailerLiteTriggers`, then set `V5_ML_ENABLED=true` and `V5_ML_ALLOWLIST` (test inboxes).
 4. **Missing approved copy** (not invented):
    - the neutral results-only email (no-consent route)
-   - the £4.99 zero-qualifying results email
    - the purchaser onboarding and welcome sequence trigger (welcome v3/v4 copy exists, but no automation or sender yet)
 5. **Transactional sender for results-only.** The options are MailerSend/MailerLite transactional, Brevo free transactional, or the current Gmail route. The owner decides.
 6. **V5 production cutover.** The V5 quiz and results are still on staging paths, and the September Retest is live. Switching traffic and the results URL base (`V5_RESULTS_BASE`) is a separate approved step.
