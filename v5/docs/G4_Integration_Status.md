@@ -77,3 +77,9 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Production preflight (read only): the V4 workbook opens. Its 16 existing tabs are untouched; the 7 V5 Funnel tabs are created at the switch.
 - New functions: v5ProductionPreflight (read only), setupProduction (gated by V5_GO_LIVE_APPROVED=yes), v5RollbackToStaging.
 - Cookie banner: proposed wording is staged in v5-config.js, pending approval.
+
+## Design and fidelity pass, 7 Dec 2026, 21:00 (staging, awaiting owner approval of previews)
+- Plain text: the MailerLite API caps plain text at 1,000 characters, but the dashboard editor does not. All five emails now carry the complete approved copy as plain text, set in the dashboard. v5AdminVerifyEmails reports MATCH for all five.
+- Design: the Misa (7 Dec 16:23) visual identity is applied to all five Email 0s and to the results-only route; see docs/Email_Design_Standards.md. The copy check against Email Master V18 reports IDENTICAL for all five.
+- Link placement (owner, 7 Dec): in the four £117 emails the results link now sits below the purchase button. Bare Minimum is unchanged. UTM utm_content separates purchase and results clicks.
+- Delivered at 20:56: all five Email 0s (Q13: cost, not_leave_him, something_else, ready; plus Bare Minimum) and one results-only email. Test subscribers were removed from master and tagged v5_test.
