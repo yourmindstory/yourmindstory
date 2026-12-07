@@ -320,6 +320,15 @@ function v5Sha256_(s) {
 
 /* ------------------------------------------------------------- setup */
 
+/** Touches every scope once so Google shows the full permission screen. Sends nothing. */
+function v5RequestPermissions() {
+  UrlFetchApp.fetch('https://connect.mailerlite.com/api/', {muteHttpExceptions: true});
+  GmailApp.search('from:orders@stan.store', 0, 1);
+  MailApp.getRemainingDailyQuota();
+  ScriptApp.getProjectTriggers();
+  return 'all permissions granted';
+}
+
 /** Logs which settings exist (never their values). */
 function v5ConfigStatus() {
   var p = PropertiesService.getScriptProperties(), keys = ['ML_API_KEY','V5_ML_ENABLED','V5_ML_ALLOWLIST','V5_WELCOME_ENABLED','V5_WELCOME_FROM','V5_WELCOME_ALL','V5_ENV','V5_SHEET_ID'];
