@@ -393,6 +393,16 @@ function v5Json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).
 /* ----------------------------------------------------------------- setup */
 
 /** Staging only: creates a private synthetic workbook and the V5 Funnel tabs. Safe to re-run. */
+/** Launch: owner authorised the V5 production switch in chat on 7 Dec 2026 at 21:23 UK. Records that approval,
+ *  points results links at the permanent /consultation/results/ URL, then runs setupProduction. */
+function v5LaunchProduction() {
+  var props = PropertiesService.getScriptProperties();
+  props.setProperties({V5_GO_LIVE_APPROVED: 'yes', V5_GO_LIVE_APPROVED_NOTE: 'Owner, chat 2026-12-07 21:23 UK',
+    V5_RESULTS_BASE: 'https://yourmindstory.co.uk/consultation/results/?r='});
+  setupProduction();
+  Logger.log(JSON.stringify({env: v5Env_(), results_base: props.getProperty('V5_RESULTS_BASE'), welcome_from: props.getProperty('V5_WELCOME_FROM')}));
+}
+
 /** READ-ONLY production check (safe to run any time): opens the production workbook without writing and reports
  *  which V5 Funnel tabs exist and whether their headers match. Changes nothing. */
 function v5ProductionPreflight() {
