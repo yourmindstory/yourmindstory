@@ -13,13 +13,17 @@
  *     bounced or junk subscriber's status; never adds them to any group.
  *   - Purchasers (any known purchase) never enter an Email 0 trigger group.
  *   - One Email 0 per person: yms_results_email_sent blocks re-entry, keyed by submission_id.
- *   - Zero qualifying stages -> Bare Minimum Email 0 (Email Master v13). Results-only (no consent) is logged
- *     and HELD until its approved copy and a transactional sender exist. Nothing is invented.
+ *   - Zero qualifying stages -> Bare Minimum Email 0 (Email Master v13).
+ *   - Everyone gets the result she asked for. Anyone not routed to a MailerLite Email 0 (no consent, purchaser,
+ *     unsubscribed, repeat) gets ONE service email with the same approved template from the owner's Gmail
+ *     (MailApp): no list, no follow-up. MailerLite is never contacted for anyone without marketing consent.
+ *   - Post-purchase welcome (Email Master V4) once per Return to Yourself order, after V5_WELCOME_FROM.
  *   - Staging: only addresses on V5_ML_ALLOWLIST (comma-separated, owner test inboxes) are ever synced.
  *   - Master switch V5_ML_ENABLED must be 'true' or nothing is sent to MailerLite.
  *
  * Script properties (set in the Apps Script UI by the owner; never committed):
- *   ML_API_KEY, V5_ML_ENABLED ('true'|'false'), V5_ML_ALLOWLIST, V5_RESULTS_BASE (optional).
+ *   ML_API_KEY, V5_ML_ENABLED ('true'|'false'), V5_ML_ALLOWLIST, V5_RESULTS_BASE (optional),
+ *   V5_WELCOME_ENABLED, V5_WELCOME_FROM (ISO time), V5_WELCOME_ALL ('true' = all buyers, else allowlist only), V5_REPLY_TO.
  */
 
 var V5_ML = {
@@ -122,10 +126,22 @@ function v5SyncOne_(r, props) {
     var allow = String(props.getProperty('V5_ML_ALLOWLIST') || '').toLowerCase().split(',').map(function(s) { return s.trim(); }).filter(String);
     if (allow.indexOf(r.email) === -1) return {status: 'skipped_not_allowlisted', final: true};
   }
-  var sub = v5MlGetSubscriber_(r.email);
+  var sub = r.consent_marketing ? v5MlGetSubscriber_(r.email) : null;   // never look up or touch MailerLite without consent
   var route = v5Route_(r, sub);
-  if (route === 'held_results_only' || route === 'suppressed_status') return {status: route, final: true, ml_id: sub ? sub.id : ''};
+  if (route !== 'email0' && route !== 'email0_bm') {
+    // Everyone still receives the result they asked for: one service email, same approved template, no list, no follow-up.
+    var sent = v5SendResultsOnly_(r, props);
+    if (route !== 'held_results_only' && route !== 'suppressed_status' && r.consent_marketing && sub && sub.status === 'active') {
+      try { v5MlUpsertProfile_(r, sub, props, route); } catch (e) {}   // keep segment/fields current; never a trigger group
+    }
+    return {status: sent ? 'results_only:' + route : 'retry', final: !!sent, ml_id: sub ? sub.id : '', detail: sent ? '' : 'mail quota'};
+  }
 
+  var res = v5MlUpsertProfile_(r, sub, props, route);
+  return {status: route, final: true, ml_id: res && res.data ? res.data.id : ''};
+}
+
+function v5MlUpsertProfile_(r, sub, props, route) {
   var f = v5EmailFindings_(r.items, r.qualifying, r.q11);
   var fields = {
     name: v5CleanName_(r.first_name) || (sub && sub.fields && sub.fields.name) || null,
@@ -143,8 +159,41 @@ function v5SyncOne_(r, props) {
   // Consented: create or update as active. Existing non-active subscribers were stopped above.
   var body = {email: r.email, fields: fields, groups: groups};
   if (!sub) body.status = 'active';
-  var res = v5MlFetch_('post', 'subscribers', body);
-  return {status: route, final: true, ml_id: res && res.data ? res.data.id : ''};
+  return v5MlFetch_('post', 'subscribers', body);
+}
+
+/* ------------------------------------------- service emails (Gmail, one-off) */
+
+function v5ResultUrl_(r, props) { return (props.getProperty('V5_RESULTS_BASE') || V5_RESULTS_BASE_DEFAULT) + encodeURIComponent(r.token); }
+
+function v5Esc_(s) { return String(s).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/** Renders an approved template with server-side tokens (all values escaped). */
+function v5Render_(key, vals) {
+  var t = V5_TEMPLATES[key];
+  if (!t) throw new Error('No template ' + key);
+  var html = t.html.replace(/\{\{(\w+)\}\}/g, function(m, k) { return v5Esc_(vals[k] !== undefined ? vals[k] : ''); });
+  return {subject: t.subject, html: html};
+}
+
+/** Results-only delivery: the same approved Email 0 template for her result, sent once from the owner's Gmail. */
+function v5SendResultsOnly_(r, props) {
+  if (MailApp.getRemainingDailyQuota() < 1) return false;
+  var key = r.qualifying.length ? (V5_ML.EMAIL0[r.q12] ? r.q12 : 'ashley') : 'bare_minimum';
+  var f = v5EmailFindings_(r.items, r.qualifying, r.q11);
+  var m = v5Render_(key, {name: v5CleanName_(r.first_name) || 'love', finding: f.finding, goal: f.goal, result_url: v5ResultUrl_(r, props)});
+  MailApp.sendEmail({to: r.email, subject: m.subject, htmlBody: m.html, name: 'Onye | Your Mind Story',
+    replyTo: props.getProperty('V5_REPLY_TO') || 'yourmindstory.co.uk@gmail.com'});
+  return true;
+}
+
+/** Approved post-purchase welcome ("A few tips before you press play"), once per Return to Yourself order. */
+function v5SendWelcome_(email, props) {
+  if (MailApp.getRemainingDailyQuota() < 1) return false;
+  var m = v5Render_('welcome_tips', {});
+  MailApp.sendEmail({to: email, subject: m.subject, htmlBody: m.html, name: 'Onye | Your Mind Story',
+    replyTo: props.getProperty('V5_REPLY_TO') || 'yourmindstory.co.uk@gmail.com'});
+  return true;
 }
 
 function v5CleanName_(s) {
@@ -169,6 +218,13 @@ function v5StanSync(days) {
       var status = 'recorded';
       if (props.getProperty('V5_ML_ENABLED') === 'true') {
         try { status = v5FlagPurchaser_(o.email, kind, m.getDate()); } catch (e) { status = 'ml_retry'; }
+      }
+      // Welcome email: only for Return to Yourself orders placed after V5_WELCOME_FROM (set at go-live), once per order.
+      var from = props.getProperty('V5_WELCOME_FROM');
+      if (kind === 'rty' && props.getProperty('V5_WELCOME_ENABLED') === 'true' && from && m.getDate() >= new Date(from)) {
+        var allow = String(props.getProperty('V5_ML_ALLOWLIST') || '').toLowerCase().split(',').map(function(x) { return x.trim(); });
+        if (props.getProperty('V5_WELCOME_ALL') === 'true' || allow.indexOf(o.email) !== -1)
+          status += v5SendWelcome_(o.email, props) ? ';welcome_sent' : ';welcome_quota';
       }
       v5Append_(sales, {event_id: id, received_utc: v5Now_(), funnel_version: V5_FUNNEL_VERSION, env: v5Env_(), is_test: false,
         provider: 'stan', order_key: m.getId(), product: o.product, amount: o.amount, currency: 'GBP', status: status,
@@ -301,6 +357,11 @@ function v5EmailSelfTests() {
   eq('kind single', v5ProductKind_('Return to Yourself', 37), 'hypno');
   eq('kind bm', v5ProductKind_('The Bare Minimum', 4.99), 'bm');
   eq('kind hypno', v5ProductKind_('Quiet the Alarm', 37), 'hypno');
+  var tr = v5Render_('ashley', {name: 'Misa', finding: 'F<b>', goal: 'G', result_url: 'https://x/?r=1'});
+  eq('render subject', tr.subject, 'When an avoidant loves you');
+  eq('render escapes', tr.html.indexOf('F&lt;b&gt;') > 0 && tr.html.indexOf('{{') === -1 && tr.html.indexOf('unsubscribe') === -1, true);
+  eq('render bm', v5Render_('bare_minimum', {name: 'love', result_url: 'u'}).subject, 'Is your relationship costing you your health?');
+  eq('render welcome', v5Render_('welcome_tips', {}).subject, 'A few tips before you press play');
   eq('name clean', v5CleanName_(' misa polanco '), 'Misa');
   eq('name reject', v5CleanName_('<b>'), '');
   return fails;
