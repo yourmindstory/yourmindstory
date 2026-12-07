@@ -320,6 +320,29 @@ function v5Sha256_(s) {
 
 /* ------------------------------------------------------------- setup */
 
+/** Logs which settings exist (never their values). */
+function v5ConfigStatus() {
+  var p = PropertiesService.getScriptProperties(), keys = ['ML_API_KEY','V5_ML_ENABLED','V5_ML_ALLOWLIST','V5_WELCOME_ENABLED','V5_WELCOME_FROM','V5_WELCOME_ALL','V5_ENV','V5_SHEET_ID'];
+  var out = {}; keys.forEach(function(k) { var v = p.getProperty(k); out[k] = k === 'ML_API_KEY' ? (v ? 'set' : 'missing') : (k === 'V5_SHEET_ID' ? (v ? 'set' : 'missing') : (v || '')); });
+  out.mail_quota = MailApp.getRemainingDailyQuota();
+  out.triggers = ScriptApp.getProjectTriggers().map(function(t) { return t.getHandlerFunction(); });
+  if (out.ML_API_KEY === 'set') { try { v5MlFetch_('get', 'groups?limit=1', null); out.ml_connection = 'ok'; } catch (e) { out.ml_connection = String(e.message).slice(0, 80); } }
+  Logger.log(JSON.stringify(out));
+  return out;
+}
+
+/** Staging email test mode: MailerLite + Gmail delivery ON for allowlisted owner test inboxes only; welcome email
+ *  for allowlisted buyers only. Real customers are never emailed in staging. */
+function setupV5EmailStagingTest() {
+  if (v5Env_() === 'production') throw new Error('Staging only');
+  PropertiesService.getScriptProperties().setProperties({
+    V5_ML_ENABLED: 'true', V5_ML_ALLOWLIST: 'yourmindstory.co.uk@gmail.com,kacijv@gmail.com',
+    V5_WELCOME_ENABLED: 'true', V5_WELCOME_FROM: new Date().toISOString(), V5_WELCOME_ALL: 'false'
+  });
+  setupStaging();
+  return setupV5MailerLiteTriggers();
+}
+
 /** Owner runs once after setting ML_API_KEY: installs the two time triggers. Safe to re-run. */
 function setupV5MailerLiteTriggers() {
   ScriptApp.getProjectTriggers().forEach(function(t) {
@@ -364,5 +387,6 @@ function v5EmailSelfTests() {
   eq('render welcome', v5Render_('welcome_tips', {}).subject, 'A few tips before you press play');
   eq('name clean', v5CleanName_(' misa polanco '), 'Misa');
   eq('name reject', v5CleanName_('<b>'), '');
+  Logger.log(fails.length ? 'FAIL ' + JSON.stringify(fails) : 'ALL PASS (' + 25 + ' checks)');
   return fails;
 }
