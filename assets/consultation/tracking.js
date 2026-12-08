@@ -122,8 +122,28 @@
   }
   function enqueue(ev) { var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); flush(); }
 
+  /** Anonymous step counts (8 Dec 2026): for every visitor, whatever the cookie choice, add one to a daily total for the
+   *  step reached. Sends only the step name: no ids, no cookies (credentials omitted), nothing stored on the device. */
+  var countedSteps = {};
+  function countStep(name, props) {
+    var p = props || {}, step = null;
+    if (name === 'landing_view') step = 'landing';
+    else if (name === 'quiz_view') step = 'questions_page';
+    else if (name === 'quiz_start') step = 'started';
+    else if (name === 'question_view' && p.question_number >= 1 && p.question_number <= 13) step = 'q' + Number(p.question_number);
+    else if (name === 'contact_view') step = 'contact_screen';
+    else if (name === 'submit_success') step = 'submitted';
+    else if (name === 'result_render' && !/^error/.test(String(p.detail || ''))) step = 'result_seen';
+    else if (name === 'cta_click') step = 'buy_click';
+    if (!step || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
+    countedSteps[step] = 1;
+    try { w.fetch(C.endpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+      headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'step', step: step }) }); } catch (e) {}
+  }
+
   /** Optional first-party funnel event: sent only with analytics consent; held in memory until a choice is made. */
   function track(name, props) {
+    countStep(name, props);
     var state = consentState(), ev = buildEvent(name, props);
     if (state === 'denied') { stats.dropped_no_consent++; return null; }
     if (state === 'unset') { if (pending.length < MAX_PENDING) pending.push(ev); return ev.event_id; }
