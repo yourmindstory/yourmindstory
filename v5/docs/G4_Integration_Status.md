@@ -133,3 +133,10 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - No real existing Hesitant Bailey recipients. Owner activates manually (no further activation attempts by Claude).
 - GAP: weekly progress support (promised in HB Email 4, all Email 11/12) is not automated anywhere; only the one-off welcome email exists.
 - Note: subscribers created with a group in one API call by the MCP tool did not trigger the automation; removing and re-adding did. Production Email 0 triggers have worked for backend-created subscribers.
+
+## Charlie nurture (V23, 14 emails) — built and tested 8 Dec 2026, owner to activate
+
+- MailerLite automation 206289464109041490; one trigger on two groups: Charlie Email 0 (206221565852910923) and "V5 | Nurture start | Charlie (existing V5 recipients)" (206289404766979976) for the one real existing recipient (add her only after activation).
+- Copy: tools/build_charlie_nurture.py (Ashley 1, 5–14; 2–4 from copy/charlie_v23_handover.txt, approved bold). UTMs v5_nurture_charlie_eNN.
+- Tests 8 Dec: stored copy exact; Email 2 subject accepted and delivered; "Hi love" fallback; unsubscribe and purchaser checks passed on test copy 206289906248451865 (off).
+- Activation by Claude blocked (one attempt on Hesitant Bailey); all four nurture sequences await owner activation. Master V23 has the manual steps.
