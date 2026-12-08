@@ -105,7 +105,7 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Tested live: test inbox set to unsubscribed, fresh opt-in via the site (Ashley) -> reactivated (active), Email 0 delivered 01:05; test inbox cleaned up.
 - GA4/Clarity: not loaded without consent.
 
-## Ashley nurture (V17, 14 emails) — built 8 Dec 2026, DISABLED pending approval
+## Ashley nurture (V17, 14 emails) — built and tested 8 Dec 2026, awaiting owner activation
 
 - MailerLite automation 206284038535645025 "V5 | Nurture | Ashley V17 (14 emails)", enabled=false.
 - Trigger: joins group 206221565813065017 (same group as Email 0 automation 206221909628553113, which is untouched, so Email 0 is never duplicated). Excludes all purchaser groups. Not repeatable; exits when no longer matching.
@@ -115,3 +115,12 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - UTMs: utm_campaign=v5_nurture_ashley_eNN, utm_content=purchase_early | purchase_middle (Email 12 only) | purchase_button. Destination /return-to-yourself redirects to Stan with UTMs kept (checked).
 - Tests 8 Dec 11:13: all 14 delivered to the owner inbox (Inbox, not spam); preview text correct; flags clean (unsubscribe present, contrast good, no unlinked buttons).
 - Known: Email 1's separate preheader field was cleared by a dashboard save and can't be reset through the API for HTML emails; the hidden preview line in the HTML still gives the correct inbox preview (confirmed in Gmail).
+
+## Bailey nurture (V21, 14 emails) — built and tested 8 Dec 2026, awaiting owner activation
+
+- MailerLite automation 206286023345309108 "V5 | Nurture | Bailey V21 (14 emails)", same structure as Ashley, trigger group 206221565827745090 (Bailey Email 0 group).
+- Copy: tools/build_bailey_nurture.py. Shared emails 1, 5, 6, 9–14 from Ashley Section D; 2, 3, 4, 7, 8 from the owner handover (copy/bailey_v21_handover.txt). Email 2 has no purchase link or button. UTMs v5_nurture_bailey_eNN.
+- Schedule confirmed by owner for both: Email N on day 2N after Email 0, 48-hour intervals.
+- Tests 8 Dec: stored subject/preheader/plain text equal to repo for all 14; delivery OK (Email 2 in Promotions); real-send unsubscribe, consent, purchaser and duplicate checks passed on test-only automation 206285720188356117 (now off).
+- Existing recipients: none real for Ashley or Bailey at 11:30 8 Dec; no backfill needed.
+- Activation by Claude was blocked by a permission check; the owner activates after her mobile review.
