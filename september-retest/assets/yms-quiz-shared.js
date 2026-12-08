@@ -17,42 +17,53 @@
   var META_PIXEL_ID = "1255763909834805";
   var CLARITY_ID = "xl81ev553e";
 
-  // ---------------- GA4 ----------------
+  // ---------------- consent-aware optional analytics ----------------
   global.dataLayer = global.dataLayer || [];
-  function gtag() { global.dataLayer.push(arguments); }
-  global.gtag = global.gtag || gtag;
-  (function () {
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_ID;
-    document.head.appendChild(s);
-  })();
-  gtag('js', new Date());
-  gtag('config', GA4_ID);
-
-  // ---------------- Meta Pixel ----------------
-  (function (f, b, e, v, n, t, s) {
-    if (f.fbq) return; n = f.fbq = function () {
-      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-    };
-    if (!f._fbq) f._fbq = n; n.push = n; n.loaded = true; n.version = '2.0';
-    n.queue = []; t = b.createElement(e); t.async = true;
-    t.src = v; s = b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t, s);
-  })(global, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-  global.fbq('init', META_PIXEL_ID);
-  global.fbq('track', 'PageView');
-
-  // ---------------- Microsoft Clarity ----------------
-  (function (c, l, a, r, i, t, y) {
-    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-    t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
-    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-  })(global, document, "clarity", "script", CLARITY_ID);
+  function analyticsAllowed() { try { return global.localStorage.getItem('yms_analytics_consent') === 'yes'; } catch (e) { return false; } }
+  function advertisingAllowed() { try { return global.localStorage.getItem('yms_ads_consent') === 'yes'; } catch (e) { return false; } }
+  function gtag() { if (analyticsAllowed()) global.dataLayer.push(arguments); }
+  global.gtag = gtag;
+  var gaLoaded = false, clarityLoaded = false, metaLoaded = false;
+  function loadGA() {
+    if (!analyticsAllowed() || gaLoaded) return;
+    gaLoaded = true;
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_ID; document.head.appendChild(s);
+    global.dataLayer = global.dataLayer || []; global.gtag = gtag;
+    gtag('js', new Date()); gtag('config', GA4_ID);
+  }
+  function loadClarity() {
+    var path = String(global.location && global.location.pathname || '');
+    if (!analyticsAllowed() || clarityLoaded || /^\\/(?:consultation|assessment|checkin)(?:\\/|$)/i.test(path)) return;
+    clarityLoaded = true;
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(global, document, "clarity", "script", CLARITY_ID);
+    try { global.clarity('consent'); } catch (e) {}
+  }
+  function loadMeta() {
+    if (!advertisingAllowed() || metaLoaded) return;
+    metaLoaded = true;
+    (function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = true; n.version = '2.0';
+      n.queue = []; t = b.createElement(e); t.async = true;
+      t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    })(global, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    global.fbq('init', META_PIXEL_ID); global.fbq('track', 'PageView');
+  }
+  function loadAllowedTags() { loadGA(); loadClarity(); loadMeta(); }
+  if (analyticsAllowed() || advertisingAllowed()) loadAllowedTags();
+  document.addEventListener('ymsConsentAnalyticsGranted', loadAllowedTags);
 
   // ---------------- unified non-PII event helper ----------------
   // params must never contain name, email, answer text, or open response.
   function track(eventName, params) {
+    if (!analyticsAllowed()) return;
     params = params || {};
     try { global.gtag('event', eventName, params); } catch (e) {}
     try { if (global.clarity) global.clarity('event', eventName); } catch (e) {}
@@ -121,6 +132,7 @@
   }
 
   function sendFunnelEvent(eventName, params) {
+    if (!analyticsAllowed()) return;
     var c = retestContext();
     var data = {}; try { data = getResultData ? (getResultData() || {}) : {}; } catch (e) {}
     postToRetest({
@@ -138,6 +150,7 @@
   var JOURNEY_BACKEND_URL = "https://script.google.com/macros/s/AKfycbxksBUXTCBOVPTcYMVGq-BRA6f1gPLhekphnE4PI8EBMawgoplEJNuvOUgRkCWyUF8A/exec";
 
   function recordJourneyEvent(eventType, values) {
+    if (!analyticsAllowed()) return false;
     var data = getResultData ? (getResultData() || {}) : {};
     var resultToken = data && data.resultToken ? String(data.resultToken).trim() : "";
     if (!resultToken || !eventType) return false;
