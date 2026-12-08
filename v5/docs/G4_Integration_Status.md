@@ -83,3 +83,10 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Design: the Misa (7 Dec 16:23) visual identity is applied to all five Email 0s and to the results-only route; see docs/Email_Design_Standards.md. The copy check against Email Master V18 reports IDENTICAL for all five.
 - Link placement (owner, 7 Dec): in the four £117 emails the results link now sits below the purchase button. Bare Minimum is unchanged. UTM utm_content separates purchase and results clicks.
 - Delivered at 20:56: all five Email 0s (Q13: cost, not_leave_him, something_else, ready; plus Bare Minimum) and one results-only email. Test subscribers were removed from master and tagged v5_test.
+
+## 8 Dec 2026, 00:35 UK: production deployment complete
+- Site: main 4526787 (step 2: permanent URLs, redirects, links, sitemap) on top of a5e4682 (step 1: /consultation/ pages). Rollback: branch backup/pre-v5-launch-20261207 (f8ecdf7).
+- Backend: production (V4 workbook, V5 Funnel tabs). Rollback: v5RollbackToStaging.
+- Production tests: results page live; Email 0 delivered from MailerLite with the /consultation/results/ link and UTMs; Q13 P.S. (cost) correct; purchaser suppression routed to results-only; duplicate guard works; UTMs recorded with analytics consent and not without it.
+- Found in production: MailerLite's content filter rejects the field value "Make it part of your bedtime routine." (Q13 follow_through, P.S. line 2). Every other P.S. line passes. Interim: follow_through falls back to the segment's approved standard P.S. (V11) and is logged as ps_fallback. Owner decision pending: replacement wording for that one sentence.
+- Test inboxes removed from master/V5 groups and tagged yms_source=v5_test.
