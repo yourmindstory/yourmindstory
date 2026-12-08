@@ -1,0 +1,350 @@
+Your Mind Story: Ashley and Bailey nurture implementation
+
+Bailey's copy amendments are complete. Proceed with implementing Ashley and Bailey independently of the remaining two profiles.
+
+Create Email Master V21, preserving V20 in full and adding the complete approved Bailey sequence, its purchase-link placement register and the confirmed sending schedule.
+
+1. Confirmed sending schedule
+
+Apply the same schedule to Ashley and Bailey.
+
+- Day 0: Immediate personalised results email.
+- Day 2: Email 1.
+- Day 4: Email 2.
+- Day 6: Email 3.
+- Day 8: Email 4.
+- Day 10: Email 5.
+- Day 12: Email 6.
+- Day 14: Email 7.
+- Day 16: Email 8.
+- Day 18: Email 9.
+- Day 20: Email 10.
+- Day 22: Email 11.
+- Day 24: Email 12.
+- Day 26: Email 13.
+- Day 28: Email 14.
+
+Send every other day, using 48-hour intervals.
+
+Do not resend the immediate results email to existing recipients.
+
+2. Ashley
+
+Construct all 14 nurture emails using the locked Ashley copy in Email Master V20, Section D.
+
+Apply the purchase-link placement register in Section C and the universal email design standards in Section F.
+
+Do not change any approved subjects, preheaders, body copy or link positions.
+
+3. Bailey shared emails
+
+Reuse the locked Ashley email bodies, subjects and preheaders for:
+
+- Email 1.
+- Email 5.
+- Email 6.
+- Email 7.
+- Email 9.
+- Email 10.
+- Email 11.
+- Email 12.
+- Email 13.
+- Email 14.
+
+Preserve the existing purchase-link placements, except for the Bailey Email 7 amendment specified below.
+
+4. Bailey-specific emails
+
+Email 2
+
+Subject: Attached was sh*t (the book)
+
+Preheader: It didn't prepare me for an avoidant.
+
+Hi [First name],
+
+Do you know what that book didn't prepare me for?
+
+How badly these types of relationships could affect someone.
+
+Through my work and conversations with people on social media, I've heard about people experiencing suicidal thoughts, needing medication, turning to drugs and feeling like they could never trust another person again.
+
+Some have even described becoming avoidant themselves.
+
+Understanding attachment styles is one thing.
+
+Understanding what these experiences can do to someone is another.
+
+You can spend months learning about his patterns without knowing how to change the ones you've developed yourself.
+
+The anxiety. The overthinking. The checking. The constant questioning of yourself.
+
+There's a difference between understanding your patterns and being free from them.
+
+That's why I'm far more interested in helping you work on what these experiences have done to you than giving you another explanation of his behaviour.
+
+I want you to spend less of your life healing and more of it living.
+
+Onye
+
+Implementation: No purchase hyperlink or purchase button in this particular email. Retain the approved signature and unsubscribe footer. This is a deliberate exception because of the sensitive subject matter.
+
+Email 3
+
+Subject: No one's listening to you. Not even you.
+
+Preheader: Self-trust.
+
+Hi [First name],
+
+I'm not going to text him again.
+
+I'm not going to keep checking my phone.
+
+The next time he does this, I'm going to stick to my boundaries.
+
+How many times have you said something like this to yourself?
+
+And how many times have you done the very thing you said you wouldn't?
+
+Think about what happens when someone repeatedly breaks their promises to you.
+
+Eventually, you stop trusting what they say.
+
+What happens when you're repeatedly breaking promises to yourself?
+
+"I want you to be able to believe yourself again." (https://yourmindstory.co.uk/return-to-yourself)
+
+That's why Restore Self-Trust is one of the four stages of Return to Yourself.
+
+Through hypnotherapy, we practise responding in ways that are consistent with what you actually want for yourself.
+
+Imagine making a decision and trusting yourself enough to follow through with it.
+
+Knowing that when you say something, you mean it.
+
+[Start rebuilding your self-trust today | £117]
+
+Onye
+
+Implementation: The sentence "I want you to be able to believe yourself again." is the early blue, underlined purchase hyperlink. Remove the previous early purchase link. Render the final CTA as the approved purchase button.
+
+Email 4
+
+Subject: Brainwashed into not giving a damn
+
+Preheader: Not about him. About whether he's texted you back.
+
+Hi [First name],
+
+Imagine putting your phone down and genuinely forgetting to check whether he's replied.
+
+Not because you're trying to prove a point.
+
+Not because you're deliberately ignoring him.
+
+But because you're actually enjoying whatever you're doing.
+
+What if you could use hypnotherapy to practise becoming that version of yourself?
+
+Not someone who doesn't care about him. Someone whose enjoyment of her life doesn't depend on whether he's texted her back.
+
+"Start your first session today." (https://yourmindstory.co.uk/return-to-yourself)
+
+Imagine watching something on Netflix and knowing what happened at the end because you weren't looking at your phone every five minutes.
+
+It sounds like such a small thing, doesn't it?
+
+But if you've been there, you know just how massive that is.
+
+That's the kind of freedom I want for you.
+
+My hypnotherapy sessions are designed to help you practise responding differently to the things that ordinarily leave you anxious, checking and overthinking.
+
+You begin with Quiet the Alarm, the first stage of Return to Yourself.
+
+One session a day. Just press play.
+
+Imagine having a life that actually belongs to you again.
+
+[Start your first session today | £117]
+
+Onye
+
+Email 7
+
+Subject: You can't just turn love off
+
+Preheader: And I'm not asking you to.
+
+Hi [First name],
+
+I don't expect you to wake up tomorrow and suddenly stop caring about him.
+
+I'm not even asking you to.
+
+But what if you could care about him without spending your entire day thinking about him?
+
+“I can care deeply still, but i don't need to overthink everything.”
+
+Nurkhan
+
+"Begin Return to Yourself." (https://yourmindstory.co.uk/return-to-yourself)
+
+You can care about someone and still have space in your mind for yourself.
+
+Your own interests. Your own ambitions. Your own life.
+
+Hypnotherapy isn't about taking away your capacity to love.
+
+It's about helping you stop losing yourself in the process.
+
+[Begin Return to Yourself | £117]
+
+Onye
+
+Implementation: The early purchase hyperlink now appears immediately after Nurkhan's testimonial and attribution. Retain the final purchase button. This amendment applies only to Bailey, not Ashley.
+
+Email 8
+
+Subject: When you change the way you look at the world, the way the world looks changes
+
+Preheader: What are you giving out?
+
+Hi [First name],
+
+When you don't trust your own judgement, how does that show up in your relationships?
+
+When you're afraid of losing someone, how does that influence the decisions you make?
+
+When you question your worth, what do you find yourself accepting?
+
+Now imagine how differently you'd show up in your relationships if you genuinely trusted yourself and knew your worth.
+
+Not just telling yourself that you're enough, but behaving like you believe it.
+
+That's what I want you to practise through hypnotherapy.
+
+"Start your first session today." (https://yourmindstory.co.uk/return-to-yourself)
+
+Imagine listening to yourself and actually following through with the boundaries you've already set for yourself.
+
+Expressing how you feel without immediately worrying about whether you've pushed him away.
+
+Making decisions based on what's right for you rather than what might keep him around.
+
+His behaviour is his responsibility.
+
+But I want you to stop looking at yourself through the lens of how someone else treats you.
+
+Imagine knowing your worth without needing someone else to confirm it.
+
+[Start your first session today | £117]
+
+Onye
+
+5. Universal email design
+
+Apply the existing locked V20 design standards to all 28 nurture emails.
+
+- Approved Your Mind Story header and tagline.
+- White background.
+- Approved typography, colours and spacing.
+- Mobile-friendly single-column layout.
+- Selective bold emphasis.
+- Blue, underlined inline purchase hyperlinks.
+- Approved prominent final purchase buttons.
+- Three purchase opportunities in Email 12.
+- Approved universal signature.
+- Approved functional unsubscribe footer.
+
+The unsubscribe wording remains exactly:
+
+"If I'm no longer giving you what you need, you don't have to hold on to me either. Unsubscribe. No hard feelings."
+
+Do not change the approved design or wording.
+
+6. Purchase links and tracking
+
+Use the permanent destination:
+
+https://yourmindstory.co.uk/return-to-yourself
+
+Apply consistent tracking parameters that distinguish:
+
+- Ashley and Bailey.
+- Individual email number.
+- Early, middle and final purchase-link placement.
+
+Preserve the independent research hyperlinks in the shared emails.
+
+Verify that purchase links resolve to the correct £117 Return to Yourself offer.
+
+Respect the existing privacy and consent safeguards.
+
+7. Existing and new subscribers
+
+Connect each sequence to its respective immediate results email journey.
+
+For new recipients, begin nurture 48 hours after Email 0.
+
+For existing eligible V5 recipients who have already received their results email:
+
+- Do not resend Email 0.
+- If at least 48 hours have elapsed since their results email or most recent promotional email, begin Email 1 following activation.
+- Otherwise, wait until the appropriate 48-hour interval has elapsed.
+- Continue every other day.
+- Do not send multiple overdue emails together.
+- Preserve the progress of anyone who has already entered the sequence.
+
+Only enrol recipients with valid marketing consent and an eligible MailerLite subscriber status.
+
+Maintain the approved purchaser suppression rules.
+
+Recheck eligibility before every promotional send.
+
+Prevent duplicate enrolment, repeated emails and unintended automation restarts.
+
+Do not enrol unsubscribed, bounced, spam-complaint or otherwise ineligible subscribers.
+
+8. Production testing
+
+Construct both complete sequences in MailerLite.
+
+Test:
+
+- All 28 email templates.
+- Mobile and desktop rendering.
+- Subjects and preheaders.
+- First-name personalisation.
+- Purchase-link destinations and tracking.
+- Functional unsubscribe links.
+- The 48-hour automation intervals.
+- Existing and new recipient enrolment.
+- Subscriber-status safeguards.
+- Purchaser suppression.
+- Duplicate prevention.
+- Email delivery.
+
+Pay particular attention to Bailey Email 2's subject and sensitive content because of the previous MailerLite content-filter issue.
+
+Do not silently change approved wording if a template is rejected. Report the exact issue.
+
+9. Completion
+
+Once all required tests pass, activate Ashley and Bailey. If a material test fails, hold only the affected sequence and report the blocker.
+
+Keep V5 and existing customer journeys operational throughout.
+
+Update Email Master V21 with:
+
+- The complete Bailey sequence.
+- Final purchase-link placements.
+- The confirmed sending schedule for both profiles.
+- Implementation and activation status.
+- Test results.
+- Any outstanding technical limitations.
+
+Do not wait for Hesitant Bailey or Charlie.
+
+Do not make discretionary changes to any approved customer-facing copy.
