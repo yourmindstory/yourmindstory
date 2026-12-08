@@ -110,6 +110,7 @@ function v5BuildReport_() {
     (waiting ? '<div style="' + P + '">' + waiting + ' waiting to send (goes within a minute or two)</div>' : '') +
     (other ? '<div style="' + P + '">Other Stan orders since the switch (not matched to a V5 consultation): ' + other + ', £' + otherRev.toFixed(2) + '</div>' : '') +
     h3('Visits through your social links (counted without cookies)') + list(v5ReportEntries_(ss, from)) +
+    h3('Where everyone got to (counted without cookies)') + v5ReportSteps_(ss, from, P) +
     h3('What they clicked to buy') + list(clickCounts) +
     h3('Started but didn\'t finish: ' + notFinished) + list(left) +
     h3('Each woman who finished, and exactly what she clicked');
@@ -157,12 +158,24 @@ function v5ReportInstall() {
   return v5SendReport();
 }
 
-function v5ReportEntries_(ss, from) {
-  var out = {}, sh = ss.getSheetByName(V5_TABS.ENTRY); if (!sh) return out; var n = sh.getLastRow() - 1, start = Utilities.formatDate(from, V5_REPORT_TZ, 'yyyy-MM-dd');
+function v5ReportEntries_(ss, from, tab) {
+  var out = {}, sh = ss.getSheetByName(tab || V5_TABS.ENTRY); if (!sh) return out; var n = sh.getLastRow() - 1, start = Utilities.formatDate(from, V5_REPORT_TZ, 'yyyy-MM-dd');
   if (n < 1) return out;
   sh.getRange(2, 1, n, 3).getValues().forEach(function(r) {
     var d = r[0] instanceof Date ? Utilities.formatDate(r[0], V5_REPORT_TZ, 'yyyy-MM-dd') : String(r[0]);
-    if (d >= start) { var k = 'yourmindstory.co.uk/' + r[1]; out[k] = (out[k] || 0) + (Number(r[2]) || 0); }
+    if (d >= start) { var k = tab ? String(r[1]) : 'yourmindstory.co.uk/' + r[1]; out[k] = (out[k] || 0) + (Number(r[2]) || 0); }
   });
   return out;
+}
+
+var V5_REPORT_STEP_LABEL = [['landing', 'Opened the consultation page'], ['questions_page', 'Opened the questions'], ['q1', 'Saw question 1'], ['started', 'Answered question 1'],
+  ['q2', 'Reached question 2'], ['q3', 'Reached question 3'], ['q4', 'Reached question 4'], ['q5', 'Reached question 5'], ['q6', 'Reached question 6'],
+  ['q7', 'Reached question 7'], ['q8', 'Reached question 8'], ['q9', 'Reached question 9'], ['q10', 'Reached question 10'], ['q11', 'Reached question 11'],
+  ['q12', 'Reached question 12'], ['q13', 'Reached question 13'], ['contact_screen', 'Reached the name and email screen'],
+  ['result_seen', 'Saw her result'], ['buy_click', 'Clicked a buy button']];
+function v5ReportSteps_(ss, from, P) {
+  var c = v5ReportEntries_(ss, from, V5_TABS.STEPS);
+  if (!Object.keys(c).length) return '<div style="' + P + '">None yet.</div>';
+  return V5_REPORT_STEP_LABEL.map(function(s) { return '<div style="' + P + '">' + (c[s[0]] || 0) + ' × ' + v5Esc_(s[1]) + '</div>'; }).join('') +
+    '<div style="' + P + 'color:#6b7280;">Totals for each step, counted once per page visit. Includes your own tests.</div>';
 }

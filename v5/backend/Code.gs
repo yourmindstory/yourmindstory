@@ -26,7 +26,8 @@ var V5_TABS = {
   EMAIL: 'V5 Funnel Email Delivery Log',
   ERRORS: 'V5 Funnel Errors',
   TESTS: 'V5 Funnel Test Log',
-  ENTRY: 'V5 Funnel Entry Counts'
+  ENTRY: 'V5 Funnel Entry Counts',
+  STEPS: 'V5 Funnel Step Counts'
 };
 
 var V5_HEADERS = {};
@@ -50,6 +51,7 @@ V5_HEADERS[V5_TABS.EMAIL] = ['event_id','received_utc','funnel_version','env','i
 V5_HEADERS[V5_TABS.ERRORS] = ['received_utc','env','action','error_code','message'];
 V5_HEADERS[V5_TABS.TESTS] = ['run_id','test_utc','test_name','expected','actual','result'];
 V5_HEADERS[V5_TABS.ENTRY] = ['date','source','visits','updated_utc'];
+V5_HEADERS[V5_TABS.STEPS] = ['date','step','count','updated_utc'];
 
 var V5_EVENT_NAMES = ['landing_view','landing_cta_click','quiz_view','quiz_start','question_view','question_answer',
   'question_back','contact_view','validation_error','submit_success','submit_error','result_render','offer_exposure',
@@ -89,6 +91,7 @@ function v5Handle_(body) {
     if (action === 'submit') return v5RecordSubmission_(body);
     if (action === 'result') return v5GetResult_(body);
     if (action === 'entry') return v5CountEntry_(body);
+    if (action === 'step') return v5CountStep_(body);
     return v5Fail_(action, 'unknown_action', 'Unsupported action');
   } catch (err) {
     return v5Fail_(action, err.code || 'server_error', String(err.message || err));
@@ -622,17 +625,31 @@ var V5_ENTRY_SOURCES = ['instagram', 'tiktok', 'facebook', 'youtube', 'stan', 'e
 function v5CountEntry_(body) {
   var src = String((body && body.source) || '').toLowerCase();
   if (V5_ENTRY_SOURCES.indexOf(src) === -1) return {ok: false, error: 'unknown_source'};
+  return v5DailyCount_(V5_TABS.ENTRY, src);
+}
+
+/** Anonymous step counts for every visitor (owner request, 8 Dec 2026): the page sends only the step name, no cookies,
+ *  no ids; one row per day and step with a running total. */
+var V5_STEP_NAMES = ['landing', 'questions_page', 'started', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13',
+  'contact_screen', 'submitted', 'result_seen', 'buy_click'];
+function v5CountStep_(body) {
+  var step = String((body && body.step) || '').toLowerCase();
+  if (V5_STEP_NAMES.indexOf(step) === -1) return {ok: false, error: 'unknown_step'};
+  return v5DailyCount_(V5_TABS.STEPS, step);
+}
+
+function v5DailyCount_(tab, key) {
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    var ss = v5Book_(), sh = ss.getSheetByName(V5_TABS.ENTRY);
-    if (!sh) { sh = ss.insertSheet(V5_TABS.ENTRY); sh.appendRow(V5_HEADERS[V5_TABS.ENTRY]); sh.setFrozenRows(1); }
+    var ss = v5Book_(), sh = ss.getSheetByName(tab);
+    if (!sh) { sh = ss.insertSheet(tab); sh.appendRow(V5_HEADERS[tab]); sh.setFrozenRows(1); }
     var day = Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd');
     var n = sh.getLastRow() - 1, rows = n > 0 ? sh.getRange(2, 1, n, 3).getValues() : [];
     for (var i = rows.length - 1; i >= 0; i--) {
       var d = rows[i][0] instanceof Date ? Utilities.formatDate(rows[i][0], 'Europe/London', 'yyyy-MM-dd') : String(rows[i][0]);
-      if (d === day && rows[i][1] === src) { sh.getRange(i + 2, 3, 1, 2).setValues([[Number(rows[i][2]) + 1, new Date().toISOString()]]); return {ok: true}; }
+      if (d === day && rows[i][1] === key) { sh.getRange(i + 2, 3, 1, 2).setValues([[Number(rows[i][2]) + 1, new Date().toISOString()]]); return {ok: true}; }
     }
-    sh.appendRow(["'" + day, src, 1, new Date().toISOString()]);
+    sh.appendRow(["'" + day, key, 1, new Date().toISOString()]);
     return {ok: true};
   } finally { lock.releaseLock(); }
 }
