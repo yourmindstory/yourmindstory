@@ -104,3 +104,14 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Owner inboxes (yourmindstory.co.uk@gmail.com, yourmindstorycouk@gmail.com, kacijv@gmail.com) are now always test. The 00:41 rows were re-marked as test. The owner's inbox was left unsubscribed.
 - Tested live: test inbox set to unsubscribed, fresh opt-in via the site (Ashley) -> reactivated (active), Email 0 delivered 01:05; test inbox cleaned up.
 - GA4/Clarity: not loaded without consent.
+
+## Ashley nurture (V17, 14 emails) — built 8 Dec 2026, DISABLED pending approval
+
+- MailerLite automation 206284038535645025 "V5 | Nurture | Ashley V17 (14 emails)", enabled=false.
+- Trigger: joins group 206221565813065017 (same group as Email 0 automation 206221909628553113, which is untouched, so Email 0 is never duplicated). Excludes all purchaser groups. Not repeatable; exits when no longer matching.
+- Before every email: exit if in segment "V5 | Suppress | Any known purchaser" OR yms_consent_marketing is not "yes". MailerLite never sends to unsubscribed contacts.
+- Cadence (PROPOSED, not final per Master V20): every 2 days, emails on days 2–28 after Email 0.
+- Copy: built by tools/build_ashley_nurture.py from Master V20 Section D; every paragraph IDENTICAL. HTML + full plain text stored for all 14.
+- UTMs: utm_campaign=v5_nurture_ashley_eNN, utm_content=purchase_early | purchase_middle (Email 12 only) | purchase_button. Destination /return-to-yourself redirects to Stan with UTMs kept (checked).
+- Tests 8 Dec 11:13: all 14 delivered to the owner inbox (Inbox, not spam); preview text correct; flags clean (unsubscribe present, contrast good, no unlinked buttons).
+- Known: Email 1's separate preheader field was cleared by a dashboard save and can't be reset through the API for HTML emails; the hidden preview line in the HTML still gives the correct inbox preview (confirmed in Gmail).
