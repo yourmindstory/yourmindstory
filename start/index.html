@@ -73,7 +73,9 @@ header{height:72px;display:flex;align-items:center;border-bottom:1px solid var(-
       a.href=u.pathname+u.search;
     }
   });
+  function analyticsOptIn(){try{return localStorage.getItem('yms_analytics_consent')==='yes'}catch(e){return false}}
   function ymsTrack(name,params){
+    if(!analyticsOptIn())return;
     try{
       params=Object.assign({page_path:location.pathname,page_title:document.title,transport_type:'beacon'},params||{});
       if(window.YMSQuiz&&window.YMSQuiz.track) window.YMSQuiz.track(name,params);
@@ -89,6 +91,7 @@ header{height:72px;display:flex;align-items:center;border-bottom:1px solid var(-
     return {utm_source:q.get('utm_source')||'',utm_medium:q.get('utm_medium')||'',utm_campaign:q.get('utm_campaign')||'',utm_content:q.get('utm_content')||'',utm_term:q.get('utm_term')||'',referrer:document.referrer||'',landingUrl:location.href};
   }
   function postStartEvent(eventType,values){
+    if(!analyticsOptIn())return;
     try{
       var payload={action:'recordJourneyEvents',journeyId:jid,analyticsConsent:(localStorage.getItem('yms_analytics_consent')==='yes'?'yes':'no'),page:'start',isTest:new URLSearchParams(location.search).get('yms_test')==='1',experimentVersion:'start-gateway-v1',touch:touch(),events:[{eventType:eventType,values:values||{},clientTime:new Date().toISOString()}]};
       if(navigator.sendBeacon){var b=new Blob([JSON.stringify(payload)],{type:'text/plain;charset=UTF-8'});if(navigator.sendBeacon(V3_BACKEND,b))return;}
