@@ -38,6 +38,18 @@
   function consentState() { var c = get(LS, K.consent); return c && c.version === CONSENT_VERSION ? (c.analytics ? 'granted' : 'denied') : 'unset'; }
   function saveConsent(granted) { put(LS, K.consent, { analytics: !!granted, version: CONSENT_VERSION, ts: nowIso() }); }
 
+  /* ---------------- owner test mode (8 Dec 2026). Open any consultation page with ?ymstest=on to switch it on for this
+   * browser only (?ymstest=off to stop). Full tracking loads without the banner, and everything this browser sends is
+   * marked as a test, so it never counts as a real visitor. Real visitors are unaffected and still see the banner. */
+  var OWNER_TEST = false;
+  (function () {
+    var q = null; try { q = new URL(w.location.href).searchParams.get('ymstest'); } catch (e) {}
+    if (q === 'on') { put(LS, 'yms_v5_owner_test', true); saveConsent(true); }
+    if (q === 'off') { del(LS, 'yms_v5_owner_test'); del(LS, K.consent); }
+    OWNER_TEST = get(LS, 'yms_v5_owner_test') === true;
+    if (OWNER_TEST && consentState() !== 'granted') saveConsent(true);
+  })();
+
   /* ---------------- journey + attribution */
   function readTouch(url) {
     var q, t = {}, any = false;
@@ -117,7 +129,7 @@
     });
     p.consent_analytics = consentState() === 'granted';
     var sub = props && /^[A-Za-z0-9_-]{8,80}$/.test(String(props.submission_id || '')) ? String(props.submission_id) : '';
-    return { action: 'event', event_name: name, event_id: rid('e_'), journey_id: journey.journey_id, session_id: session, submission_id: sub,
+    return { action: 'event', test: OWNER_TEST || undefined, event_name: name, event_id: rid('e_'), journey_id: journey.journey_id, session_id: session, submission_id: sub,
       client_ts_utc: nowIso(), page_path: w.location.pathname, props: p, touch: currentTouch || {}, first_touch: journey.first_touch };
   }
   function enqueue(ev) { var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); flush(); }
@@ -135,7 +147,7 @@
     else if (name === 'submit_success') step = 'submitted';
     else if (name === 'result_render' && !/^error/.test(String(p.detail || ''))) step = 'result_seen';
     else if (name === 'cta_click') step = 'buy_click';
-    if (!step || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
+    if (!step || OWNER_TEST || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
     countedSteps[step] = 1;
     try { w.fetch(C.endpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
       headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'step', step: step }) }); } catch (e) {}
@@ -157,7 +169,7 @@
   /** Assessment submission: strictly necessary, sent whatever the consent state, retried with the same submission_id. */
   function submitAssessment(data) {
     var sub = data.submission_id || get(SS, K.subq) && get(SS, K.subq).submission_id || rid('sub_');
-    var body = { action: 'submit', submission_id: sub, journey_id: journey.journey_id, session_id: session,
+    var body = { action: 'submit', test: OWNER_TEST || undefined, submission_id: sub, journey_id: journey.journey_id, session_id: session,
       first_name: data.first_name, email: data.email, consent_marketing: data.consent_marketing === true,
       consent_version: data.consent_version || '', answers: data.answers || {},
       first_touch: consentState() === 'granted' ? journey.first_touch : {} };
@@ -279,6 +291,9 @@
     _debug: { journey: function () { return journey; }, queue: queue, pending: function () { return pending.slice(); },
               stats: stats, touch: function () { return currentTouch; }, analyticsLoaded: function () { return analyticsLoaded; } }
   };
+  if (OWNER_TEST) { var showBadge = function () { var b = d.createElement('div'); b.textContent = 'TEST MODE: tracking on, counted as a test';
+    b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:2147483001;background:#111827;color:#fff;font:12px/1.4 Arial,sans-serif;padding:6px 10px;border-radius:6px';
+    d.body.appendChild(b); }; if (d.body) showBadge(); else d.addEventListener('DOMContentLoaded', showBadge); }
   if (consentState() === 'granted') { loadAnalytics(); flush(); }
   else if (consentState() === 'unset' && C.autoBanner !== false) { if (d.body) showBanner(); else d.addEventListener('DOMContentLoaded', showBanner); }
   w.addEventListener('online', function () { flush(); });
