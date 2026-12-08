@@ -64,7 +64,7 @@
         '<p>You\'ll work with Restore Self-Trust for <strong>21 days</strong>, with simple check-ins along the way so you can notice what\'s changing rather than having to guess whether it\'s helping.</p>'
     },
     "Return to You": {
-      url: "https://stan.store/Yourmindstory/p/return-to-yourself-7jc9h8lg",
+      url: "https://yourmindstory.co.uk/return-to-yourself",
       cta: "START WITH RETURN TO YOU",
       html:
         '<p class="result-lede" style="margin-top:0;">I recommend Return to You.</p>' +
@@ -121,7 +121,7 @@
       '<p><strong>Quiet the Alarm → Break the Pull → Restore Self-Trust → Return to You</strong></p>' +
       '<p>You can work through the four stages independently, in your own time, with guided audio sessions and progress check-ins.</p>' +
       '<p><strong>£117</strong></p>' +
-      '<div class="cta-row"><a class="btn-cta" href="/return-to-yourself-journey/" id="ymsFinalSelfGuidedCta">START THE COMPLETE SELF-GUIDED JOURNEY · £117</a></div>' +
+      '<div class="cta-row"><a class="btn-cta" href="/return-to-yourself" id="ymsFinalSelfGuidedCta">START THE COMPLETE SELF-GUIDED JOURNEY · £117</a></div>' +
       '<p class="cta-microcopy" style="margin-top:18px;">★★★★★ 5 stars on Google<br><strong>Cognitive Behavioural Hypnotherapist</strong></p>';
 
     var cta = document.getElementById("ymsFinalSelfGuidedCta");

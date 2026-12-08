@@ -198,7 +198,7 @@
       '<span class="og-label">YOUR NEXT STEP</span>' +
       '<p class="result-lede">Return to Yourself</p>' +
       '<p>The complete four-stage journey brings together Quiet the Alarm, Break the Pull, Restore Self-Trust and Return to You.</p>' +
-      '<div class="cta-row"><a class="btn-cta" href="/return-to-yourself-journey/">EXPLORE THE COMPLETE JOURNEY</a></div>';
+      '<div class="cta-row"><a class="btn-cta" href="/return-to-yourself">EXPLORE THE COMPLETE JOURNEY</a></div>';
   }
 
   // ---------------- YMS-REC-2026-V1 recommendation router ----------------
@@ -208,7 +208,7 @@
     'Break the Pull': {url:'https://stan.store/Yourmindstory/p/break-the-pull', description:"You keep getting pulled back into him or the situation: checking, texting, replaying, analysing, looking for signs or trying to understand what is happening."},
     'Restore Self Trust': {url:'https://stan.store/Yourmindstory/p/restore-self-trust', description:'What happens with him is making it harder to trust your own read of things and the decisions you make for yourself.'},
     'Restore Self-Trust': {url:'https://stan.store/Yourmindstory/p/restore-self-trust', description:'What happens with him is making it harder to trust your own read of things and the decisions you make for yourself.'},
-    'Return to Yourself': {url:'https://stan.store/Yourmindstory/p/return-to-yourself-7jc9h8lg', description:"You have started losing connection with yourself, or parts of your own life, needs and priorities have moved into the background."}
+    'Return to Yourself': {url:'https://yourmindstory.co.uk/return-to-yourself', description:"You have started losing connection with yourself, or parts of your own life, needs and priorities have moved into the background."}
   };
 
   function renderAudioRecommendationV1(container, stageName){
@@ -239,7 +239,7 @@
     var container=document.getElementById(containerId); if(!container)return;
     var data=getResultData()||{}, level=data.recommendationLevel||'';
     if(!level){
-      container.innerHTML='<div class="divider"></div><span class="og-label">YOUR UPDATED RESULT</span><p class="result-lede">I need the current quiz version to give you the right recommendation.</p><p>Your browser has carried over an older result session, so I will not guess which support level is right for you.</p><div class="cta-row"><a class="btn-cta" href="/assessment?v=20260910-rec2">RETAKE THE UPDATED QUIZ</a></div>';
+      container.innerHTML='<div class="divider"></div><span class="og-label">YOUR UPDATED RESULT</span><p class="result-lede">I need the current quiz version to give you the right recommendation.</p><p>Your browser has carried over an older result session, so I will not guess which support level is right for you.</p><div class="cta-row"><a class="btn-cta" href="/consultation/?v=20260910-rec2">RETAKE THE UPDATED QUIZ</a></div>';
       return;
     }
     if(level==='bare_minimum'){ container.innerHTML='<div class="divider"></div><span class="og-label">YOUR RECOMMENDED NEXT STEP</span><p class="result-lede">Start with The Bare Minimum.</p><div class="cta-row"><a class="btn-cta" href="https://stan.store/Yourmindstory/p/the-bare-minimum">START WITH THE BARE MINIMUM</a></div>'; return; }
