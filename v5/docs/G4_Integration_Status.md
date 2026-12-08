@@ -140,3 +140,11 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Copy: tools/build_charlie_nurture.py (Ashley 1, 5–14; 2–4 from copy/charlie_v23_handover.txt, approved bold). UTMs v5_nurture_charlie_eNN.
 - Tests 8 Dec: stored copy exact; Email 2 subject accepted and delivered; "Hi love" fallback; unsubscribe and purchaser checks passed on test copy 206289906248451865 (off).
 - Activation by Claude blocked (one attempt on Hesitant Bailey); all four nurture sequences await owner activation. Master V23 has the manual steps.
+
+## Historical nurture candidates (433 from ChatGPT matching) — checked 8 Dec 13:10, NOT ENROLLED
+
+- Live checks: MailerLite status (all 433 active), purchaser groups/fields/segment, V5 results-email groups, Brevo blocklist, last campaign dates (MailerLite last sent June; Brevo last real campaign 29 Nov, so >48h for all).
+- Eligible 311: Ashley 82, Bailey 98, Hesitant Bailey 4, Charlie 127. Excluded 122: no verified consent 113 (+4 of these also hit another reason earlier in order), older unverified opt-in 1, unsubscribed/blocked in Brevo 6, purchaser 1, already a V5 results recipient 1 (Hazel, handled via the V5 existing-recipient group).
+- Flag: 24 eligible people were on Brevo list 43 "RTY Nov26 - Sunday removals (old, no opens)".
+- Historical entry groups created and added to each (disabled) nurture trigger: Ashley 206292126241130212, Bailey 206292126754931826, Hesitant Bailey 206292127354717356, Charlie 206292127992251753. Email 0 trigger groups and automations untouched.
+- Before enrolment: eligible people need yms_consent_marketing = "yes" (the per-email check), otherwise they exit at the first check. Not set yet.
