@@ -97,3 +97,10 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Production test (Charlie, Q13 follow_through, analytics cookies rejected): response recorded, results page loaded, MailerLite accepted the full three-line P.S. on the first attempt, email delivered 00:49 with the new sentence, results link and unsubscribe. No analytics events or UTMs stored for that visit; only the strictly necessary submit event.
 - Temporary ps_fallback code removed from the live backend and the repo. MailerLite error reasons stay in the delivery log.
 - Cookie banner unchanged (owner, 8 Dec); analytics to be rebuilt in a separate BI project.
+
+## 8 Dec 2026, 01:10 UK: suppressed_status investigation and routing fix
+- The 00:41 Charlie submission was the owner's own inbox (no +tag), so it was not flagged as a test. MailerLite status: unsubscribed since 2 Dec 15:24 (cleanup). No bounce or spam complaint. It received the results-only email. No real customer affected: 0 real submissions since the switch.
+- Routing fix (web app Version 6, sync trigger): an unsubscribed contact who makes a fresh, explicit opt-in after their unsubscribe date is reactivated with MailerLite's resubscribe flag and gets Email 0. Bounced, junk (spam complaint) and unconfirmed are never overridden. The duplicate guard is unchanged.
+- Owner inboxes (yourmindstory.co.uk@gmail.com, yourmindstorycouk@gmail.com, kacijv@gmail.com) are now always test. The 00:41 rows were re-marked as test. The owner's inbox was left unsubscribed.
+- Tested live: test inbox set to unsubscribed, fresh opt-in via the site (Ashley) -> reactivated (active), Email 0 delivered 01:05; test inbox cleaned up.
+- GA4/Clarity: not loaded without consent.
