@@ -109,6 +109,7 @@ function v5BuildReport_() {
     (failed ? '<div style="' + P + 'color:#b91c1c;">' + failed + ' failed after retries: check the V5 Funnel Email Delivery Log</div>' : '') +
     (waiting ? '<div style="' + P + '">' + waiting + ' waiting to send (goes within a minute or two)</div>' : '') +
     (other ? '<div style="' + P + '">Other Stan orders since the switch (not matched to a V5 consultation): ' + other + ', £' + otherRev.toFixed(2) + '</div>' : '') +
+    h3('Visits through your social links (counted without cookies)') + list(v5ReportEntries_(ss, from)) +
     h3('What they clicked to buy') + list(clickCounts) +
     h3('Started but didn\'t finish: ' + notFinished) + list(left) +
     h3('Each woman who finished, and exactly what she clicked');
@@ -154,4 +155,14 @@ function v5ReportInstall() {
   ScriptApp.getProjectTriggers().forEach(function(t) { if (t.getHandlerFunction() === 'v5SendReport') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('v5SendReport').timeBased().everyHours(2).create();
   return v5SendReport();
+}
+
+function v5ReportEntries_(ss, from) {
+  var out = {}, sh = ss.getSheetByName(V5_TABS.ENTRY); if (!sh) return out; var n = sh.getLastRow() - 1, start = Utilities.formatDate(from, V5_REPORT_TZ, 'yyyy-MM-dd');
+  if (n < 1) return out;
+  sh.getRange(2, 1, n, 3).getValues().forEach(function(r) {
+    var d = r[0] instanceof Date ? Utilities.formatDate(r[0], V5_REPORT_TZ, 'yyyy-MM-dd') : String(r[0]);
+    if (d >= start) { var k = 'yourmindstory.co.uk/' + r[1]; out[k] = (out[k] || 0) + (Number(r[2]) || 0); }
+  });
+  return out;
 }
