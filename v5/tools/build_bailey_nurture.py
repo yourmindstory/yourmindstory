@@ -98,6 +98,8 @@ def build_own(e, ashley_sig):
             out.append(BTN % (utm(n, 'purchase_button'), A.esc(txt[1:-1]))); used['button'] += 1; continue
         if txt == 'Onye':
             out.append(sig_html(ashley_sig or UNIVERSAL_SIG)); continue
+        if txt.startswith('Onye\n'):   # signature written out in full: as written, with the approved heart
+            out.append(sig_html(txt.split('\n'))); continue
         if txt.startswith('Hi [First name],'):
             out.append(P + "Hi {$name|default('love')},</p>"); continue
         out.append(P + A.md_links(txt).replace('\n', '<br>') + '</p>')

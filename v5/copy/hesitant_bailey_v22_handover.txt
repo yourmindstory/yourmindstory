@@ -1,0 +1,209 @@
+Hesitant Bailey: Approved nurture sequence and implementation
+
+Hesitant Bailey's 14-email sequence is approved following review against Bill Harper's consultation and the locked expert framework.
+
+Create Email Master V22, preserving V21 in full and adding the complete Hesitant Bailey sequence.
+
+1. Approved shared emails
+
+Reuse Ashley's locked subjects, preheaders, body copy and purchase-link placements for Emails:
+
+1, 6, 7, 8, 9, 10, 11, 12, 13 and 14.
+
+Email 5 retains Ashley's approved body copy, preheader and purchase-link placements, with the following subject amendment:
+
+Subject: But do you act like you have self-worth?
+
+Preheader: Imagine knowing your worth and actually acting like you know it.
+
+Do not make any other amendments to these shared emails.
+
+2. Approved Hesitant Bailey-specific emails
+
+Email 2
+
+Subject: Where the hell do I start?
+
+Preheader: ANXIETY!
+
+Hi [First name],
+
+The anxiety. The overthinking. The checking. The self-doubt.
+
+Where the hell do you even start when there's so much going on?
+
+That's exactly why I've broken Return to Yourself into four stages.
+
+You don't have to work on everything at once.
+
+You begin with Quiet the Alarm, where we work on the anxious responses that keep taking your attention away from your own life.
+
+"Start your first session today." (https://yourmindstory.co.uk/return-to-yourself)
+
+Then we move on to Break the Pull, Restore Self-Trust and finally Return to You.
+
+Each stage builds on the work you've done in the previous one.
+
+You don't need to wake up every morning wondering what you should be doing to feel better.
+
+I've already put that together for you.
+
+One session a day. Just press play.
+
+[Start your first session today | £117]
+
+Onye
+Your Mind Story
+
+Email 3
+
+Subject: Make. It. Stop.
+
+Preheader: Start with Quiet the Alarm.
+
+Hi [First name],
+
+Have you ever wished you could just switch your mind off?
+
+Stop thinking about what he said.
+
+Stop wondering what he's doing.
+
+Stop trying to figure out what's going to happen next.
+
+It's exhausting having something constantly running in the background of your mind when you've got an entire life to live.
+
+That's why the first stage of Return to Yourself is Quiet the Alarm.
+
+Through hypnotherapy, we use suggestion, imagery and mental rehearsal to practise responding more calmly to the things that would ordinarily trigger your anxiety.
+
+"Start your first session today." (https://yourmindstory.co.uk/return-to-yourself)
+
+Imagine something happening between you and him and still being able to get on with your day.
+
+Being able to concentrate at work.
+
+Being present with your children.
+
+Getting into bed and actually looking forward to going to sleep.
+
+Imagine how much more mental capacity you'd have for your own life.
+
+That's where I want us to begin.
+
+[Start your first session today | £117]
+
+Onye
+Your Mind Story
+
+Email 4
+
+Subject: I don't know what I need
+
+Preheader: You don't need to have it all figured out.
+
+Hi [First name],
+
+When was the last time you actually asked yourself what you wanted?
+
+Not what you wanted from him.
+
+Not what you wanted to happen between you and him.
+
+What you wanted for yourself.
+
+Perhaps you've spent so much time thinking about someone else that you wouldn't even know how to answer that question anymore.
+
+And that's okay.
+
+I created Return to Yourself to help you start working on the patterns that have been taking you away from yourself.
+
+"Start your first session today." (https://yourmindstory.co.uk/return-to-yourself)
+
+You don't need to know whether you want to stay or leave.
+
+You don't need to know what your life is going to look like six months from now.
+
+Perhaps all you know right now is that you don't want to keep feeling the way you do.
+
+That's enough of a reason to start.
+
+I'll be checking in with you every week throughout your 12-week journey. We'll recognise your progress and celebrate your wins together.
+
+[Start making progress today | £117]
+
+Onye
+Your Mind Story
+
+3. Design and purchase links
+
+Apply the same approved design and implementation standards as Ashley and Bailey.
+
+- Approved branding, typography, colours and spacing.
+- Approved signatures.
+- Early blue, underlined purchase hyperlinks.
+- Prominent final purchase buttons.
+- Three purchase opportunities in Email 12.
+- Functional unsubscribe footer with the exact approved wording.
+- Separately tracked purchase links identifying the profile, email number and link placement.
+- Permanent Return to Yourself purchase destination.
+- Preserve all independent research hyperlinks.
+
+For Emails 2, 3 and 4, the early purchase hyperlinks are positioned exactly as shown above. Render the final purchase CTAs as buttons.
+
+4. Sending schedule
+
+The sending schedule is approved and identical to Ashley and Bailey.
+
+- Day 0: Immediate personalised results email.
+- Day 2: Email 1.
+- Continue every 48 hours.
+- Day 28: Email 14.
+
+No further approval of the sending frequency is required.
+
+5. Existing and new recipients
+
+Connect the sequence to the existing Hesitant Bailey Email 0 journey.
+
+Include existing eligible Hesitant Bailey recipients who have already received their results.
+
+Do not resend Email 0.
+
+If at least 48 hours have elapsed since their results email or most recent promotional email, begin Email 1 following activation. Otherwise, wait until the appropriate interval has elapsed.
+
+Do not send multiple overdue emails together.
+
+Maintain all existing marketing consent, subscriber-status, purchaser suppression, unsubscribe and duplicate-prevention safeguards.
+
+Recheck eligibility before each promotional send.
+
+6. Testing and activation
+
+Construct all 14 emails in MailerLite and complete the same production checks established for Ashley and Bailey.
+
+Verify:
+
+- Exact approved copy.
+- Subject lines and preheaders.
+- Email delivery.
+- Mobile and desktop rendering.
+- Personalisation.
+- Purchase-link destinations and tracking.
+- Functional unsubscribe links.
+- Automation intervals.
+- Existing subscriber enrolment.
+- Purchaser suppression.
+- Duplicate prevention.
+
+Confirm that the weekly progress support described in Email 4 is operational.
+
+Do not silently change approved wording if MailerLite rejects anything. Report the exact issue.
+
+Activate Hesitant Bailey once the required tests pass.
+
+Update Email Master V22 with the approved copy, link placements, schedule, test results and activation status.
+
+Keep all existing production journeys operational.
+
+Do not wait for Charlie to be completed.
