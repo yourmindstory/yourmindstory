@@ -386,8 +386,11 @@ function v5NumOrBlank_(v) { var n = Number(v); return (v !== undefined && v !== 
 function v5BoolOrBlank_(v) { return v === true ? true : (v === false ? false : ''); }
 function v5IsTest_(b) {
   // Owner test inboxes (+test / +v5…) are always marked test, so production checks never count as customers.
-  return v5Env_() !== 'production' || b.test === true || /\+(test|v5)[^@]*@/i.test(String((b && b.email) || ''));
+  // The owner's own inboxes are also always test, so her own phone checks never count as customers (8 Dec 2026).
+  var em = String((b && b.email) || '').toLowerCase().trim();
+  return v5Env_() !== 'production' || b.test === true || /\+(test|v5)[^@]*@/i.test(em) || V5_OWNER_INBOXES.indexOf(em) !== -1;
 }
+var V5_OWNER_INBOXES = ['yourmindstory.co.uk@gmail.com', 'yourmindstorycouk@gmail.com', 'kacijv@gmail.com'];
 function v5Json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /* ----------------------------------------------------------------- setup */

@@ -64,13 +64,21 @@ function v5EmailFindings_(items, qualifying, q11) {
 /** Pure decision (unit-tested): what to do with one submission given the MailerLite subscriber state. */
 function v5Route_(r, sub) {
   if (r.consent_marketing !== true) return 'held_results_only';          // needs neutral results email + transactional sender
-  if (sub && sub.status && sub.status !== 'active') return 'suppressed_status';
+  // A previous unsubscribe is overridden only by a fresh, explicit opt-in (active choice on the contact screen, required,
+  // never preselected) made after the unsubscribe date. Bounced, junk (spam complaint) and unconfirmed are never overridden.
+  if (sub && sub.status && sub.status !== 'active' && !v5FreshOptIn_(r, sub)) return 'suppressed_status';
   if (v5IsPurchaser_(sub)) return 'suppressed_purchaser';
   if (sub && sub.fields && sub.fields.yms_results_email_sent) return 'suppressed_already_sent';
   if (!r.qualifying.length) return 'email0_bm';                            // zero qualifying: Bare Minimum Email 0 (v13)
   if (!V5_ML.EMAIL0[r.q12]) return 'held_no_segment';
   if (sub && sub.fields && sub.fields.yms_results_email_sent) return 'suppressed_already_sent';
   return 'email0';
+}
+
+function v5FreshOptIn_(r, sub) {
+  if (!sub || sub.status !== 'unsubscribed' || r.consent_marketing !== true || !r.consent_version) return false;
+  var at = new Date(String(sub.unsubscribed_at || '').replace(' ', 'T') + 'Z'), got = r.received_utc instanceof Date ? r.received_utc : new Date(r.received_utc);
+  return !isNaN(at) && !isNaN(got) && got > at;
 }
 
 function v5IsPurchaser_(sub) {
@@ -165,6 +173,7 @@ function v5MlUpsertProfile_(r, sub, props, route) {
   ['yms_finding', 'yms_goal', 'yms_ps1', 'yms_ps2', 'yms_ps3'].forEach(function(k) { if (fields[k]) fields[k] = String(fields[k]).replace(/'/g, '\u2019'); });
   var body = {email: r.email, fields: fields, groups: groups};
   if (!sub) body.status = 'active';
+  else if (v5FreshOptIn_(r, sub)) body.resubscribe = true;   // MailerLite reactivation for a fresh explicit opt-in only
   return v5MlFetch_('post', 'subscribers', body);
 }
 
