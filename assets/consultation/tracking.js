@@ -147,7 +147,9 @@
     else if (name === 'submit_success') step = 'submitted';
     else if (name === 'result_render' && !/^error/.test(String(p.detail || ''))) step = 'result_seen';
     else if (name === 'cta_click') step = 'buy_click';
-    if (!step || OWNER_TEST || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
+    // Until the separate aggregate stream has an approved notice, opt-out and isolated destination,
+    // do not count this event for visitors who have not explicitly accepted analytics.
+    if (!step || consentState() !== 'granted' || OWNER_TEST || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
     countedSteps[step] = 1;
     try { w.fetch(C.endpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
       headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'step', step: step }) }); } catch (e) {}

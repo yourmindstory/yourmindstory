@@ -21,6 +21,7 @@
   var start = Date.now(), maxScroll = 0, sent = {};
   function clean(t){ return String(t || '').replace(/\s+/g,' ').trim().slice(0,90); }
   function log(event, detail, extra){
+    if(!consent()) return false;
     var body = { action:'event', event:event, detail:clean(detail), page:location.pathname, product:(extra && extra.product) || '',
       session:sid(), referrer:refHost, in_app:inApp, device:device, seconds:Math.round((Date.now()-start)/1000), scroll:maxScroll };
     UTM.forEach(function(k){ body[k] = attr[k]; });
