@@ -526,3 +526,23 @@ function v5EmailSelfTests() {
   Logger.log(fails.length ? 'FAIL ' + JSON.stringify(fails) : 'ALL PASS (' + 25 + ' checks)');
   return fails;
 }
+
+/** Owner-run admin: push a nurture sequence's designed HTML (byte for byte from the repository) into a MailerLite
+ *  automation. Script property V5_NURTURE_PUSH = '<automation id>|<profile>|<commit>'. Emails are matched by their
+ *  internal names "V5 <Profile> NNN ..." so step order can never mix them up. The automation must be disabled. */
+function v5AdminPushNurture() {
+  var cfg = String(PropertiesService.getScriptProperties().getProperty('V5_NURTURE_PUSH') || '').split('|');
+  var aid = cfg[0], prof = cfg[1], c = cfg[2];
+  if (!/^\d+$/.test(aid || '') || !/^[a-z_]+$/.test(prof || '') || !/^[0-9a-f]{7,40}$/.test(c || '')) throw new Error('Set V5_NURTURE_PUSH');
+  var a = v5MlFetch_('get', 'automations/' + aid, null).data;
+  if (a.enabled) throw new Error('Automation is enabled; disable it first');
+  var label = prof.charAt(0).toUpperCase() + prof.slice(1), done = 0;
+  a.steps.filter(function(s) { return s.type === 'email'; }).forEach(function(s) {
+    var m = String(s.name || '').match(new RegExp('^V5 ' + label + ' N(\\d\\d) '));
+    if (!m) throw new Error('Unexpected email step name');
+    var html = UrlFetchApp.fetch('https://raw.githubusercontent.com/yourmindstory/yourmindstory/' + c + '/v5/emails/nurture/' + prof + '/e' + m[1] + '.html').getContentText('UTF-8');
+    v5MlFetch_('put', 'automations/' + aid + '/emails/' + s.email_id + '/content', {html: html});
+    done++; Logger.log('N' + m[1] + ' ' + html.length + ' chars');
+  });
+  Logger.log('pushed ' + done);
+}
