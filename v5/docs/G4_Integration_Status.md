@@ -90,3 +90,4 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Production tests: results page live; Email 0 delivered from MailerLite with the /consultation/results/ link and UTMs; Q13 P.S. (cost) correct; purchaser suppression routed to results-only; duplicate guard works; UTMs recorded with analytics consent and not without it.
 - Found in production: MailerLite's content filter rejects the field value "Make it part of your bedtime routine." (Q13 follow_through, P.S. line 2). Every other P.S. line passes. Interim: follow_through falls back to the segment's approved standard P.S. (V11) and is logged as ps_fallback. Owner decision pending: replacement wording for that one sentence.
 - Test inboxes removed from master/V5 groups and tagged yms_source=v5_test.
+- Testimonial permissions: approved by owner (chat, 7 Dec 2026 21:23). Complete.
