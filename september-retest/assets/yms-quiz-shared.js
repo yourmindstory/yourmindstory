@@ -34,7 +34,7 @@
   }
   function loadClarity() {
     var path = String(global.location && global.location.pathname || '');
-    if (!analyticsAllowed() || clarityLoaded || /^\\/(?:consultation|assessment|checkin)(?:\\/|$)/i.test(path)) return;
+    if (!analyticsAllowed() || clarityLoaded || /^\/(?:consultation|assessment|checkin)(?:\/|$)/i.test(path)) return;
     clarityLoaded = true;
     (function (c, l, a, r, i, t, y) {
       c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
