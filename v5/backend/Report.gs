@@ -9,6 +9,8 @@ var V5_REPORT_PLACE = {inline_top: 'top button', inline_bottom: 'bottom button',
 var V5_REPORT_Q13 = {nothing_will_work: 'Worried nothing will work', hypnotherapy_fit: 'Unsure hypnotherapy is for her',
   follow_through: 'Struggles to trust herself to follow through', not_leave_him: "Doesn't want to leave him", cost: 'Worried about the cost',
   time: 'Worried about time', ready: 'Ready to start', something_else: 'Something else'};
+var V5_REPORT_WHY = {suppressed_status: 'had unsubscribed before', suppressed_purchaser: 'already a customer',
+  suppressed_already_sent: 'already had a results email', held_results_only: 'asked for her result only', held_no_segment: 'no matching email'};
 var V5_REPORT_EVENT = {landing_view: 'Opened the consultation page', quiz_start: 'Started the questions',
   contact_view: 'Reached the name and email screen', submit_success: 'Gave her name and email', result_render: 'Saw her result',
   offer_exposure: 'Saw the Return to Yourself offer', result_return_view: 'Came back to her result', email_link_click: 'Clicked a link in her email'};
@@ -94,7 +96,7 @@ function v5BuildReport_() {
     '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:14px 0;background:#f6f5f1;border-radius:10px;"><tr>' +
     big(started, 'started') + big(finished, 'finished') + big(Object.keys(clickedJ).length, 'clicked buy') + big(bought, 'bought') +
     big('£' + revenue.toFixed(0), 'revenue') + '</tr></table>' +
-    '<p style="' + P + '">In plain English: ' + landed + ' people opened the consultation, ' + started + ' started it and ' + finished +
+    '<p style="' + P + '">In plain English: ' + landed + (landed === 1 ? ' person' : ' people') + ' opened the consultation, ' + started + ' started it and ' + finished +
     ' finished. ' + Object.keys(clickedJ).length + ' clicked a buy button and ' + bought + ' bought.</p>' +
     '<p style="' + P + '">September benchmark: about 1 in 80 women who finish buys (1.24%), and £76 for every 100 who finish. V5 so far: ' +
     pct(bought, finished) + ' bought, £' + per100.toFixed(0) + ' per 100 who finished.</p>' +
@@ -111,13 +113,13 @@ function v5BuildReport_() {
 
   resp.slice().sort(function(a, b) { return v5ReportTime_(b.received_utc) - v5ReportTime_(a.received_utc); }).forEach(function(r) {
     var j = String(r.journey_id), d = v5ReportTime_(r.received_utc), sub = String(r.submission_id);
-    var src = r.first_touch_source ? String(r.first_touch_source) : 'not known (cookies not accepted)';
+    var src = r.first_touch_source ? String(r.first_touch_source) : (byJ[j] ? 'direct' : 'not known (cookies not accepted)');
     var seg = (V5_ML.SEGMENT_NAME && V5_ML.SEGMENT_NAME[r.q12]) || r.q12 || '';
     var buy = boughtSub[sub] ? 'YES: ' + boughtSub[sub].join(', ') : (clickedJ[j] ? 'no (clicked buy but no Stan order yet)' : 'no');
     var mailSt = mailBySub[sub] || 'waiting';
-    mailSt = /^email0/.test(mailSt) ? 'results email (MailerLite)' : /^results_only/.test(mailSt) ? 'just her result (' + mailSt.split(':')[1] + ')' : mailSt === 'retry' ? 'FAILED' : mailSt;
+    mailSt = /^email0/.test(mailSt) ? 'results email (MailerLite)' : /^results_only/.test(mailSt) ? 'just her result (' + (V5_REPORT_WHY[mailSt.split(':')[1]] || mailSt.split(':')[1]) + ')' : mailSt === 'retry' ? 'FAILED' : mailSt;
     var steps = (byJ[j] || []).filter(function(e) { return V5_REPORT_EVENT[e.event_name] || e.event_name === 'cta_click'; })
-      .sort(function(a, b) { return v5ReportTime_(a.received_utc) - v5ReportTime_(b.received_utc); })
+      .sort(function(a, b) { return (v5ReportTime_(a.client_ts_utc) || v5ReportTime_(a.received_utc)) - (v5ReportTime_(b.client_ts_utc) || v5ReportTime_(b.received_utc)); })
       .map(function(e) {
         var t = e.event_name === 'cta_click' ? '<b style="color:#047857;">CLICKED BUY: ' + v5Esc_(V5_REPORT_PRODUCT[e.product] || e.product) +
           ' (' + v5Esc_(V5_REPORT_PLACE[e.cta_placement] || e.cta_placement || 'button') + ')</b>' : v5Esc_(V5_REPORT_EVENT[e.event_name]);
