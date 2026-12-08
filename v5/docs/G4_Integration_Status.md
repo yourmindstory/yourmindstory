@@ -124,3 +124,12 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Tests 8 Dec: stored subject/preheader/plain text equal to repo for all 14; delivery OK (Email 2 in Promotions); real-send unsubscribe, consent, purchaser and duplicate checks passed on test-only automation 206285720188356117 (now off).
 - Existing recipients: none real for Ashley or Bailey at 11:30 8 Dec; no backfill needed.
 - Activation by Claude was blocked by a permission check; the owner activates after her mobile review.
+
+## Hesitant Bailey nurture (V22, 14 emails) — built and tested 8 Dec 2026, owner to activate
+
+- MailerLite automation 206287873165494027, trigger group 206221565840328006, same structure and safeguards as Ashley/Bailey.
+- Copy: tools/build_hesitant_bailey_nurture.py (Ashley shared 1, 5–14 with Email 5 subject amended; 2–4 from copy/hesitant_bailey_v22_handover.txt). UTMs v5_nurture_hesitant_bailey_eNN.
+- Tests 8 Dec: stored copy exact; delivery OK; real-send unsubscribe and purchaser checks passed on test copy 206288412528870976 (now off).
+- No real existing Hesitant Bailey recipients. Owner activates manually (no further activation attempts by Claude).
+- GAP: weekly progress support (promised in HB Email 4, all Email 11/12) is not automated anywhere; only the one-off welcome email exists.
+- Note: subscribers created with a group in one API call by the MCP tool did not trigger the automation; removing and re-adding did. Production Email 0 triggers have worked for backend-created subscribers.
