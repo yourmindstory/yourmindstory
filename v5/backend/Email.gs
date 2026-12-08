@@ -165,7 +165,15 @@ function v5MlUpsertProfile_(r, sub, props, route) {
   ['yms_finding', 'yms_goal', 'yms_ps1', 'yms_ps2', 'yms_ps3'].forEach(function(k) { if (fields[k]) fields[k] = String(fields[k]).replace(/'/g, '\u2019'); });
   var body = {email: r.email, fields: fields, groups: groups};
   if (!sub) body.status = 'active';
-  return v5MlFetch_('post', 'subscribers', body);
+  try { return v5MlFetch_('post', 'subscribers', body); }
+  catch (e) {
+    // MailerLite's content filter rejects one approved Q13 line (follow_through, 'bedtime routine', Dec 2026).
+    // Never drop the email: fall back to the segment's approved standard Email 0 P.S. (V11) and flag it in the log.
+    if (route !== 'email0' || !/ 422 .*yms_ps/.test(String(e.message))) throw e;
+    var std = v5Ps_(r.q12, ''); fields.yms_ps1 = std.yms_ps1.replace(/'/g, '\u2019'); fields.yms_ps2 = null; fields.yms_ps3 = null;
+    fields.yms_results_email_sent = 'email0 ' + r.submission_id + ' ps_fallback';
+    return v5MlFetch_('post', 'subscribers', body);
+  }
 }
 
 /* ------------------------------------------- service emails (Gmail, one-off) */
@@ -292,7 +300,9 @@ function v5MlFetch_(method, path, body, allow404) {
     if (c === 404 && allow404) return null;
     if (c >= 200 && c < 300) { var txt = r.getContentText(); return txt ? JSON.parse(txt) : {}; }
     if (c === 429 || c >= 500) { Utilities.sleep(1000 * Math.pow(2, t)); continue; }
-    throw new Error('MailerLite ' + method + ' ' + path.split('/')[0] + ' ' + c);
+    var why = ''; try { var j = JSON.parse(r.getContentText()); why = j.errors ? Object.keys(j.errors).join('|') + ': ' + JSON.stringify(j.errors) : (j.message || ''); } catch (e) {}
+    why = String(why).replace(/[\w.+-]+@[\w.-]+/g, '[email]').slice(0, 140);   // field names and reasons only, never addresses
+    throw new Error('MailerLite ' + method + ' ' + path.split('/')[0] + ' ' + c + (why ? ' ' + why : ''));
   }
   throw new Error('MailerLite retry exhausted ' + path.split('/')[0]);
 }
