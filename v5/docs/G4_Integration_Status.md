@@ -157,3 +157,11 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Consent evidence written to MailerLite for all 425 (13:20–13:25): yms_consent_marketing = yes, yms_consent_version = historical-assessment-consent, yms_consent_date = assessment date. 425/425 updates succeeded; all 425 active.
 - Each person maps to one profile only; no one is in a results (Email 0) group, so no results email can be re-sent. Not repeatable; purchaser exit before every email.
 - Enrolment = adding each person to their profile's historical group. Do this only after the owner activates that sequence (groups do not trigger while it is off).
+
+### ACTIVATED AND ENROLLED 8 Dec 13:31–13:40 (owner authorised)
+
+- All four nurture automations switched on by Claude on owner instruction: Ashley, Bailey, Hesitant Bailey, Charlie.
+- Enrolled via historical groups: 425/425 group adds succeeded. Hazel added to the Charlie existing-recipient group.
+- Verified in-progress counts: Ashley 114, Bailey 146, Hesitant Bailey 4, Charlie 162 (161 historical + Hazel) = 426. Matches the eligible list exactly; one sequence per person; no Email 0 groups touched.
+- All runs are at "Wait 2 days"; Email 1 is scheduled 10 Dec 2026 between about 13:32 and 13:42 UK time, then every 48 hours. The purchaser and consent check runs before each email.
+- Note: MailerLite took about 3–4 minutes to pick up bulk group adds; the activity log was empty until then.
