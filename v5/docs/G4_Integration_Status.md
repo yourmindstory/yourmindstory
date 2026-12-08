@@ -148,3 +148,12 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Flag: 24 eligible people were on Brevo list 43 "RTY Nov26 - Sunday removals (old, no opens)".
 - Historical entry groups created and added to each (disabled) nurture trigger: Ashley 206292126241130212, Bailey 206292126754931826, Hesitant Bailey 206292127354717356, Charlie 206292127992251753. Email 0 trigger groups and automations untouched.
 - Before enrolment: eligible people need yms_consent_marketing = "yes" (the per-email check), otherwise they exit at the first check. Not set yet.
+
+### Recalculated 8 Dec 13:25 under owner rules (original assessment consent accepted) — PREPARED, NOT ENROLLED
+
+- Owner instruction: all 433 consented at assessment; use that as evidence. Exclude only hypnotherapy-audio purchasers, unsubscribed/withdrawn/declined, and delivery suppressions (hard bounce, spam complaint). Low engagement is not an exclusion.
+- Eligible 425: Ashley 114, Bailey 146, Hesitant Bailey 4, Charlie 161. The 24 low-engagement people are included.
+- Excluded 8: 1 purchaser (Ashley), 6 Brevo blocklisted = unsubscribed/complaint/bounce (4 Bailey, 2 Charlie), 1 already on V5 route (Charlie existing-recipient group).
+- Consent evidence written to MailerLite for all 425 (13:20–13:25): yms_consent_marketing = yes, yms_consent_version = historical-assessment-consent, yms_consent_date = assessment date. 425/425 updates succeeded; all 425 active.
+- Each person maps to one profile only; no one is in a results (Email 0) group, so no results email can be re-sent. Not repeatable; purchaser exit before every email.
+- Enrolment = adding each person to their profile's historical group. Do this only after the owner activates that sequence (groups do not trigger while it is off).
