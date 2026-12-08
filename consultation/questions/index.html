@@ -38,6 +38,8 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .quiz-intro{background:var(--soft);border-bottom:1px solid var(--line);padding:16px 20px;margin:-24px -20px 22px}.quiz-intro .label{font-size:11px;letter-spacing:.12em;font-weight:700;color:#806137;margin:0 0 5px}.quiz-intro .intro-title{font:600 clamp(1.5rem,5.8vw,2rem)/1.15 Fraunces,Georgia,serif;letter-spacing:-.025em;margin:0 0 6px}.quiz-intro .intro-copy{margin:0 0 5px;font-size:15px;line-height:1.45}.quiz-intro .intro-meta{margin:0;color:var(--muted);font-size:12px}.question-number{font-size:12px;color:var(--muted);margin:0 0 8px}.quiz-info{margin:14px 0 0;font-size:13px;text-align:center}.quiz-info a{color:var(--ink);text-underline-offset:3px}.quiz-scope{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0;text-align:center}.quiz-scope a{color:inherit}.quiz-info a:focus-visible,.quiz-scope a:focus-visible{outline:3px solid #806137;outline-offset:2px}
+/* Restored pre-V5 introduction, isolated from the existing question layout. */
+.restored-intro{background:#FCFBF7;border:1px solid #e6e0d0;border-radius:14px;padding:24px;box-shadow:0 8px 30px rgba(36,35,31,.08)}.restored-intro .question-number{font-family:Fraunces,Georgia,serif;text-transform:uppercase;letter-spacing:.08em;color:#806137}.restored-intro .nav{justify-content:flex-end}.restored-intro .btn{background:#253b31;border-color:#253b31}
 </style>
 </head>
 <body>
@@ -129,6 +131,7 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
   function split(s){ var m = s.match(/^(.+?[.?!])\s+(.+)$/); return m ? [m[1], m[2]] : [s, '']; }
   T.markPrivate(root);
   var busy = false, advancing = null;
+  var restoredEntry = new URLSearchParams(location.search).get('yms_entry') === 'restored';
 
   function progress(n){ bar.style.width = (n / 13 * 100) + '%'; bar.parentNode.setAttribute('aria-valuenow', String(n)); }
   function nav(withNext, nextLabel, onNext){
@@ -147,7 +150,7 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
 
   function renderQuestion(q){
     var n = st.i + 1, s = el('section', 'step active');
-    if (n === 1) {
+    if (n === 1 && !restoredEntry) {
       var intro = el('div', 'quiz-intro');
       intro.appendChild(el('p', 'label', 'FREE ONLINE CONSULTATION'));
       intro.appendChild(el('p', 'intro-title', 'Have you been hurt by an avoidant or inconsistent relationship?'));
@@ -269,15 +272,29 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
     location.replace('/consultation/results/?r=' + encodeURIComponent(st.submitted.token));
   }
 
+  function renderRestoredIntro(){
+    var s = el('section', 'step active restored-intro');
+    s.appendChild(el('p', 'question-number', 'Your Mind Story'));
+    var h = el('h1', 'prompt', "Let's look at what this has been doing to you."); h.tabIndex = -1; s.appendChild(h);
+    s.appendChild(el('p', null, 'There are 8 scored questions, followed by five short context questions.'));
+    s.appendChild(el('p', null, 'Choose the answer that feels most true right now.'));
+    s.appendChild(el('p', null, 'There are no right or wrong answers.'));
+    var n = el('div', 'nav'), b = el('button', 'btn', 'Start the Consultation'); b.type = 'button';
+    b.onclick = function(){ st.introDone = true; save(); T.track('landing_cta_click', {cta_placement:'intro_start'}); render(); };
+    n.appendChild(b); s.appendChild(n);
+    progress(0); root.replaceChildren(s); h.focus({preventScroll:true});
+  }
+
   function render(){
     if (st.submitted) return renderDone();
+    if (restoredEntry && st.i === 0 && st.a.q1 == null && !st.introDone) return renderRestoredIntro();
     if (st.i < Q.length) return renderQuestion(Q[st.i]);
     return renderLead();
   }
   // Direct-entry measurement: one arrival event, then quiz_view; quiz_start only on first answer.
   var entry = new URLSearchParams(location.search).get('yms_entry'), previous = '';
   try { var ref = new URL(document.referrer); if (ref.origin === location.origin) previous = ref.pathname; } catch (e) {}
-  if (entry === 'direct' || (entry !== 'info' && previous !== '/consultation/' && previous !== '/consultation/about/' && previous !== '/consultation/questions/')) {
+  if (entry === 'direct' || (entry !== 'info' && entry !== 'restored' && previous !== '/consultation/' && previous !== '/consultation/about/' && previous !== '/consultation/questions/')) {
     T.track('landing_view', {detail:'direct_entry'});
   }
   T.track('quiz_view');
