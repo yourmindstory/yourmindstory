@@ -91,3 +91,9 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Found in production: MailerLite's content filter rejects the field value "Make it part of your bedtime routine." (Q13 follow_through, P.S. line 2). Every other P.S. line passes. Interim: follow_through falls back to the segment's approved standard P.S. (V11) and is logged as ps_fallback. Owner decision pending: replacement wording for that one sentence.
 - Test inboxes removed from master/V5 groups and tagged yms_source=v5_test.
 - Testimonial permissions: approved by owner (chat, 7 Dec 2026 21:23). Complete.
+
+## 8 Dec 2026, 00:50 UK: Q13 P.S. amendment live, fallback removed
+- Owner-approved email wording: "Make it part of your routine before bed." (Email Master V20, Amendment G).
+- Production test (Charlie, Q13 follow_through, analytics cookies rejected): response recorded, results page loaded, MailerLite accepted the full three-line P.S. on the first attempt, email delivered 00:49 with the new sentence, results link and unsubscribe. No analytics events or UTMs stored for that visit; only the strictly necessary submit event.
+- Temporary ps_fallback code removed from the live backend and the repo. MailerLite error reasons stay in the delivery log.
+- Cookie banner unchanged (owner, 8 Dec); analytics to be rebuilt in a separate BI project.

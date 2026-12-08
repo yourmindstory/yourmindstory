@@ -63,3 +63,6 @@ Every marketing email ends with this sentence, exactly as written:
 - **Upload:** `v5AdminPushEmailHtml` (HTML, byte for byte from the repository) and the dashboard (plain text).
 - **Stored check:** `v5AdminVerifyEmails` compares MailerLite's stored HTML text, plain text, subject and sender with the repository.
 - **Delivery check:** `v5E2E_design` sends all five Email 0s and one results-only email to fresh test inboxes.
+
+## Amendment, 8 Dec 2026: Q13 follow_through P.S. (email only)
+"Make it part of your bedtime routine." is replaced in emails by the owner-approved "Make it part of your routine before bed." MailerLite's content filter rejects the original as a field value. Applied in tools/build_q13_ps.py (EMAIL_AMENDMENTS) and backend/Q13.gs. The results page is unchanged. Recorded in Email Master V20, Amendment G.

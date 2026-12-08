@@ -10,6 +10,12 @@ for i, k in enumerate(keys, 1):
     ps = [html.unescape(re.sub(r'<[^>]+>', '', p)) for p in re.findall(r'<p>(.*?)</p>', Q[str(i)])]
     ps = [p for p in ps if p and p != 'Email me directly'][1:]   # drop the heading (her own answer); keep the approved response
     if ps: reg[k] = ps
+# Owner-approved email amendment (8 Dec 2026): MailerLite's content filter rejects the field value
+# 'Make it part of your bedtime routine.' The email P.S. uses the approved replacement; the results page is unchanged.
+EMAIL_AMENDMENTS = {'Make it part of your bedtime routine.': 'Make it part of your routine before bed.'}
+for k in reg:
+    for a, b in EMAIL_AMENDMENTS.items():
+        reg[k] = [x.replace(a, b) for x in reg[k]]
 default = {f: html.unescape(re.search(r'<p[^>]*>P\.S\. (.*?)</p>', open('emails/%s.html' % f).read()).group(1))
            for f in ['ashley', 'bailey', 'bailey_hesitant', 'charlie']}
 open('backend/Q13.gs', 'w').write(

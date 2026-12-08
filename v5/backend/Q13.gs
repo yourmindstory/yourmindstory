@@ -10,7 +10,7 @@ var V5_Q13_PS = {
  ],
  "follow_through": [
   "I've made this as simple as possible for you. Just press play each day.",
-  "Make it part of your bedtime routine. Time to switch off from everything else and give yourself some of the care and attention you've been giving to everyone else.",
+  "Make it part of your routine before bed. Time to switch off from everything else and give yourself some of the care and attention you've been giving to everyone else.",
   "We'll recognise your progress and celebrate your wins together."
  ],
  "not_leave_him": [
