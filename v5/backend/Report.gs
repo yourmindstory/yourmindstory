@@ -30,7 +30,9 @@ function v5BuildReport_() {
   var ss = v5Book_();
   var since = function(rows, k) { return rows.filter(function(o) { var d = v5ReportTime_(o[k]); return d && d >= from && v5ReportReal_(o); }); };
   var resp = since(v5ReportRows_(ss, V5_TABS.RESPONSES), 'received_utc');
-  var ev = since(v5ReportRows_(ss, V5_TABS.EVENTS), 'received_utc');
+  var allResp = v5ReportRows_(ss, V5_TABS.RESPONSES), testJ = {};
+  allResp.forEach(function(r) { if (!v5ReportReal_(r)) testJ[String(r.journey_id)] = 1; });   // a test submission marks its whole visit as test
+  var ev = since(v5ReportRows_(ss, V5_TABS.EVENTS), 'received_utc').filter(function(e) { return !testJ[String(e.journey_id)]; });
   var sales = v5ReportRows_(ss, V5_TABS.SALES).filter(function(o) { var d = v5ReportTime_(o.received_utc); return d && d >= from; });
   var mail = since(v5ReportRows_(ss, V5_TABS.EMAIL), 'received_utc');
 
