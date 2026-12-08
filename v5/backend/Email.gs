@@ -132,7 +132,10 @@ function v5ResponseObj_(g) {
 function v5SyncOne_(r, props) {
   if (v5Env_() !== 'production' || r.is_test) {
     var allow = String(props.getProperty('V5_ML_ALLOWLIST') || '').toLowerCase().split(',').map(function(s) { return s.trim(); }).filter(String);
-    if (allow.indexOf(r.email) === -1) return {status: 'skipped_not_allowlisted', final: true};
+    // The owner's own Gmail with any +tag (e.g. yourmindstory.co.uk+test7@gmail.com) is always allowed, so she can test
+    // with a fresh address each time. Every other test address must be on the allowlist.
+    var ownerTag = /^(yourmindstory\.co\.uk|kacijv)\+[a-z0-9._-]+@gmail\.com$/i.test(String(r.email || ''));
+    if (!ownerTag && allow.indexOf(r.email) === -1) return {status: 'skipped_not_allowlisted', final: true};
   }
   var sub = r.consent_marketing ? v5MlGetSubscriber_(r.email) : null;   // never look up or touch MailerLite without consent
   var route = v5Route_(r, sub);
