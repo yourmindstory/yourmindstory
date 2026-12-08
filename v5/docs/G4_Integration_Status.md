@@ -165,3 +165,11 @@ No customer email has been sent. No new automation is active. Nothing was delete
 - Verified in-progress counts: Ashley 114, Bailey 146, Hesitant Bailey 4, Charlie 162 (161 historical + Hazel) = 426. Matches the eligible list exactly; one sequence per person; no Email 0 groups touched.
 - All runs are at "Wait 2 days"; Email 1 is scheduled 10 Dec 2026 between about 13:32 and 13:42 UK time, then every 48 hours. The purchaser and consent check runs before each email.
 - Note: MailerLite took about 3–4 minutes to pick up bulk group adds; the activity log was empty until then.
+
+### SEND-TIME BASELINE v1: 8pm UK time (Europe/London), from 8 Dec 2026 (owner approved)
+
+- Change made 14:03–14:05 on 8 Dec. Each sequence was paused for about 1–2 minutes. The first wait is now "until 20:00 Europe/London" and everyone already waiting was rescheduled.
+- New check after the first wait: is the subscriber in the historical group? Yes: straight to the purchaser and consent check, then Email 1. No (new respondents, Hazel): wait 47 hours, then until 20:00, then the same check. Result: 48–72 hours after their results, always at 8pm.
+- Later emails keep the existing "wait 2 days" from each 8pm send (about 8pm each time; may drift by a few minutes).
+- Verified: Ashley 114, Bailey 146, Hesitant Bailey 4, Charlie 162 waiting, all scheduled for 2026-12-08 20:00. Hazel takes the new-respondent route, so her Email 1 is 10 Dec at 8pm.
+- Measure against this baseline: clicks (MailerLite, per email), checkout visits (GA4, consented visitors only, utm_campaign v5_nurture_<profile>_eNN), purchases and revenue (Stan, by UTM). Report historical and new respondents separately.
