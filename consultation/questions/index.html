@@ -36,6 +36,8 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 .staging{border:2px dashed var(--brass);padding:16px;background:var(--soft);font-size:15px}
 @media(max-width:420px){.btn{width:100%}.nav{flex-direction:column-reverse;align-items:stretch}.ghost{align-self:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.quiz-intro{background:var(--soft);border-bottom:1px solid var(--line);padding:16px 20px;margin:-24px -20px 22px}.quiz-intro .label{font-size:11px;letter-spacing:.12em;font-weight:700;color:#806137;margin:0 0 5px}.quiz-intro .intro-title{font:600 clamp(1.5rem,5.8vw,2rem)/1.15 Fraunces,Georgia,serif;letter-spacing:-.025em;margin:0 0 6px}.quiz-intro .intro-copy{margin:0 0 5px;font-size:15px;line-height:1.45}.quiz-intro .intro-meta{margin:0;color:var(--muted);font-size:12px}.question-number{font-size:12px;color:var(--muted);margin:0 0 8px}.quiz-info{margin:14px 0 0;font-size:13px;text-align:center}.quiz-info a{color:var(--ink);text-underline-offset:3px}.quiz-scope{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0;text-align:center}.quiz-scope a{color:inherit}.quiz-info a:focus-visible,.quiz-scope a:focus-visible{outline:3px solid #806137;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -138,17 +140,26 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
   }
   function answer(q, idx){
     st.a[q.id] = q.k ? q.k[idx] : idx; save();
+    if (q.id === 'q1') T.trackOnce('quiz_start', 'quiz_start', {question_number: 1});
     T.track('question_answer', {question_number: st.i + 1});
   }
   function next(){ st.i++; save(); render(); }
 
   function renderQuestion(q){
     var n = st.i + 1, s = el('section', 'step active');
+    if (n === 1) {
+      var intro = el('div', 'quiz-intro');
+      intro.appendChild(el('p', 'label', 'FREE ONLINE CONSULTATION'));
+      intro.appendChild(el('p', 'intro-title', 'What is this doing to me?'));
+      intro.appendChild(el('p', 'intro-copy', 'Find out how your relationship is affecting you and where to start feeling like yourself again.'));
+      intro.appendChild(el('p', 'intro-meta', '13 questions · Personalised results'));
+      s.appendChild(intro);
+    }
+    s.appendChild(el('p', 'question-number', 'Question ' + n + ' of 13'));
     var h = el('h1', 'prompt', q.p); h.tabIndex = -1; s.appendChild(h);
     if (q.s) s.appendChild(el('p', 'sub', q.s));
     progress(n - 1);
     T.track('question_view', {question_number: n});
-    if (n === 1) T.trackOnce('quiz_start', 'quiz_start', {question_number: 1});
     if (q.text) {
       var ta = el('textarea'); ta.maxLength = 1000; ta.setAttribute('aria-label', q.p); ta.value = st.a.q10 || ''; s.appendChild(ta);
       var e = el('div', 'err', UI.text); e.setAttribute('role', 'alert'); s.appendChild(e);
@@ -191,7 +202,14 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
       if (st.a.q13 == null) { e2.classList.add('show'); T.track('validation_error', {question_number: 13, detail: 'q13_empty'}); return; }
       next();
     });
-    s.appendChild(p2[0]); root.replaceChildren(s); h.focus();
+    s.appendChild(p2[0]);
+    if (n === 1) {
+      var info = el('p', 'quiz-info'), link = el('a', null, 'Learn more about this consultation');
+      link.href = '/consultation/about/'; info.appendChild(link); s.appendChild(info);
+      var scope = el('p', 'quiz-scope', 'Your results are based on your answers and are not a diagnosis. By completing this consultation, you confirm that you are aged 18 or over. ');
+      var privacy = el('a', null, 'Privacy'); privacy.href = '/privacy.html'; scope.appendChild(privacy); s.appendChild(scope);
+    }
+    root.replaceChildren(s); if (n === 1) h.focus({preventScroll:true}); else h.focus();
   }
 
   function renderLead(){
@@ -255,6 +273,12 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
     if (st.submitted) return renderDone();
     if (st.i < Q.length) return renderQuestion(Q[st.i]);
     return renderLead();
+  }
+  // Direct-entry measurement: one arrival event, then quiz_view; quiz_start only on first answer.
+  var entry = new URLSearchParams(location.search).get('yms_entry'), previous = '';
+  try { var ref = new URL(document.referrer); if (ref.origin === location.origin) previous = ref.pathname; } catch (e) {}
+  if (entry === 'direct' || (entry !== 'info' && previous !== '/consultation/' && previous !== '/consultation/about/' && previous !== '/consultation/questions/')) {
+    T.track('landing_view', {detail:'direct_entry'});
   }
   T.track('quiz_view');
   render();
