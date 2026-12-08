@@ -122,6 +122,8 @@ if __name__ == '__main__':
             print('len', len(got), len(want)); sys.exit(1)
         open(os.path.join(OUT, 'e%02d.html' % e['n']), 'w', encoding='utf-8').write(doc)
         pt = plain(doc)
+        # Inline purchase links are written 'Label: URL' in plain text; a trailing full stop would break the link in some clients.
+        pt = re.sub(r'(utm_content=purchase_(?:early|middle))\.(\n|$)', r'\1\2', pt)
         open(os.path.join(OUT, 'e%02d.txt' % e['n']), 'w', encoding='utf-8').write(pt)
         man.append({'n': e['n'], 'subject': e['subject'], 'preheader': e['preheader'], 'paras': len(e['paras']),
                     'words': len(' '.join(e['paras']).split()), 'plain_len': len(pt)})
