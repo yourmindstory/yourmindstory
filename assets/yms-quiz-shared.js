@@ -29,7 +29,7 @@
   // Clarity session replay is disabled on pages that can expose consultation, results, check-in or onboarding data.
   function clarityAllowed() {
     var path = global.location && global.location.pathname || '';
-    return !(/^\/consultation(?:\/|$)/i.test(path) || /^\/assessment\/(?:result|choice|results)(?:\/|$)/i.test(path) || /^\/checkin(?:-|\/|$)/i.test(path) || /^\/(?:welcome|return-to-yourself-journey\/welcome)(?:\/|$)/i.test(path));
+    return !(/^\/consultation(?:\/|$)/i.test(path) || /^\/assessment\/(?:result|choice|results)(?:\/|$)/i.test(path) || /^\/checkin(?:-|\/|$)/i.test(path) || /^\/(?:quiet-the-alarm|break-the-pull|restore-self-trust|return-to-yourself-result|mixed-result|low-result|no-result)\.html$/i.test(path) || /^\/(?:welcome|return-to-yourself-journey\/welcome)(?:\/|$)/i.test(path));
   }
   function gtag() {
     if (arguments[0] === 'event' && !analyticsAllowed()) return;
