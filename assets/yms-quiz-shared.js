@@ -25,6 +25,12 @@
   function advertisingAllowed() {
     try { return global.localStorage.getItem('yms_ads_consent') === 'yes'; } catch (e) { return false; }
   }
+
+  // Clarity session replay is disabled on pages that can expose consultation, results, check-in or onboarding data.
+  function clarityAllowed() {
+    var path = global.location && global.location.pathname || '';
+    return !(/^\/consultation(?:\/|$)/i.test(path) || /^\/assessment\/(?:result|choice|results)(?:\/|$)/i.test(path) || /^\/checkin(?:-|\/|$)/i.test(path) || /^\/(?:welcome|return-to-yourself-journey\/welcome)(?:\/|$)/i.test(path));
+  }
   function gtag() {
     if (arguments[0] === 'event' && !analyticsAllowed()) return;
     global.dataLayer.push(arguments);
@@ -40,7 +46,7 @@
     if (!analyticsAllowed()) return false;
     loadTagScript('ga4', 'https://www.googletagmanager.com/gtag/js?id=G-0MFXQ5ETCD');
     if (!global.__ymsGA4Configured) { global.__ymsGA4Configured = true; gtag('js', new Date()); gtag('config', 'G-0MFXQ5ETCD'); }
-    if (!global.__ymsClarityLoaded) {
+    if (clarityAllowed() && !global.__ymsClarityLoaded) {
       global.__ymsClarityLoaded = true;
       (function (c, l, a, r, i, t, y) {
         c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
