@@ -29,7 +29,7 @@
 <div class="secondary">
 <h2>Want to see where to start first?</h2>
 <p>The free mini consultation is an online questionnaire. It shows where the pattern is affecting you most and gives you a personalised result.</p>
-<a class="btn" id="consultation" href="/consultation/?yms_entry=offer_first&amp;utm_source=offer-first-test&amp;utm_medium=website&amp;utm_campaign=offer_first_dec_2026">Take the free mini consultation</a>
+<a class="btn" id="consultation" href="/consultation/questions/?yms_entry=offer_first&amp;utm_source=offer-first-test&amp;utm_medium=website&amp;utm_campaign=offer_first_dec_2026">Take the free mini consultation</a>
 </div>
 </section>
 </main>
@@ -41,7 +41,6 @@
   document.querySelectorAll('a[href^="/"]').forEach(function(a){
     var dest=new URL(a.href,location.href);
     keys.forEach(function(k){if(incoming.has(k))dest.searchParams.set(k,incoming.get(k));});
-    if(a.id==='consultation')dest.searchParams.set('yms_entry','offer_first');
     a.href=dest.pathname+dest.search+dest.hash;
   });
 })();
