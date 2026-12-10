@@ -21,6 +21,10 @@ a.cta{text-align:center;text-decoration:none;font-family:'DM Sans',Arial,sans-se
 a.cta:focus-visible{outline:3px solid #9b7a45;outline-offset:2px}
 .state{padding:26px 0}.state[hidden]{display:none}
 main:not(.has-bar){padding-bottom:24px}
+/* Early result offer layout. Existing wording is moved in the render step below. */
+.offer-summary{border:1px solid #c7cec5;background:#f6f8f5;padding:18px;margin:0 -2px 20px}
+.offer-summary .price{margin-top:14px}
+.offer-details h2:first-child{text-align:left;font-size:26px}
 </style>
 </head>
 <body>
@@ -101,6 +105,39 @@ main:not(.has-bar){padding-bottom:24px}
   }
 
   var product, segment, q13key, ctaPlaced = {};
+  function arrangeEarlyOffer(art){
+    var intro = art.querySelector('.intro');
+    var personalSlot = intro && intro.querySelector('[data-v5-personal]');
+    var offer = art.querySelector('.offer:not(.low)');
+    if (!intro || !personalSlot || !offer) return;
+    var title = offer.querySelector('h2');
+    var promise = offer.querySelector('.promise');
+    var descriptor = promise && promise.nextElementSibling;
+    var price = offer.querySelector('.price');
+    var cta = offer.querySelector('a[data-cta]');
+    var micros = offer.querySelectorAll('.micro');
+    var resultTitle = intro.querySelector('h1');
+    if (!title || !promise || !descriptor || !price || !cta || micros.length < 3 || !resultTitle) return;
+
+    /* Move the existing result heading and personalisation into their own first panel. */
+    var resultPanel = document.createElement('section');
+    resultPanel.className = 'intro result-intro';
+    resultPanel.appendChild(resultTitle);
+    resultPanel.appendChild(personalSlot);
+
+    /* Move existing offer wording and purchase elements unchanged into the early offer panel. */
+    var summary = document.createElement('section');
+    summary.className = 'offer offer-summary';
+    [title, promise, descriptor, price, micros[0], micros[1], cta, micros[2]].forEach(function(node){
+      summary.appendChild(node);
+    });
+
+    intro.classList.add('result-context');
+    offer.classList.add('offer-details');
+    intro.parentNode.insertBefore(resultPanel, intro);
+    intro.parentNode.insertBefore(summary, intro);
+  }
+
   function render(res){
     product = res.product; segment = res.q12; q13key = res.q13 || '';
     var low = product === 'bare_minimum';
@@ -114,6 +151,7 @@ main:not(.has-bar){padding-bottom:24px}
       personal(res).forEach(function(t){ slot.appendChild(el('p', null, t)); });
       var obj = art.querySelector('[data-v5-q13]'), html = Q13[Q13N[q13key] || '7'] || '';
       obj.innerHTML = html; obj.hidden = !html; // approved static register text only (no customer input)
+      arrangeEarlyOffer(art);
     }
     var ctas = art.querySelectorAll('a[data-cta]');
     ctas.forEach(function(a, i){ a.dataset.placement = low ? 'low_result' : (i === 0 ? 'inline_top' : 'inline_bottom'); a.href = URLS[product]; });
