@@ -1,0 +1,44 @@
+[
+ {
+  "n": 0,
+  "day": 0,
+  "subject": "The Bare Minimum",
+  "preheader": "This is a health issue.",
+  "standalone": false
+ },
+ {
+  "n": 3,
+  "day": 3,
+  "subject": "Why was I negotiating with my health?",
+  "preheader": "What was I willing to sacrifice to maintain a connection?",
+  "standalone": false
+ },
+ {
+  "n": 4,
+  "day": 4,
+  "subject": "What did you think of The Bare Minimum?",
+  "preheader": "I'd love to hear your thoughts.",
+  "standalone": false
+ },
+ {
+  "n": 6,
+  "day": 6,
+  "subject": "When the questions start changing",
+  "preheader": "What would it mean to take responsibility for your own wellbeing?",
+  "standalone": false
+ },
+ {
+  "n": 10,
+  "day": 10,
+  "subject": "Knowing and being able to are two different things",
+  "preheader": "Understanding what needs to change isn't the same as being able to change it.",
+  "standalone": false
+ },
+ {
+  "n": 14,
+  "day": 14,
+  "subject": "You shouldn't have to negotiate with your health",
+  "preheader": "Support to change how you show up in these dynamics.",
+  "standalone": false
+ }
+]

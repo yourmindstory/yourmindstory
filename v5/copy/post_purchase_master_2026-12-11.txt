@@ -1,0 +1,840 @@
+YOUR MIND STORY | POST-PURCHASE EMAIL MASTER
+Approved 11 December 2026 | Claude implementation handover
+
+IMPLEMENTATION
+Preserve approved customer copy. Greeting Hi love, sign-off Onye. Brand header Your Mind Story / Break the cycle. Take your life back. Stan delivers purchase confirmation and access; do not duplicate delivery. Trigger on verified paid Stan product ID and unique order ID, never quiz completion. Verify product mapping, purchase sync and reconciliation, deduplicate events, suppress sales for owned products, stop on refund where appropriate. Service emails must reach buyers independently of marketing consent; use verified Stan service flow or transactional provider if MailerLite cannot do so. Ebook follow-up in MailerLite only for eligible marketing contacts; suppress hypnotherapy offers for existing hypnotherapy buyers (Day 10 and Day 14). Include unsubscribe where required. Test real product mapping, access, links, reply-to, mobile layout, consent, duplicates, refund, and progression before activation. No live activation or sending has been performed here.
+Stage schedule: days 0, 3, 7, 10, 14, 17, 21 relative to stage start. Complete journey starts Quiet the Alarm; subsequent owned stages in order, not simultaneously. Standalone stage starts at its own baseline. Do not infer completion from purchase or elapsed time. Opening lines in Break the Pull and Restore Self-Trust referring to previous stages are for progressing customers only; omit those lines for standalone buyers. Dedicated transition and full-journey completion emails are not yet drafted; do not invent or block minimum onboarding on these. Verify all check-in URLs against current live forms; older links below are from approved drafts. Keep primary CTA high where practical without changing approved copy. Newsletter and Hook downloaders deferred.
+
+QUIET THE ALARM
+Day 0 | Welcome to Return to Yourself | Your sessions are here
+Hi love,
+
+Welcome to Return to Yourself. You've made a decision to start pouring some of that time, love and energy back into yourself.
+
+Keep this email somewhere you can easily find it. You can return to it whenever you need your programme materials.
+
+Your programme
+[Stan product access/download block]
+
+Before you press play
+
+Start with your first check-in. This is a record of how you're feeling today, before you begin Quiet the Alarm.
+
+[Complete my first check-in – verified link to be inserted]
+
+Sometimes the changes are so gradual that you don't realise how far you've come. Your weekly check-ins help you recognise what's changing, what feels easier and where you might still need support.
+
+Be honest about how you're doing, even if nothing has changed. We'll recognise your progress and celebrate your wins together.
+
+Start with Quiet the Alarm. Listen once a day for 21 days before moving on to the next stage. Make it part of your bedtime routine if that suits you. Only listen somewhere safe, never while driving or operating machinery.
+
+Keep an eye out for my emails. I'll be sending you another one shortly with some tips and hacks to help you get the most out of your hypnotherapy sessions.
+
+I'll also be sending your weekly check-ins and progress support, along with information about your private community and live group sessions.
+
+Just press play.
+
+Onye
+
+Existing onboarding supplement | A few tips before you press play
+Hi love,
+
+As promised, here are a few tips and hacks to help you get the most out of your hypnotherapy sessions.
+
+Find somewhere comfortable where you won't be interrupted. If you're listening before bed, try starting 20 minutes earlier than you normally would, so you're not completely exhausted. If you drift off, don't worry. Try listening a little earlier next time so you can follow the whole session.
+
+Three things you can try before you press play:
+
+1. Box breathing. Breathe in for four counts, hold for four, breathe out for four and pause for four. Repeat a few times. If holding your breath feels uncomfortable, just breathe slowly and naturally.
+
+2. Use a scent that makes you feel safe and relaxed. A pillow spray or a familiar fragrance you enjoy. Over time, using the same scent as you settle down may help you associate it with feeling calmer. Skip it if you're sensitive to fragrance.
+
+3. Gently stroke your arms. If you're feeling tired or tense, try slowly stroking your upper arms with your hands, if that feels comforting.
+
+These are just little things you can try. You don't have to do them all.
+
+Just press play.
+
+I'll be back to check in with you soon. You're not alone in this. I've been here, and you've got this.
+
+Onye
+
+Day 3 | There are two sides to this work
+Hi love,
+
+One of the things I came to understand through my own experience is that there are two sides to this work.
+
+There's what you know.
+
+What you've learned about attachment, his capacity and the dynamic you've found yourself in.
+
+And then there's what you're still experiencing emotionally and physically, despite everything you know.
+
+This is the part we're working on now.
+
+We're working on those automatic responses, the stories you've attached yourself to and your capacity to experience discomfort without being consumed by it.
+
+You don't need to force anything to happen during your hypnotherapy sessions.
+
+Give yourself the time and space to practise.
+
+Just press play.
+
+Onye
+
+Day 7 | What are you beginning to notice?
+Hi love,
+
+As you reach the end of your first week of Quiet the Alarm, I want you to become curious about your responses.
+
+How does your body respond when something reminds you of him?
+
+How long does it take you to settle afterwards?
+
+Are there moments when you're able to enjoy what you're doing without your mind being elsewhere?
+
+You don't need to be feeling better to complete your check-in. I want you to be honest about your experience.
+
+Sometimes the changes are so gradual that we don't recognise them ourselves.
+
+[COMPLETE MY WEEK 1 CHECK-IN](https://yourmindstory.co.uk/checkin-quiet.html?point=week1)
+
+Keep pressing play and remember to have compassion for yourself throughout this process.
+
+Onye
+
+Day 10 | We're going to stop fighting
+Hi love,
+
+Something I want you to understand about this work is that we're not trying to fight our emotions.
+
+We're not trying to force ourselves to stop loving someone, forget them or pretend that what happened didn't hurt.
+
+We're learning to metabolise those emotions rather than constantly trying to escape them.
+
+Part of this work is developing your capacity to experience a feeling without automatically needing to do something to make it go away.
+
+To experience uncertainty without immediately needing an answer.
+
+To experience sadness without needing him to take it away.
+
+Become curious about the feelings that come up and have compassion for yourself as you experience them.
+
+Your hypnotherapy sessions are designed to support you through this process.
+
+Repetition is key.
+
+Onye
+
+Day 14 | Progress doesn't mean you stop feeling
+Hi love,
+
+Progress doesn't necessarily mean that something no longer hurts.
+
+It might mean that when the feeling comes up, it doesn't consume your entire day.
+
+Perhaps you're able to settle a little sooner, return to what you were doing or enjoy a moment without needing anything to change between you and him.
+
+I want you to become curious about those moments.
+
+Equally, if things have felt more difficult this week, I want you to feel comfortable sharing that too.
+
+Your check-ins are an opportunity to observe your experience without judging yourself.
+
+[COMPLETE MY WEEK 2 CHECK-IN](https://yourmindstory.co.uk/checkin-quiet.html?point=week2)
+
+Keep going.
+
+Onye
+
+Day 17 | And then there's the story
+Hi love,
+
+Sometimes part of what we're grieving is the story.
+
+Who this person was supposed to be to us.
+
+The role they were supposed to play in our lives.
+
+The future we imagined having with them.
+
+When we're attached to a particular outcome, our ability to feel at peace can become dependent on that outcome happening.
+
+This is another part of the work.
+
+Learning to allow the story to evolve differently from how we originally intended, allowing parts of it to dissolve and having compassion for ourselves as we feel our way through that process.
+
+What would it feel like to be able to enjoy your life today, without needing to know how that story ends?
+
+Keep pressing play.
+
+Onye
+
+Day 21 | Take a moment to recognise yourself
+Hi love,
+
+You've reached the end of your first 21 days of Quiet the Alarm.
+
+I want you to take a moment to reflect on your experience.
+
+Think about how you were feeling when you first began.
+
+How you're responding to things now.
+
+What you've noticed about yourself, your emotions and your ability to settle.
+
+Remember why you began this work. To get your peace of mind back and enjoy your life without being consumed by what's happening or what has happened.
+
+[COMPLETE MY WEEK 3 CHECK-IN](https://yourmindstory.co.uk/checkin-quiet.html?point=week3)
+
+Whatever your experience has been, give yourself some recognition for the time you've chosen to invest in yourself.
+
+Continue to practise with curiosity and compassion.
+
+Onye
+
+BREAK THE PULL
+Day 0 | It's time to take your time and energy back
+Hi love,
+
+Welcome to Break the Pull.
+
+During Quiet the Alarm, we focused on helping you feel calmer in your mind and body.
+
+Now we're going to work on the habits that keep your mind on him.
+
+The checking, the replaying of conversations, the searching for answers and the hours spent trying to understand what's happening.
+
+Think about how much of your time and energy has gone into this and what you could do with that time if you had it back.
+
+Before you begin, complete your first check-in so we have a record of where you're starting.
+
+[COMPLETE MY FIRST CHECK-IN](https://yourmindstory.co.uk/checkin-pull.html?point=baseline)
+
+For the next 21 days, make Break the Pull part of your daily listening practice.
+
+Just press play.
+
+Onye
+
+Day 3 | What are you really looking for?
+Hi love,
+
+When you find yourself reaching for your phone, checking his social media or replaying a conversation, I want you to become curious about what you're actually looking for.
+
+Is it reassurance?
+
+Confirmation that he still cares?
+
+Something that gives you hope about the future?
+
+Sometimes it's not the information itself that we're looking for. It's the feeling we hope that information will give us.
+
+And when that feeling wears off, we find ourselves looking again.
+
+Part of this work is becoming aware of what drives those habits and learning to respond differently.
+
+The next time you notice yourself doing it, ask yourself:
+
+What am I hoping to feel?
+
+Observe your response with curiosity rather than judgement.
+
+Onye
+
+Day 7 | Where has your attention been this week?
+Hi love,
+
+As you reach the end of your first week of Break the Pull, I want you to reflect on where your attention has been.
+
+How often has your mind gone back to him?
+
+How much time have you spent checking, searching for answers or replaying conversations?
+
+When you've noticed yourself doing it, have you been able to return to what you were doing?
+
+Remember, we're becoming aware of patterns that may have been part of your daily life for a long time.
+
+Be honest about your experience.
+
+[COMPLETE MY WEEK 1 CHECK-IN](https://yourmindstory.co.uk/checkin-pull.html?point=week1)
+
+Keep pressing play.
+
+Onye
+
+Day 10 | You can experience the urge without acting on it
+Hi love,
+
+One of the things we're working towards is being able to experience an urge without automatically acting on it.
+
+You can feel the urge to check your phone without checking it.
+
+You can wonder what he's doing without needing to find out.
+
+You can experience uncertainty without spending the next three hours trying to resolve it.
+
+This is where developing your capacity to tolerate discomfort becomes so important.
+
+The next time you experience that pull, see if you can give yourself a moment before responding.
+
+Become curious about the feeling and the story that accompanies it.
+
+You're learning that you can experience these feelings without allowing them to dictate your behaviour.
+
+Keep going. Repetition is key.
+
+Onye
+
+Day 14 | What are you getting back?
+Hi love,
+
+When we talk about breaking the pull, I don't just want you to think about what you're doing less of.
+
+I also want you to notice what you're getting back.
+
+Perhaps you've been more present with your children, more focused at work or more interested in taking care of yourself.
+
+Perhaps you've had moments when you were genuinely enjoying something without your mind being on him.
+
+Become curious about those moments, however small.
+
+And if you're still finding it difficult to redirect your attention, share that in your check-in too.
+
+[COMPLETE MY WEEK 2 CHECK-IN](https://yourmindstory.co.uk/checkin-pull.html?point=week2)
+
+This work is about getting your life back, not simply thinking about him less.
+
+Onye
+
+Day 17 | What deserves your energy now?
+Hi love,
+
+Think about all the time and energy you've invested in trying to understand someone else.
+
+The conversations you've replayed.
+
+The information you've consumed.
+
+The hours you've spent imagining different outcomes.
+
+Now imagine what it would feel like to invest that same energy in yourself.
+
+Your health.
+
+Your happiness.
+
+Your ambitions.
+
+The things you wanted for your life before this became such a big part of it.
+
+I want you to choose one thing that matters to you and give it some of your attention today.
+
+You don't have to wait until you've completely detached from someone to start enjoying your own life.
+
+You can start doing that now.
+
+Onye
+
+Day 21 | Your time and energy belong to you
+Hi love,
+
+You've reached the end of your 21 days of Break the Pull.
+
+Take a moment to reflect on where you were when you began.
+
+How much of your day was spent thinking about him?
+
+How much time and energy were you investing in trying to understand what was happening?
+
+What have you noticed about those habits over the past three weeks?
+
+[COMPLETE MY WEEK 3 CHECK-IN](https://yourmindstory.co.uk/checkin-pull.html?point=week3)
+
+Remember, the aim isn't to never think about him again.
+
+It's to be able to think about him without losing yourself in those thoughts.
+
+To be present in your own life and have the time and energy to invest in the things that matter to you.
+
+Continue to recognise your progress and have compassion for yourself as you practise.
+
+Onye
+
+RESTORE SELF-TRUST
+Day 0 | It's time to start trusting yourself again
+Hi love,
+
+Welcome to Restore Self-Trust.
+
+We've been working on helping you feel calmer in your mind and body and taking your time and energy back.
+
+Now we're going to work on your relationship with yourself.
+
+How often have you questioned what you saw, what you felt or what you knew because of something someone else said or did?
+
+How many times have you talked yourself out of what you needed?
+
+Over the next 21 days, we're going to work on rebuilding that trust in yourself.
+
+Before you begin, complete your first check-in.
+
+[COMPLETE MY FIRST CHECK-IN](https://yourmindstory.co.uk/checkin-self-trust.html?point=baseline)
+
+Make Restore Self-Trust part of your daily listening practice.
+
+Just press play.
+
+Onye
+
+Day 3 | When did you stop trusting yourself?
+Hi love,
+
+One of the things that can happen in these dynamics is that we become so accustomed to trying to understand someone else's perspective that we begin to lose confidence in our own.
+
+We question whether we're asking for too much.
+
+Whether we're being unreasonable.
+
+Whether what we experienced was really as hurtful as we felt it was.
+
+I want you to become curious about the moments when you begin to doubt yourself.
+
+Whose perspective are you prioritising?
+
+What would you think about the situation if you weren't trying to preserve a particular outcome?
+
+Part of rebuilding self-trust is learning to give your own experience the same consideration you've been giving someone else's.
+
+Keep pressing play.
+
+Onye
+
+Day 7 | Are you listening to yourself?
+Hi love,
+
+As you reach the end of your first week of Restore Self-Trust, I want you to reflect on your relationship with yourself.
+
+How comfortable have you felt making decisions?
+
+Have you noticed yourself seeking reassurance about something you already knew?
+
+Have there been moments when you've been able to honour how you felt without talking yourself out of it?
+
+Become curious about what you've experienced this week.
+
+[COMPLETE MY WEEK 1 CHECK-IN](https://yourmindstory.co.uk/checkin-self-trust.html?point=week1)
+
+Remember to have compassion for yourself as you become aware of these patterns.
+
+Onye
+
+Day 10 | Understanding him doesn't mean abandoning yourself
+Hi love,
+
+You can understand why someone behaves the way they do and still recognise the impact their behaviour has on you.
+
+You can have compassion for someone's limitations without dismissing your own needs.
+
+You can love someone and still acknowledge that something doesn't feel right for you.
+
+Understanding someone else doesn't require you to abandon yourself.
+
+I want you to become curious about the moments when you use your understanding of him to talk yourself out of how you feel.
+
+What would it look like to extend that same understanding and compassion to yourself?
+
+Your feelings deserve consideration too.
+
+Keep going.
+
+Onye
+
+Day 14 | Notice the moments when you choose yourself
+Hi love,
+
+Sometimes rebuilding self-trust begins with seemingly small decisions.
+
+Saying no when you don't want to do something.
+
+Expressing how you feel without immediately apologising for it.
+
+Making a decision without needing someone else to confirm that it's the right one.
+
+Recognising what you need without questioning whether you're entitled to need it.
+
+Have you noticed any of these moments over the past two weeks?
+
+[COMPLETE MY WEEK 2 CHECK-IN](https://yourmindstory.co.uk/checkin-self-trust.html?point=week2)
+
+Give yourself some recognition for the moments when you've been able to stand by yourself.
+
+Onye
+
+Day 17 | Can you stand by yourself through the discomfort?
+Hi love,
+
+Knowing what your boundaries are and being able to maintain them are two different things.
+
+Sometimes the difficulty isn't knowing what you need.
+
+It's tolerating the discomfort that comes with honouring those needs.
+
+The guilt.
+
+The uncertainty.
+
+The possibility that someone might be disappointed or that the outcome might not be the one you wanted.
+
+This is why developing your capacity to tolerate discomfort is such an important part of our work.
+
+You can experience those feelings without automatically abandoning a decision you've made for yourself.
+
+Become curious about the feelings that arise when you choose to stand by yourself.
+
+Have compassion for yourself as you learn to respond differently.
+
+Repetition is key.
+
+Onye
+
+Day 21 | Your relationship with yourself matters
+Hi love,
+
+You've reached the end of your 21 days of Restore Self-Trust.
+
+Take a moment to reflect on your relationship with yourself.
+
+How do you feel about your ability to make decisions?
+
+How comfortable are you honouring your feelings and expressing your needs?
+
+What have you noticed about your ability to stand by yourself, even when it's uncomfortable?
+
+[COMPLETE MY WEEK 3 CHECK-IN](https://yourmindstory.co.uk/checkin-self-trust.html?point=week3)
+
+Rebuilding self-trust doesn't mean you'll never question yourself again.
+
+It's about knowing that your feelings, your needs and your perspective deserve consideration.
+
+Remember to give yourself the same love, understanding and compassion you've been so willing to give to others.
+
+Onye
+
+RETURN TO YOU
+Day 0 | It's time to return to you
+Hi love,
+
+Welcome to Return to You.
+
+I want you to start thinking about who you are beyond the relationship and everything you've experienced.
+
+What excites you?
+
+What are your ambitions?
+
+What parts of yourself have you neglected that you'd love to reconnect with?
+
+Over the next 21 days, we're going to focus on your relationship with yourself and the life you want to experience.
+
+Before you begin, complete your first check-in.
+
+[COMPLETE MY FIRST CHECK-IN](https://yourmindstory.co.uk/checkin-return.html?point=baseline)
+
+Make Return to You part of your daily listening practice.
+
+Just press play.
+
+Onye
+
+Day 3 | What happened to the other stories?
+Hi love,
+
+When so much of your time and energy has been invested in one story, it's easy to forget all the other stories you wanted to experience.
+
+The places you wanted to visit.
+
+The things you wanted to achieve.
+
+The experiences you wanted to have.
+
+The woman you imagined becoming.
+
+I want you to become curious about those parts of yourself again.
+
+What were you excited about before this relationship became such a big part of your life?
+
+And what excites you about the woman you're becoming now?
+
+You have the opportunity to create new stories for yourself.
+
+Give yourself permission to explore them.
+
+Onye
+
+Day 7 | Are you becoming more present in your own life?
+Hi love,
+
+As you reach the end of your first week of Return to You, I want you to reflect on how you've been experiencing your own life.
+
+Have you felt more interested in the things that matter to you?
+
+Have you experienced moments of excitement about your future?
+
+Have you done anything simply because it brings you joy?
+
+Become curious about what you've noticed, without putting pressure on yourself to feel a particular way.
+
+[COMPLETE MY WEEK 1 CHECK-IN](https://yourmindstory.co.uk/checkin-return.html?point=week1)
+
+Keep pressing play.
+
+Onye
+
+Day 10 | What would it look like to choose yourself?
+Hi love,
+
+Think about the love, consideration and energy you've been willing to give to someone else.
+
+What would it look like to give that to yourself?
+
+To become curious about your own needs, desires and ambitions.
+
+To invest in your health and happiness.
+
+To create experiences that make you excited about your life.
+
+You don't have to wait for someone to choose you before you start experiencing those things.
+
+Today, do something for yourself simply because you deserve to experience it.
+
+Start becoming the woman you want to be through the choices you make every day.
+
+Onye
+
+Day 14 | Notice who you're becoming
+Hi love,
+
+I want you to take a moment to recognise the woman you're becoming.
+
+Not just in terms of how you respond to him, but in terms of how you're showing up for yourself.
+
+Where are you investing your energy?
+
+What are you beginning to prioritise?
+
+What are you allowing yourself to enjoy?
+
+These are important things to become aware of as you continue this work.
+
+[COMPLETE MY WEEK 2 CHECK-IN](https://yourmindstory.co.uk/checkin-return.html?point=week2)
+
+Have compassion for the woman you've been and become curious about the woman you're becoming.
+
+Onye
+
+Day 17 | Become the woman who attracts rather than chases
+Hi love,
+
+When I talk about becoming the woman who attracts rather than chases, I'm not talking about becoming someone who knows how to make a man want her.
+
+I'm talking about becoming a woman who is so invested in her own life that she no longer loses herself trying to keep someone in it.
+
+A woman who knows her worth.
+
+Who honours her needs.
+
+Who is excited about her own life and the experiences she wants to have.
+
+I want you to think about how that woman would spend her day.
+
+What would she prioritise?
+
+What would she give her attention to?
+
+How would she treat herself?
+
+You can begin embodying her through the choices you make today.
+
+Onye
+
+Day 21 | You've attracted yourself back
+Hi love,
+
+You've reached the end of your 21 days of Return to You.
+
+Take a moment to reflect on your relationship with yourself.
+
+How do you feel about your own life?
+
+What are you excited about?
+
+What parts of yourself have you begun to reconnect with?
+
+[COMPLETE MY WEEK 3 CHECK-IN](https://yourmindstory.co.uk/checkin-return.html?point=week3)
+
+Remember, this work has never been about becoming a woman who is more desirable to someone else.
+
+It's about becoming a woman who loves herself and her own life too much to lose herself trying to keep someone.
+
+Continue pouring that time, love and energy into yourself.
+
+You are worthy of experiencing everything you want for your life.
+
+Onye
+
+THE BARE MINIMUM
+Stan sends the receipt and book access first. MailerLite Day 0 follows purchase, not a delivery email. No ebook access link. Day 4 is the only review request; direct readers to original Stan purchase email, no invented review URL. Verify that route. Verify Return to Yourself sales destination before activation.
+Day 0 | The Bare Minimum
+Preheader: This is a health issue.
+Hi love,
+
+You just got The Bare Minimum.
+
+I wrote this book because I came to realise that trying to maintain certain connections was costing me my health.
+
+And I started asking myself why.
+
+Why was I willing to pay that price?
+
+Why was I willing to negotiate with my own health to maintain a connection?
+
+There are five things I want you to recognise as non-negotiable when it comes to staying healthy in love.
+
+Consistency.
+Emotional presence.
+Emotional safety.
+Repair.
+Reliability.
+
+As you read this book, I want you to become curious about your own experiences and what maintaining certain connections may have cost you.
+
+I hope this book gives you a different perspective on what it means to love yourself.
+
+Onye
+
+Day 3 | Why was I negotiating with my health?
+Preheader: What was I willing to sacrifice to maintain a connection?
+Hi love,
+
+For a long time, my questions were about the other person.
+
+Why were they behaving like this?
+
+Why couldn't they understand how their behaviour was affecting me?
+
+What could I say or do differently to make things work?
+
+But eventually, I had to start asking myself some different questions.
+
+Why was I willing to negotiate with my health?
+
+Why was I willing to sacrifice my peace of mind to maintain a connection?
+
+You can spend a lifetime trying to change somebody else.
+
+Through conversations, sending them videos, explaining your feelings and hoping that eventually something will change.
+
+But what is that costing you?
+
+When I started asking myself these questions, that's when the work really began.
+
+I want you to become curious about your own answers, without shame or judgement.
+
+Onye
+
+Day 4 | What did you think of The Bare Minimum?
+Preheader: I'd love to hear your thoughts.
+Hi love,
+
+If you've had a chance to read The Bare Minimum, I'd love to hear your thoughts.
+
+Was there something that particularly resonated with you?
+
+Did it give you a different perspective on your own experiences?
+
+You can reply directly to this email. I'd genuinely love to hear from you.
+
+I'd also love for you to leave a review of the book. You can do this through your original Stan Store purchase email.
+
+Your words could help another woman who is trying to make sense of her own experiences.
+
+Onye
+
+Day 6 | When the questions start changing
+Preheader: What would it mean to take responsibility for your own wellbeing?
+Hi love,
+
+One of the most difficult shifts in this work is moving from wanting somebody else to change how they're treating you to taking responsibility for what you're willing to accept.
+
+That doesn't make you responsible for their behaviour.
+
+It's about recognising where your power lies.
+
+You cannot control someone's capacity to give you consistency, emotional presence, emotional safety, repair or reliability.
+
+But you can begin working on how you show up in a dynamic where those things are missing.
+
+This isn't about making anybody good or bad.
+
+It's about taking care of yourself.
+
+It's about loving yourself.
+
+And sometimes, it's about learning how to love yourself differently.
+
+What would change in your life if protecting your health became non-negotiable?
+
+Onye
+
+Day 10 | Knowing and being able to are two different things
+Preheader: Understanding what needs to change isn't the same as being able to change it.
+Hi love,
+
+You may have read The Bare Minimum and recognised exactly what has been missing from your relationship.
+
+But knowing what you need and being able to honour those needs are two different things.
+
+There are emotions, attachment injuries and stories that can make it difficult to change how you show up in these dynamics.
+
+Particularly when you're still attached to a particular outcome.
+
+This is what my Cognitive Behavioural Hypnotherapy work is designed to help you with.
+
+I've brought this work together in Return to Yourself, my four-stage, self-guided hypnotherapy journey.
+
+[EXPLORE RETURN TO YOURSELF]
+
+To build your capacity to tolerate discomfort without betraying yourself to maintain a connection.
+
+To help you accept the dynamic for what it is, rather than constantly trying to change it.
+
+To loosen your attachment to the stories that have been keeping you stuck.
+
+And ultimately, to help you:
+
+- Feel calmer in your mind and body.
+- Stop spending so much of your time and energy trying to figure him out.
+- Trust yourself and stand by your decisions.
+- Enjoy your own life again.
+
+You shouldn't have to sacrifice your health to experience love.
+
+Onye
+
+Day 14 | You shouldn't have to negotiate with your health
+Preheader: Support to change how you show up in these dynamics.
+Hi love,
+
+If you've recognised that you want to change how you show up in these dynamics but would like some support doing that, you can explore my hypnotherapy journey below.
+
+[EXPLORE RETURN TO YOURSELF]
+
+I want you to remember something.
+
+You shouldn't have to negotiate with your health to maintain a connection.
+
+Onye
+
+END OF COPY
+Editorial note: Day 14 subject and preheader adjusted to reflect removal of duplicate feedback request, and opening conjunction removed. This is the only newly inferred copy adjustment following the approved Day 4 decision. Confirm with Onye if needed. Existing tips email reproduced from 7 December test with standardised sign-off. Existing welcome copy retained; confirm current Stan version and community/live group availability before use. Do not overwrite already working results or nurture workflows. Report actual tests and blockers back to owner.
