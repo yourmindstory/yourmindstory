@@ -36,6 +36,10 @@ var V5_ML = {
   // Legacy buyer groups that also mean "has purchased" (read-only).
   LEGACY_BUYER: ['184915999778145550','178745877559510118','184729246331045139','178330246442911105','179383901503882516',
     '177693352699889303','179389409589724160','179386329843369738','179289308702705343'],
+  // Post-purchase (Master 11 Dec 2026): start groups per stage, do-not-contact suppression, fields.
+  PP: {qta:'206557113627969270', btp:'206557114098779516', rst:'206557114557007682', rtu:'206557115087587315', bm:'206557115620262961'},
+  PP_ORDER: ['qta','btp','rst','rtu'],
+  SUPPRESS: '206557116139308133',
   SEGMENT_NAME: {ashley:'Ashley', bailey:'Bailey', bailey_hesitant:'Hesitant Bailey', charlie:'Charlie'},
   MAX_ATTEMPTS: 5,
   BATCH: 20
@@ -76,6 +80,7 @@ function v5Route_(r, sub) {
 }
 
 function v5FreshOptIn_(r, sub) {
+  if ((sub && sub.groups || []).some(function(g) { return String(g.id) === V5_ML.SUPPRESS; })) return false;   // do-not-contact is never reactivated
   if (!sub || sub.status !== 'unsubscribed' || r.consent_marketing !== true || !r.consent_version) return false;
   var at = new Date(String(sub.unsubscribed_at || '').replace(' ', 'T') + 'Z'), got = r.received_utc instanceof Date ? r.received_utc : new Date(r.received_utc);
   return !isNaN(at) && !isNaN(got) && got > at;
@@ -236,11 +241,13 @@ function v5StanSync(days) {
       var kind = v5ProductKind_(o.product, o.amount);
       var status = 'recorded';
       if (props.getProperty('V5_ML_ENABLED') === 'true') {
-        try { status = v5FlagPurchaser_(o.email, kind, m.getDate()); } catch (e) { status = 'ml_retry'; }
+        var pp = '';
+        if (props.getProperty('V5_PP_ENABLED') === 'true') { try { pp = ';' + v5PpEnrol_(o, m.getDate()); } catch (e) { pp = ';pp_retry'; v5Fail_('stan_sync', 'pp', String(e).slice(0, 140)); } }
+        try { status = v5FlagPurchaser_(o.email, kind, m.getDate()) + pp; } catch (e) { status = 'ml_retry' + pp; }
       }
       // Welcome email: only for Return to Yourself orders placed after V5_WELCOME_FROM (set at go-live), once per order.
       var from = props.getProperty('V5_WELCOME_FROM');
-      if (kind === 'rty' && props.getProperty('V5_WELCOME_ENABLED') === 'true' && from && m.getDate() >= new Date(from)) {
+      if (kind === 'rty' && props.getProperty('V5_PP_ENABLED') !== 'true' && props.getProperty('V5_WELCOME_ENABLED') === 'true' && from && m.getDate() >= new Date(from)) {
         var allow = String(props.getProperty('V5_ML_ALLOWLIST') || '').toLowerCase().split(',').map(function(x) { return x.trim(); });
         if (props.getProperty('V5_WELCOME_ALL') === 'true' || allow.indexOf(o.email) !== -1)
           status += v5SendWelcome_(o.email, props) ? ';welcome_sent' : ';welcome_quota';
@@ -254,12 +261,63 @@ function v5StanSync(days) {
   return added;
 }
 
+/** Stages a Stan order delivers. The £117 programme (any of its store names, or >= £100) = all four stages. */
+function v5PpStages_(name, amount) {
+  var n = String(name).toLowerCase();
+  if (/bare minimum/.test(n)) return {bm: true, stages: []};
+  if (Number(amount) >= 100 || /complete self-?guided journey|return to you series/.test(n)) return {bm: false, stages: ['qta','btp','rst','rtu']};
+  if (/quiet the alarm/.test(n)) return {bm: false, stages: ['qta']};
+  if (/break the pull/.test(n)) return {bm: false, stages: ['btp']};
+  if (/restore self/.test(n)) return {bm: false, stages: ['rst']};
+  if (/return to you(rself)?$/.test(n.trim())) return {bm: false, stages: ['rtu']};   // stage-4 single (< £100)
+  return {bm: false, stages: []};   // older products: no post-purchase sequence
+}
+
+/** Enrols a verified Stan buyer in the post-purchase sequences. Creates the contact if needed; never reactivates an
+ *  unsubscribed, bounced or do-not-contact contact. Owned stages run in order; a later purchase is picked up by the
+ *  running chain (yms_pp_owns), otherwise the first new stage starts now. Idempotent per order (caller dedupes). */
+function v5PpEnrol_(o, when) {
+  var map = v5PpStages_(o.product, o.amount);
+  if (!map.bm && !map.stages.length) return 'pp_none';
+  var sub = v5MlGetSubscriber_(o.email);
+  if (sub && sub.status !== 'active') return 'pp_skip_' + sub.status;
+  if (sub && (sub.groups || []).some(function(g) { return String(g.id) === V5_ML.SUPPRESS; })) return 'pp_skip_suppressed';
+  if (!sub) sub = v5MlFetch_('post', 'subscribers', {email: o.email, fields: o.name ? {name: o.name.split(' ')[0]} : {}}).data;
+  var f = sub.fields || {}, fields = {}, start = null;
+  if (map.bm) {
+    v5MlFetch_('post', 'subscribers/' + sub.id + '/groups/' + V5_ML.PP.bm, null);
+    return 'pp_bm';
+  }
+  var owns = String(f.yms_pp_owns || '').split(/\s+/).filter(String);
+  var fresh = map.stages.filter(function(x) { return owns.indexOf(x) === -1; });
+  if (!fresh.length) return 'pp_already_owned';
+  owns = V5_ML.PP_ORDER.filter(function(x) { return owns.indexOf(x) !== -1 || fresh.indexOf(x) !== -1; });
+  var today = new Date(Utilities.formatDate(when, 'Europe/London', 'yyyy-MM-dd') + 'T00:00:00Z');
+  var busy = f.yms_pp_busy_until ? new Date(String(f.yms_pp_busy_until).slice(0, 10) + 'T00:00:00Z') : null;
+  var base = busy && busy > today ? busy : today;
+  if (!(busy && busy > today)) start = fresh[0];
+  fields.yms_pp_owns = owns.join(' ');
+  fields.yms_pp_busy_until = Utilities.formatDate(new Date(base.getTime() + 22 * 864e5 * fresh.length), 'Etc/UTC', 'yyyy-MM-dd');
+  v5MlFetch_('put', 'subscribers/' + sub.id, {fields: fields});
+  if (start) v5MlFetch_('post', 'subscribers/' + sub.id + '/groups/' + V5_ML.PP[start], null);
+  return start ? 'pp_start_' + start : 'pp_queued_' + fresh.join('+');
+}
+
+/** Manual test hook (owner-run): pretends a Stan order arrived now for a test inbox. */
+function v5PpTest() {
+  var t = String(PropertiesService.getScriptProperties().getProperty('V5_PP_TEST') || '').split('|');   // email|product|amount
+  if (!/\+/.test(t[0] || '')) throw new Error('Test inbox must be a +tagged address');
+  var r = v5PpEnrol_({email: t[0].toLowerCase(), product: t[1], amount: Number(t[2]), name: 'Test'}, new Date());
+  Logger.log(r); return r;
+}
+
 function v5ParseStan_(subject, body) {
   var p = /Purchase Confirmation @Yourmindstory:\s*(.+)$/.exec(String(subject || ''));
   var e = /Email:\s*\*?([^\s*|]+@[^\s*|]+)\*?/.exec(body || '');
   var a = /Amount:\s*\*?£\s?([0-9]+(?:\.[0-9]{2})?)/.exec(body || '');
   if (!p || !e) return null;
-  return {product: p[1].trim(), email: e[1].trim().toLowerCase(), amount: a ? Number(a[1]) : ''};
+  var nm = /Name:\s*\*?([^*|\n]+?)\*?\s*Email:/.exec(body || '');
+  return {product: p[1].trim(), email: e[1].trim().toLowerCase(), amount: a ? Number(a[1]) : '', name: nm ? nm[1].trim() : ''};
 }
 
 /** The £117 programme and the stage-4 single share similar titles, so the amount decides (>= £100 = programme). */
@@ -546,3 +604,17 @@ function v5AdminPushNurture() {
   });
   Logger.log('pushed ' + done);
 }
+
+/* ------------------------------------------------ post-purchase admin (owner-run in the editor) */
+
+/** Pushes the post-purchase email HTML (built by tools/build_post_purchase.py) into the five disabled automations. */
+function v5AdminPushPostPurchase() {
+  var c = '199e07625a0b991b327855ba4e961425722230bf', props = PropertiesService.getScriptProperties();
+  [['206557183288018322','ppqta'],['206557184188745214','ppbtp'],['206557205744322424','pprst'],['206557159939376497','pprtu'],['206557206654485846','ppbm']]
+    .forEach(function(x) { props.setProperty('V5_NURTURE_PUSH', x[0] + '|' + x[1] + '|' + c); v5AdminPushNurture(); });
+  props.deleteProperty('V5_NURTURE_PUSH');
+}
+function v5PpEnable() { PropertiesService.getScriptProperties().setProperty('V5_PP_ENABLED', 'true'); return 'on'; }
+function v5PpTestQta() { PropertiesService.getScriptProperties().setProperty('V5_PP_TEST', 'yourmindstory.co.uk+ppqta@gmail.com|Quiet the Alarm|37'); return v5PpTest(); }
+function v5PpTestJourney() { PropertiesService.getScriptProperties().setProperty('V5_PP_TEST', 'yourmindstory.co.uk+ppjourney@gmail.com|Return to You Series|117'); return v5PpTest(); }
+function v5PpTestBm() { PropertiesService.getScriptProperties().setProperty('V5_PP_TEST', 'yourmindstory.co.uk+ppbm@gmail.com|The Bare Minimum|4.99'); return v5PpTest(); }
