@@ -143,26 +143,41 @@ main:not(.has-bar){padding-bottom:24px}
     var method=art.querySelector('.method');
     var stages=Array.from(art.querySelectorAll('.roadmap .stage'));
     var selected=route.stages.map(function(s){return stages.find(function(node){return node.querySelector('h3').textContent===s.name;});}).filter(Boolean);
+    var master=art.querySelector('.offer'), masterRoadmap=art.querySelector('.roadmap');
     var offer=el('section','offer offer-summary');
-    offer.appendChild(el('h2',null,route.name));
-    offer.appendChild(el('p','promise',route.kind==='single'?route.stages[0].benefit:'Work through the two connected areas your answers highlighted, one at a time.'));
-    offer.appendChild(el('p',null,route.kind==='single'?'Your recommended Cognitive Behavioural Hypnotherapy stage.':'Your recommended two-stage Cognitive Behavioural Hypnotherapy pathway.'));
-    offer.appendChild(el('p',null,route.kind==='single'?'Begin with this stage and practise daily for 21 days.':'Start with '+route.stages[0].name+' for 21 days, then continue with '+route.stages[1].name+' for the next 21 days.'));
-    offer.appendChild(el('p',null,route.kind==='single'?'Your guided hypnotherapy audio, 21 days of practice, progress check-ins and lifetime access.':'Each selected stage includes its Understanding section, guided hypnotherapy audio and stage check-in. You receive lifetime access.'));
-    offer.appendChild(el('p','price',formatPrice(route)));
-    offer.appendChild(el('p','micro','One payment. No subscription.'));
-    var a=el('a','cta',route.kind==='single'?'Start my stage':'Start my two-stage pathway'); a.setAttribute('data-cta','');offer.appendChild(a);
-    var roadmap=el('section','roadmap');roadmap.appendChild(el('h2',null,route.kind==='single'?'Where to start':'Your recommended pathway'));
+    offer.appendChild(el('h2',null,route.name.replace(' → ',' & ')));
+    // Source the customer-facing copy from the existing £117 template; change scope only.
+    offer.appendChild(master.querySelector('.promise').cloneNode(true));
+    var roadmap=el('div','roadmap');
     selected.forEach(function(node,i){node.querySelector('.stage-num').textContent=String(i+1).padStart(2,'0');roadmap.appendChild(node);});
+    offer.appendChild(roadmap);
+    var included=Array.from(master.querySelectorAll('h2')).find(function(node){return node.textContent==="What's included";});
+    offer.appendChild(included.cloneNode(true));
+    var audio=master.querySelector('.inclusion');
+    var audioHeading=audio.cloneNode(true);
+    audioHeading.textContent=route.kind==='single'?'Cognitive Behavioural Hypnotherapy audio session':'Two Cognitive Behavioural Hypnotherapy audio sessions';
+    offer.appendChild(audioHeading);
+    var practice=audio.nextElementSibling.cloneNode(true);
+    if(route.kind==='single')practice.textContent=practice.textContent.replace(' per stage','');
+    offer.appendChild(practice);
+    var weekly=Array.from(master.querySelectorAll('.inclusion')).find(function(node){return node.textContent==='Weekly Progress Support';});
+    offer.appendChild(weekly.cloneNode(true));
+    var support=weekly.nextElementSibling.cloneNode(true);
+    support.textContent=support.textContent.replace('12-week',route.kind==='single'?'3-week':'6-week');
+    offer.appendChild(support);
+    Array.from(masterRoadmap.querySelectorAll('.emph')).filter(function(node){return node.textContent==='One audio session a day.'||node.textContent==='Just press play.';}).forEach(function(node){offer.appendChild(node.cloneNode(true));});
+    offer.appendChild(el('p','price',formatPrice(route)));
+    offer.appendChild(master.querySelector('.micro').cloneNode(true));
+    var a=master.querySelector('a[data-cta]').cloneNode(true);offer.appendChild(a);
     if(method){
       // Retain the approved explanatory mechanism, without flagship-specific promises or testimonials.
       var mechanism=Array.from(method.querySelectorAll('p')).filter(function(p){return p.textContent.indexOf('During hypnosis,')===0 || p.textContent.indexOf('Through repeated listening,')===0;});
       var explanation=el('section','method');explanation.appendChild(el('h2',null,'Why hypnotherapy?'));mechanism.forEach(function(node){explanation.appendChild(node);});method=explanation;
     }
     var secondary=el('section','offer');
-    secondary.appendChild(el('h2',null,route.name));secondary.appendChild(el('p','price',formatPrice(route)));
+    secondary.appendChild(el('h2',null,route.name.replace(' → ',' & ')));secondary.appendChild(el('p','price',formatPrice(route)));secondary.appendChild(master.querySelector('.micro').cloneNode(true));
     var b=el('a','cta',a.textContent);b.setAttribute('data-cta','');secondary.appendChild(b);
-    art.replaceChildren.apply(art,[panel,offer,roadmap].concat(method?[method]:[]).concat(bio?[bio]:[]).concat([secondary]));
+    art.replaceChildren.apply(art,[panel,offer].concat(method?[method]:[]).concat(bio?[bio]:[]).concat([secondary]));
   }
   // Only count a visible element after one continuous second at 50% intersection.
   // Also check viewport, document visibility and centre-point occlusion by another element.
