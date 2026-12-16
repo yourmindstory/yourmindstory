@@ -198,12 +198,6 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
       next();
     });
     s.appendChild(p2[0]);
-    if (n === 1) {
-      var info = el('p', 'quiz-info'), link = el('a', null, 'Learn more about this consultation');
-      link.href = '/consultation/about/'; info.appendChild(link); s.appendChild(info);
-      var scope = el('p', 'quiz-scope', 'Your results are based on your answers and are not a diagnosis. By completing this consultation, you confirm that you are aged 18 or over. ');
-      var privacy = el('a', null, 'Privacy'); privacy.href = '/privacy.html'; scope.appendChild(privacy); s.appendChild(scope);
-    }
     root.replaceChildren(s); if (n === 1) h.focus({preventScroll:true}); else h.focus();
   }
 
