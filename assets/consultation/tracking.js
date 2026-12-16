@@ -13,7 +13,7 @@
   var CLICK_KEYS = ['gclid', 'fbclid', 'ttclid', 'msclkid'];
   // Only these events and parameters may ever reach GA4. No ids, contact details, answers, scores or free text.
   var GA_EVENTS = ['landing_view', 'landing_cta_click', 'quiz_start', 'question_view', 'contact_view', 'submit_success',
-                   'result_render', 'offer_exposure', 'cta_click', 'sales_arrival', 'checkout_initiated', 'result_return_view'];
+                   'result_render', 'reveal_view', 'reveal_click', 'recommendation_render', 'recommendation_view', 'offer_exposure', 'price_view', 'purchase_button_view', 'cta_click', 'sales_arrival', 'checkout_initiated', 'result_return_view'];
   var GA_PARAMS = ['cta_placement', 'question_number', 'product'];
   var MAX_QUEUE = 100, MAX_ATTEMPTS = 8, MAX_PENDING = 50;
 
@@ -224,7 +224,7 @@
   function gaEvent(name, props) {
     if (!analyticsLoaded || GA_EVENTS.indexOf(name) === -1 || typeof w.gtag !== 'function') return;
     var p = { funnel_version: FV };
-    GA_PARAMS.forEach(function (k) { if (props && props[k] !== undefined) { var v = typeof props[k] === 'number' ? props[k] : clean(props[k], 60); if (v !== '') p[k] = v; } });
+    GA_PARAMS.forEach(function (k) { if (props && props[k] !== undefined) { var v = typeof props[k] === 'number' ? props[k] : clean(props[k], 60); if (k === 'product' && typeof v === 'string') v = /^single_/.test(v) ? 'single_stage' : /^pair_/.test(v) ? 'two_stage' : v; if (v !== '') p[k] = v; } });
     w.gtag('event', name, p);
   }
   function expireCookies() {
