@@ -1,0 +1,42 @@
+/* Stage-matched recovery contract. Draft until the Apps Script result, email and event
+ * intake implementations agree. Never choose a paid route from user-provided URL parameters. */
+(function(root){
+  'use strict';
+  var VERSION='stage_matched_v1', BASE='https://stan.store/Yourmindstory/p/';
+  var STAGES=[
+    {key:'quiet_the_alarm',name:'Quiet the Alarm',slug:'quiet-the-alarm',benefit:'Practise responding more calmly when uncertainty or thoughts of him set off your alarm.'},
+    {key:'break_the_pull',name:'Break the Pull',slug:'break-the-pull',benefit:'Practise reducing the urge to check, replay, reach out or look for reassurance.'},
+    {key:'restore_self_trust',name:'Restore Self-Trust',slug:'restore-self-trust',benefit:'Practise trusting your judgement, decisions, needs and boundaries.'},
+    {key:'return_to_you',name:'Return to You',slug:'return-to-yourself-7jc9h8lg',benefit:'Practise bringing your attention, time and energy back to your own life.'}
+  ];
+  var PAIRS={
+    'quiet_the_alarm|break_the_pull':'quiet-the-alarm--break-the-pull',
+    'quiet_the_alarm|restore_self_trust':'quiet-the-alarm--restore-selftrust',
+    'quiet_the_alarm|return_to_you':'quiet-the-alarm--return-to-yourself',
+    'break_the_pull|restore_self_trust':'break-the-pull--restore-selftrust',
+    'break_the_pull|return_to_you':'break-the-pull--return-to-yourself',
+    'restore_self_trust|return_to_you':'restore-selftrust--return-to-yourself'
+  };
+  function route(qualified){
+    if(!Array.isArray(qualified) || new Set(qualified).size!==qualified.length || qualified.some(function(k){return !STAGES.some(function(s){return s.key===k;});}))return null;
+    var stages=STAGES.filter(function(s){return qualified.indexOf(s.key)!==-1;}), keys=stages.map(function(s){return s.key;});
+    if(!stages.length)return {key:'bare_minimum',name:'The Bare Minimum',price:4.99,url:BASE+'the-bare-minimum',stages:[],kind:'low'};
+    if(stages.length===1)return {key:'single_'+keys[0],name:stages[0].name,price:37,url:BASE+stages[0].slug,stages:stages,kind:'single'};
+    if(stages.length===2)return {key:'pair_'+keys.join('__'),name:stages.map(function(s){return s.name;}).join(' → '),price:74,url:BASE+PAIRS[keys.join('|')],stages:stages,kind:'pair'};
+    return {key:'return_to_yourself',name:'Return to Yourself',price:117,url:BASE+'return-to-yourself-eli637kx',stages:STAGES.slice(),kind:'complete'};
+  }
+  function resolve(res,summary){
+    if(!summary || !summary.ok)return null;
+    var expected=route(summary.qualifying);
+    if(!expected)return null;
+    if(res.recommendation_version===VERSION)return res.product===expected.key?expected:null;
+    // Pre-recovery saved results and their already delivered emails keep the offer assigned at submission.
+    if(!res.recommendation_version){
+      if(expected.kind==='low')return res.product==='bare_minimum'?expected:null;
+      if(res.product==='return_to_yourself')return route(STAGES.map(function(s){return s.key;}));
+    }
+    return null;
+  }
+  var api={version:VERSION,route:route,resolve:resolve};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.YMSRecommendation=api;
+})(typeof window!=='undefined'?window:globalThis);
