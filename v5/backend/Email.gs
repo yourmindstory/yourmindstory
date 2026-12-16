@@ -231,7 +231,7 @@ function v5CleanName_(s) {
 function v5StanSync(days) {
   var props = PropertiesService.getScriptProperties();
   var ss = v5Book_(), sales = v5Tab_(ss, V5_TABS.SALES), seen = v5ColumnSet_(sales), added = 0;
-  var threads = GmailApp.search('from:orders@stan.store subject:"Purchase Confirmation @Yourmindstory" newer_than:' + (days || 3) + 'd', 0, 100);
+  var threads = GmailApp.search('from:orders@stan.store subject:"Purchase Confirmation @Yourmindstory" newer_than:' + (typeof days === 'number' ? days : 3) + 'd', 0, 100);
   threads.forEach(function(t) {
     t.getMessages().forEach(function(m) {
       var id = 'stan_' + m.getId();
