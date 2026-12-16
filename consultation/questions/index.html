@@ -131,12 +131,11 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
   function split(s){ var m = s.match(/^(.+?[.?!])\s+(.+)$/); return m ? [m[1], m[2]] : [s, '']; }
   T.markPrivate(root);
   var busy = false, advancing = null;
-  var restoredEntry = new URLSearchParams(location.search).get('yms_entry') === 'restored';
 
   function progress(n){ bar.style.width = (n / 13 * 100) + '%'; bar.parentNode.setAttribute('aria-valuenow', String(n)); }
   function nav(withNext, nextLabel, onNext){
     var r = el('div', 'nav'), b = el('button', 'ghost', UI.back); b.type = 'button';
-    b.onclick = function(){ if (busy) return; T.track('question_back', {question_number: Math.min(st.i + 1, 13)}); st.i = Math.max(0, st.i - 1); save(); render(); };
+    b.onclick = function(){ if (busy) return; clearTimeout(advancing); advancing = null; T.track('question_back', {question_number: Math.min(st.i + 1, 13)}); st.i = Math.max(0, st.i - 1); save(); render(); };
     r.appendChild(st.i > 0 ? b : el('span'));
     if (withNext) { var n = el('button', 'btn', nextLabel); n.type = 'button'; n.onclick = onNext; r.appendChild(n); return [r, n]; }
     return [r, null];
@@ -146,18 +145,10 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
     if (q.id === 'q1') T.trackOnce('quiz_start', 'quiz_start', {question_number: 1});
     T.track('question_answer', {question_number: st.i + 1});
   }
-  function next(){ st.i++; save(); render(); }
+  function next(){ clearTimeout(advancing); advancing = null; st.i++; save(); render(); }
 
   function renderQuestion(q){
     var n = st.i + 1, s = el('section', 'step active');
-    if (n === 1 && !restoredEntry) {
-      var intro = el('div', 'quiz-intro');
-      intro.appendChild(el('p', 'label', 'FREE ONLINE CONSULTATION'));
-      intro.appendChild(el('p', 'intro-title', 'Have you been hurt by an avoidant or inconsistent relationship?'));
-      intro.appendChild(el('p', 'intro-copy', "Find out what it's doing to you and where to start feeling like yourself again, whether they're in your life or not."));
-      intro.appendChild(el('p', 'intro-meta', '13 questions · Personalised results'));
-      s.appendChild(intro);
-    }
     s.appendChild(el('p', 'question-number', 'Question ' + n + ' of 13'));
     var h = el('h1', 'prompt', q.p); h.tabIndex = -1; s.appendChild(h);
     if (q.s) s.appendChild(el('p', 'sub', q.s));
@@ -186,6 +177,7 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
         if (busy) return;
         box.querySelectorAll('.opt').forEach(function(x){ x.setAttribute('aria-checked', 'false'); }); b.setAttribute('aria-checked', 'true');
         e2.classList.remove('show'); answer(q, idx);
+        clearTimeout(advancing); advancing = null;
         if (q.id === 'q13' && q.k[idx] === 'something_else') { otherWrap.classList.add('show'); other.focus(); return; }
         if (otherWrap) otherWrap.classList.remove('show');
         clearTimeout(advancing); advancing = setTimeout(next, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
@@ -276,10 +268,10 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
     var s = el('section', 'step active restored-intro');
     s.appendChild(el('p', 'question-number', 'Your Mind Story'));
     var h = el('h1', 'prompt', "Let's look at what this has been doing to you."); h.tabIndex = -1; s.appendChild(h);
-    s.appendChild(el('p', null, 'There are 8 scored questions, followed by five short context questions.'));
+    s.appendChild(el('p', null, 'There are 8 scored questions, then five short context questions.'));
     s.appendChild(el('p', null, 'Choose the answer that feels most true right now.'));
     s.appendChild(el('p', null, 'There are no right or wrong answers.'));
-    var n = el('div', 'nav'), b = el('button', 'btn', 'Start the Consultation'); b.type = 'button';
+    var n = el('div', 'nav'), b = el('button', 'btn', 'Start the Quiz'); b.type = 'button';
     b.onclick = function(){ st.introDone = true; save(); T.track('landing_cta_click', {cta_placement:'intro_start'}); render(); };
     n.appendChild(b); s.appendChild(n);
     progress(0); root.replaceChildren(s); h.focus({preventScroll:true});
@@ -287,7 +279,7 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
 
   function render(){
     if (st.submitted) return renderDone();
-    if (restoredEntry && st.i === 0 && st.a.q1 == null && !st.introDone) return renderRestoredIntro();
+    if (st.i === 0 && st.a.q1 == null && !st.introDone) return renderRestoredIntro();
     if (st.i < Q.length) return renderQuestion(Q[st.i]);
     return renderLead();
   }
@@ -297,7 +289,7 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
   if (entry === 'direct' || (entry !== 'info' && entry !== 'restored' && previous !== '/consultation/' && previous !== '/consultation/about/' && previous !== '/consultation/questions/')) {
     T.track('landing_view', {detail:'direct_entry'});
   }
-  T.track('quiz_view');
+  T.track('quiz_view', {detail: st.i === 0 && st.a.q1 == null && !st.introDone && !st.submitted ? 'intro_view' : 'resumed_questions'});
   render();
 })();
 </script>
