@@ -400,10 +400,33 @@ function v5PpEnrol_(o, when) {
   if (!(busy && busy > today)) start = fresh[0];
   fields.yms_pp_owns = owns.join(' ');
   fields.yms_pp_busy_until = Utilities.formatDate(new Date(base.getTime() + 22 * 864e5 * fresh.length), 'Etc/UTC', 'yyyy-MM-dd');
+  // What she bought, in her welcome emails. Written before the start group so the first email never goes out without it.
+  v5MlFetch_('put', 'subscribers/' + sub.id, {fields: v5PpWords_(o, owns, start || fresh[0])});
   // Start first, then record what she owns: if either call fails, a retry repeats both safely (joining a group twice does nothing).
   if (start) v5MlFetch_('post', 'subscribers/' + sub.id + '/groups/' + V5_ML.PP[start], null);
   v5MlFetch_('put', 'subscribers/' + sub.id, {fields: fields});
   return start ? 'pp_start_' + start : 'pp_queued_' + fresh.join('+');
+}
+
+/** Wording for the four stage welcome emails, from the exact order. Weekly progress support comes with every hypnotherapy
+ *  offer; community and live group sessions only with £117 and £497; one-to-one sessions only with £497 (17 Dec 2026). */
+function v5PpWords_(o, owns, first) {
+  var key = v5OfferKey_(o.product, o.amount), four = /^return_to_yourself/.test(key) || v5PpStages_(o.product, o.amount).stages.length === 4;
+  var bought = v5PpStages_(o.product, o.amount).stages.map(function(k) { return {qta: 'Quiet the Alarm', btp: 'Break the Pull', rst: 'Restore Self-Trust', rtu: 'Return to You'}[k]; });
+  var plain = 'I\u2019ll also be sending your weekly check-ins and progress support';
+  var extra = key === 'return_to_yourself_one_to_one' ? ', along with information about your one-to-one sessions, private community and live group sessions'
+    : key === 'return_to_yourself' && !/self-?guided journey|return to you series/i.test(o.product) ? ', along with information about your private community and live group sessions' : '';
+  var has = function(k) { return owns.indexOf(k) !== -1; };
+  var calm = 'helping you feel calmer in your mind and body', time = 'taking your time and energy back';
+  var before = [has('qta') ? calm : '', has('btp') ? time : ''].filter(String).join(' and ');
+  return {
+    yms_pp_bought: four ? 'Return to Yourself' : bought.join(' and '),
+    yms_pp_listen: owns.length > 1 ? 'Listen once a day for 21 days before moving on to the next stage.' : 'Listen once a day for 21 days.',
+    yms_pp_support: plain + (first === 'qta' ? extra : '') + '.',
+    yms_pp_support_next: plain + (first === 'qta' ? '' : extra) + '.',
+    yms_pp_btp_intro: has('qta') ? 'During Quiet the Alarm, we focused on ' + calm + '. Now we\u2019re going to work on the habits that keep your mind on him.' : 'We\u2019re going to work on the habits that keep your mind on him.',
+    yms_pp_rst_intro: (before ? 'We\u2019ve been working on ' + before + '. Now we\u2019re' : 'We\u2019re') + ' going to work on your relationship with yourself.'
+  };
 }
 
 /** Manual test hook (owner-run): pretends a Stan order arrived now for a test inbox. */
