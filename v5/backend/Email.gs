@@ -415,7 +415,7 @@ function v5PpWords_(o, owns, first) {
   var bought = v5PpStages_(o.product, o.amount).stages.map(function(k) { return {qta: 'Quiet the Alarm', btp: 'Break the Pull', rst: 'Restore Self-Trust', rtu: 'Return to You'}[k]; });
   var plain = 'I\u2019ll also be sending your weekly check-ins and progress support';
   var extra = key === 'return_to_yourself_one_to_one' ? ', along with information about your one-to-one sessions, private community and live group sessions'
-    : key === 'return_to_yourself' && !/self-?guided journey|return to you series/i.test(o.product) ? ', along with information about your private community and live group sessions' : '';
+    : /with group sessions$/i.test(String(o.product).trim()) ? ', along with information about your private community and live group sessions' : '';
   var has = function(k) { return owns.indexOf(k) !== -1; };
   var calm = 'helping you feel calmer in your mind and body', time = 'taking your time and energy back';
   var before = [has('qta') ? calm : '', has('btp') ? time : ''].filter(String).join(' and ');

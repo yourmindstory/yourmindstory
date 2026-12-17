@@ -20,6 +20,8 @@ COMPLETE MY FIRST CHECK-IN: https://yourmindstory.co.uk/checkin-self-trust.html?
 
 Make Restore Self-Trust part of your daily listening practice.
 
+{$yms_pp_support_next|default('I’ll also be sending your weekly check-ins and progress support.')}
+
 Just press play.
 
 Onye
