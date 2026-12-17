@@ -327,7 +327,7 @@ main:not(.has-bar){padding-bottom:24px}
       pending = false;
       var heading = art.querySelector('.offer .promise'); if (!heading) return;
       var h = window.innerHeight, reached = heading.getBoundingClientRect().bottom <= h * .72, bh = bar.offsetHeight || 85;
-      var inlineVisible = [].some.call(art.querySelectorAll('.cta'), function(b){ var r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= h - bh - 6; });
+      var inlineVisible = [].some.call(art.querySelectorAll('.cta'), function(b){ var r = b.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= h - bh - 6; });
       bar.hidden = !reached || (inlineVisible && !bar.contains(document.activeElement)) || h <= 360;
     }
     function schedule(){ if (!pending) { pending = true; requestAnimationFrame(refresh); } }
