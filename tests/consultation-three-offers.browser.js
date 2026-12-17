@@ -11,7 +11,7 @@ for(const [w,h] of [[360,740],[390,844],[1280,900]])for(const seg of ['ashley','
  await pg.goto('http://localhost:8141/consultation/results/?ymstest=on'+(on?'&offers=3':'')+'&r=r_'+'a'.repeat(32));const rv=pg.getByRole('button',{name:'So what should I do?'});await rv.waitFor();
  A(!/£/.test(await pg.locator('#mount').innerText()));await rv.click();await pg.waitForTimeout(80);
  const cards=await pg.$$eval('#mount .choice',c=>c.map(s=>({n:s.querySelector('h3').innerText,p:s.querySelector('.price').innerText,h:s.querySelector('a').href.split('/p/')[1],t:s.innerText,pr:s.classList.contains('primary')})));
- if(!on||q.length<3)A.equal(cards.length,0);
+ if(q.length<3)A.equal(cards.length,0);
  else{A.deepEqual(cards.map(c=>c.p),['£497','£117','£87']);A.deepEqual(cards.map(c=>c.h),['return-to-yourself-one-to-one','return-to-yourself-eli637kx','return-to-yourself-self-guided']);A.deepEqual(cards.map(c=>c.pr),[false,true,false]);
   A.deepEqual(cards.map(c=>/guarantee/.test(c.t)),[false,true,true]);A.deepEqual(cards.map(c=>/community/.test(c.t)),[true,true,false]);A.deepEqual(cards.map(c=>/live group/.test(c.t)),[true,true,false]);A.deepEqual(cards.map(c=>/one-to-one Cog/.test(c.t)),[true,false,false]);for(const c of cards)A(/Workbook/.test(c.t)&&/Weekly Progress/.test(c.t)&&/Emergency Reset/.test(c.t));
   if(seg==='ashley'&&m===15){for(const s of ['.choice .price','.choice a'])for(let i=0;i<3;i++){await pg.locator('#mount '+s).nth(i).evaluate(e=>e.scrollIntoView({block:'center'}));await pg.waitForTimeout(1250);}

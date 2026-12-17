@@ -56,7 +56,7 @@ main:not(.has-bar){padding-bottom:24px}
 <script src="/assets/consultation/config.js"></script>
 <script src="/assets/consultation/tracking.js"></script>
 <script src="/assets/consultation/result-explanation.js"></script>
-<script src="/assets/consultation/recommendation.js"></script>
+<script src="/assets/consultation/recommendation.js?v=20261217"></script>
 <script>
 (function(){
   'use strict';
@@ -209,7 +209,7 @@ main:not(.has-bar){padding-bottom:24px}
       o.name.split(/(One-to-One|Self-Guided)/).forEach(function(part){title.appendChild(/-/.test(part)?el('span','nb',part):document.createTextNode(part));});
       card.appendChild(title);
       var list=[];
-      if(o.oneToOne)list.push(['Three personalised, bespoke one-to-one Cognitive Behavioural Hypnotherapy sessions with me','lead']);
+      if(o.oneToOne)list.push(['Three personalised, bespoke 60-minute one-to-one Cognitive Behavioural Hypnotherapy sessions with me','lead']);
       list.push(['Four Cognitive Behavioural Hypnotherapy sessions'],['21 guided daily practices per stage'],['Your Mind Story Workbook'],[weekly],['Emergency Reset audio']);
       if(o.community)list.push(['Private community'],['Private live group sessions with me']);
       list.forEach(function(x){card.appendChild(el('p','benefit'+(x[1]?' '+x[1]:''),x[0]));});
@@ -329,7 +329,7 @@ main:not(.has-bar){padding-bottom:24px}
       }
     }
     // The choice replaces the single £117 offer only when switched on; owner tests can preview it with &offers=3.
-    var choice=route.kind==='complete'&&(YMSRecommendation.threeOffersLive||(/[?&]ymstest=on(&|$)/.test(location.search)&&/[?&]offers=3(&|$)/.test(location.search)))?YMSRecommendation.completeOffers:null;
+    var choice=route.kind==='complete'&&summary.qualifying.length>=3&&(YMSRecommendation.threeOffersLive||(/[?&]ymstest=on(&|$)/.test(location.search)&&/[?&]offers=3(&|$)/.test(location.search)))?YMSRecommendation.completeOffers:null;
     if(choice)threeOffers(art,choice);
     function offerOf(a){return choice&&choice.find(function(o){return o.key===a.dataset.offer;});}
     var first=art.firstElementChild, content=el('div','recommendation-content');content.id='recommendation-content';content.hidden=true;

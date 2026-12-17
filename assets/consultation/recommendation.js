@@ -19,7 +19,7 @@
   };
   /* Three-offer choice for the complete four-stage recommendation only (owner decision, 17 December 2026).
    * Switch THREE_OFFERS_LIVE to true only when all three checkouts are on sale and verified. */
-  var THREE_OFFERS_LIVE=false;
+  var THREE_OFFERS_LIVE=true;
   var COMPLETE_OFFERS=[
     {key:'return_to_yourself_one_to_one',name:'Return to Yourself with One-to-One Sessions',price:497,url:BASE+'return-to-yourself-one-to-one',community:true,oneToOne:true,guarantee:false,primary:false},
     {key:'return_to_yourself',name:'Return to Yourself with Group Sessions',price:117,url:BASE+'return-to-yourself-eli637kx',community:true,oneToOne:false,guarantee:true,primary:true},
