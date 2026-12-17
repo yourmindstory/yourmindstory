@@ -1029,4 +1029,12 @@ function v5AdminPushPostPurchase() {
 function v5PpEnable() { PropertiesService.getScriptProperties().setProperty('V5_PP_ENABLED', 'true'); return 'on'; }
 function v5PpTestQta() { PropertiesService.getScriptProperties().setProperty('V5_PP_TEST', 'yourmindstory.co.uk+ppqta@gmail.com|Quiet the Alarm|37'); return v5PpTest(); }
 function v5PpTestJourney() { PropertiesService.getScriptProperties().setProperty('V5_PP_TEST', 'yourmindstory.co.uk+ppjourney@gmail.com|Return to You Series|117'); return v5PpTest(); }
+/** Owner test: one +tagged inbox per offer, so every welcome email can be read exactly as a buyer receives it. */
+function v5PpTestWelcome() {
+  var out = [['q37','Quiet the Alarm',37],['b37','Break the Pull',37],['s37','Restore Self-Trust',37],['y37','Return to You',37],['qb74','Quiet the Alarm \u2192 Break the Pull',74],
+    ['r87','Return to Yourself: Self-Guided Hypnotherapy Sessions',87],['r117','Return to Yourself with Group Sessions',117],['r497','Return to Yourself with One-to-One Sessions',497]].map(function(x) {
+    return x[0] + ' ' + v5PpEnrol_({email: 'yourmindstory.co.uk+v5w' + x[0] + '@gmail.com', product: x[1], amount: x[2], name: 'Test'}, new Date());
+  });
+  Logger.log(out.join(' | ')); return out;
+}
 function v5PpTestBm() { PropertiesService.getScriptProperties().setProperty('V5_PP_TEST', 'yourmindstory.co.uk+ppbm@gmail.com|The Bare Minimum|4.99'); return v5PpTest(); }
