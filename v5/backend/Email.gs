@@ -794,7 +794,7 @@ var V5_REPORT_Q13 = {nothing_will_work: 'Worried nothing will work', hypnotherap
   time: 'Worried about time', ready: 'Ready to start', something_else: 'Something else'};
 var V5_REPORT_WHY = {suppressed_status: 'had unsubscribed before', suppressed_purchaser: 'already a customer',
   suppressed_already_sent: 'already had a results email', held_results_only: 'asked for her result only (legacy sent status)', sent_no_marketing_consent: 'sent her requested results only', held_no_segment: 'no matching email'};
-var V5_REPORT_EVENT = {landing_view: 'Opened the consultation page', quiz_start: 'Started the questions',
+var V5_REPORT_EVENT = {landing_view: 'Opened the consultation page', quiz_view: 'Opened the questions', reveal_view: 'Saw the “So what should I do?” button', recommendation_view: 'Saw her recommendation', quiz_start: 'Started the questions',
   contact_view: 'Reached the name and email screen', submit_success: 'Gave her name and email', result_render: 'Saw her result',
   offer_exposure: 'Saw the offer', reveal_click: 'Tapped So what should I do?', price_view: 'Saw the price', purchase_button_view: 'Saw the buy button', result_return_view: 'Came back to her result', email_link_click: 'Clicked a link in her email'};
 
@@ -807,6 +807,206 @@ function v5ReportReal_(o) { return !(o.is_test === true || String(o.is_test).toU
 function v5ReportTime_(x) { var d = x instanceof Date ? x : new Date(x); return isNaN(d) ? null : d; }
 function v5ReportFmt_(d, f) { return Utilities.formatDate(d, V5_REPORT_TZ, f || 'd MMM, HH:mm'); }
 
+/** One woman: who she is, what she was recommended, her email, any order, and every step in order. */
+function v5ReportCard_(r, events, mail, bought, clicked, extra) {
+  var d = v5ReportTime_(r.received_utc);
+  var src = r.first_touch_source ? String(r.first_touch_source) : (events ? 'direct' : 'not known (cookies not accepted)');
+  var seg = (V5_ML.SEGMENT_NAME && V5_ML.SEGMENT_NAME[r.q12]) || r.q12 || '';
+  var buy = bought ? 'YES: ' + bought.join(', ') : (clicked ? 'no (clicked buy but no Stan order yet)' : 'no');
+  var mailSt = mail || 'waiting';
+  mailSt = /^email0/.test(mailSt) ? 'results email (MailerLite)' : /^results_only/.test(mailSt) ? 'just her result (' + (V5_REPORT_WHY[mailSt.split(':')[1]] || mailSt.split(':')[1]) + ')' : mailSt === 'retry' ? 'FAILED' : mailSt;
+  var steps = (events || []).filter(function(e) { return V5_REPORT_EVENT[e.event_name] || e.event_name === 'cta_click'; })
+    .sort(function(a, b) { return (v5ReportTime_(a.client_ts_utc) || v5ReportTime_(a.received_utc)) - (v5ReportTime_(b.client_ts_utc) || v5ReportTime_(b.received_utc)); })
+    .map(function(e) {
+      var t = e.event_name === 'cta_click' ? '<b style="color:#047857;">CLICKED BUY: ' + v5Esc_(v5ReportProduct_(e.product)) +
+        ' (' + v5Esc_(V5_REPORT_PLACE[e.cta_placement] || e.cta_placement || 'button') + ')</b>' : /^error=/.test(String(e.detail)) ? 'Her result failed to load' : v5Esc_(V5_REPORT_EVENT[e.event_name] +
+        (/^(price_view|purchase_button_view)$/.test(e.event_name) && V5_REPORT_PLACE[e.cta_placement] ? ' (' + V5_REPORT_PLACE[e.cta_placement] + ')' : ''));
+      return '<div style="font-size:13px;color:#374151;">' + v5ReportFmt_(v5ReportTime_(e.received_utc), 'HH:mm') + '&nbsp; ' + t + '</div>'; });
+  if (!steps.length) steps = ['<div style="font-size:13px;color:#374151;">' + v5ReportFmt_(d, 'HH:mm') + '&nbsp; Gave her name and email</div>'];
+  return '<div style="border:1px solid #e7e8e6;border-radius:10px;padding:10px 12px;margin:0 0 10px;' + (bought ? 'background:#ecfdf5;' : '') + '">' +
+    '<div style="font-weight:700;">' + v5Esc_(r.first_name || 'No name') + ' · ' + v5ReportFmt_(d) + ' · from ' + v5Esc_(src) + '</div>' +
+    '<div style="font-size:13px;">Recommended: ' + v5Esc_(v5ReportProduct_(r.recommended_product) || 'not reached') +
+    (seg ? ' · ' + v5Esc_(seg) : '') + '</div>' +
+    '<div style="font-size:13px;">Holding her back: ' + v5Esc_(V5_REPORT_Q13[r.q13] || r.q13 || 'not answered') + '</div>' +
+    '<div style="font-size:13px;">Email: ' + v5Esc_(mailSt) + (String(r.consent_marketing).toUpperCase() === 'TRUE' ? ' · opted in' : ' · result only') + '</div>' +
+    '<div style="font-size:13px;margin-bottom:4px;">Bought: ' + v5Esc_(buy) + '</div>' + (extra || '') + steps.join('') + '</div>';
+}
+
+/* ---- V6 Stage-Matched: a reporting label only. Same site, scoring and build IDs; new visitors from this moment. ---- */
+var V6_CUT = '2026-12-17T20:17:55Z';
+var V6_CHECKPOINTS = [50, 100];
+// Cookie-free counters hold daily totals with no times. These were the 17 December totals at the cutoff (last change 20:00:22 UTC).
+var V6_DAY = '2026-12-17';
+var V6_STEP_BASE = {landing: 11, questions_page: 5, q1: 4, started: 4, q2: 4, q3: 3, q4: 3, q5: 3, q6: 3, q7: 3, q8: 3, q9: 3, q10: 3, q11: 3, q12: 3, q13: 3, contact_screen: 3, result_seen: 2};
+var V6_PRODUCTS = ['return_to_yourself_one_to_one', 'return_to_yourself', 'return_to_yourself_self_guided',
+  'pair_quiet_the_alarm__break_the_pull', 'pair_quiet_the_alarm__restore_self_trust', 'pair_quiet_the_alarm__return_to_you',
+  'pair_break_the_pull__restore_self_trust', 'pair_break_the_pull__return_to_you', 'pair_restore_self_trust__return_to_you',
+  'single_quiet_the_alarm', 'single_break_the_pull', 'single_restore_self_trust', 'single_return_to_you', 'bare_minimum'];
+var V6_THREE = V6_PRODUCTS.slice(0, 3);
+
+/** Daily counter totals since the cutoff. A total below its baseline means the counter was reset, so that step is unknown (null). */
+function v6Counts_(ss, tab, base) {
+  var sh = ss.getSheetByName(tab), out = {}; if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(function(r) {
+    var d = r[0] instanceof Date ? Utilities.formatDate(r[0], V5_REPORT_TZ, 'yyyy-MM-dd') : String(r[0]).replace(/^'/, ''), k = String(r[1]), n = Number(r[2]) || 0;
+    if (d < V6_DAY || out[k] === null) return;
+    if (d === V6_DAY) n -= base[k] || 0;
+    out[k] = n < 0 ? null : (out[k] || 0) + n;
+  });
+  return out;
+}
+
+/** New visitors since the cutoff. A woman is new only if her visit was first seen, and her email first used, after it. */
+function v6Report_(ss) {
+  var cut = new Date(V6_CUT), T = v5ReportTime_, key = function(r) { return String(r.email || '').trim().toLowerCase(); };
+  var allResp = v5ReportRows_(ss, V5_TABS.RESPONSES), allEv = v5ReportRows_(ss, V5_TABS.EVENTS), first = {}, testJ = {};
+  var seen = function(j, d) { if (j && d && (!first[j] || d < first[j])) first[j] = d; };
+  v5ReportRows_(ss, V5_TABS.JOURNEYS).forEach(function(o) { seen(String(o.journey_id || ''), T(o.first_seen_utc)); });
+  allEv.forEach(function(e) { var j = String(e.journey_id || ''); seen(j, T(e.received_utc)); if (!v5ReportReal_(e)) testJ[j] = 1; });
+  allResp.forEach(function(r) { var j = String(r.journey_id || ''); seen(j, T(r.received_utc)); if (!v5ReportReal_(r)) testJ[j] = 1; });
+
+  // Finished: one per submission ID, then one per woman (her first), so a repeat go is not counted twice.
+  var oldEmail = {}, ids = {}, women = {}, subs = {}, done = [], returning = [], repeats = 0, backJ = {};
+  var real = allResp.filter(function(r) { var id = String(r.submission_id); if (!v5ReportReal_(r) || ids[id]) return false; ids[id] = 1; return !!T(r.received_utc); })
+    .sort(function(a, b) { return T(a.received_utc) - T(b.received_utc); });
+  real.forEach(function(r) { if (T(r.received_utc) < cut) oldEmail[key(r)] = 1; });
+  real.forEach(function(r) {
+    if (T(r.received_utc) < cut) return;
+    var j = String(r.journey_id || '');
+    if (oldEmail[key(r)] || first[j] < cut) { returning.push(r); backJ[j] = 1; return; }
+    subs[String(r.submission_id)] = 1;
+    if (women[key(r)]) { repeats++; women[key(r)].journeys[j] = 1; return; }
+    women[key(r)] = {r: r, journeys: {}}; women[key(r)].journeys[j] = 1; done.push(r);
+  });
+  var newJ = function(j) { return j && first[j] >= cut && !testJ[j] && !backJ[j]; };
+  var ids2 = {}, byJ = {};
+  allEv.forEach(function(e) {
+    var j = String(e.journey_id || ''), id = String(e.event_id);
+    if (!newJ(j) || !v5ReportReal_(e) || ids2[id]) return;
+    ids2[id] = 1; (byJ[j] = byJ[j] || []).push(e);
+  });
+  // One visitor per woman: a repeat visit in the same cohort is folded into her first one.
+  var who = {}; Object.keys(women).forEach(function(k) { Object.keys(women[k].journeys).forEach(function(j) { who[j] = 'w_' + k; }); });
+  var person = function(j) { return who[j] || j; };
+  var count = function(test) { var s = {}; Object.keys(byJ).forEach(function(j) { if (byJ[j].some(test)) s[person(j)] = 1; }); return s; };
+  var N = function(o) { return Object.keys(o).length; };
+  var isEv = function(name, q) { return function(e) { return e.event_name === name && (!q || Number(e.question_number) === q); }; };
+  var bad = function(e) { return e.event_name === 'result_render' && /^error=/.test(String(e.detail)); };
+  // submit_success is written by the server for everyone, so on its own it is not a tracked visit.
+  var tracked = count(function(e) { return e.event_name !== 'submit_success'; });
+  var savedW = {}; done.forEach(function(r) { savedW['w_' + key(r)] = 1; });
+  var started = count(function(e) { return e.event_name === 'quiz_start' || e.event_name === 'question_answer'; });
+  Object.keys(savedW).forEach(function(w) { started[w] = 1; });
+  var clicked = count(isEv('cta_click'));
+  var linkedDone = Object.keys(savedW).filter(function(w) { return tracked[w]; }).length, unknown = done.length - linkedDone;
+
+  // Orders: credited to V6 only when the buyer is one of these women and she finished before buying.
+  var hashNew = {}, hashOld = {};
+  done.forEach(function(r) { hashNew[v5Sha256_(key(r))] = r; });
+  real.forEach(function(r) { var h = v5Sha256_(key(r)); if (!hashNew[h]) hashOld[h] = 1; });
+  var O = {}, off = function(k) { return O[k] = O[k] || {v6: 0, other: 0, money: 0, refunds: 0}; };
+  var bought = 0, revenue = 0, refunds = 0, buyerSub = {}, back = {n: 0, money: 0}, loose = {n: 0, money: 0}, sid = {};
+  v5ReportRows_(ss, V5_TABS.SALES).forEach(function(s) {
+    var d = T(s.received_utc), id = String(s.event_id); if (!d || d < cut || !v5ReportReal_(s) || sid[id]) return; sid[id] = 1;
+    var amt = Number(s.amount) || 0, k = v5OfferKey_(s.product, s.amount) || String(s.product), h = String(s.email_sha256), r = hashNew[h], x = off(k);
+    if (r && T(r.received_utc) <= d) {
+      bought++; revenue += amt; x.v6++; x.money += amt; var su = String(r.submission_id); (buyerSub[su] = buyerSub[su] || []).push(s.product + ' £' + amt.toFixed(2));
+      if (/refund/i.test(String(s.status))) { refunds += amt; x.refunds += amt; }
+    } else { x.other++; var g = hashOld[h] ? back : loose; g.n++; g.money += amt; }
+  });
+
+  // Emails, checked against what each woman agreed to
+  var mailBy = {}; v5ReportRows_(ss, V5_TABS.EMAIL).forEach(function(m) { mailBy[String(m.submission_id)] = String(m.status); });
+  var yes = function(r) { return String(r.consent_marketing).toUpperCase() === 'TRUE'; };
+  var m = {ml: 0, only: 0, fail: 0, wait: 0, wrong: 0}, wrongRec = 0;
+  done.forEach(function(r) {
+    var st = mailBy[String(r.submission_id)] || '';
+    if (/^email0/.test(st)) { m.ml++; if (!yes(r)) m.wrong++; } else if (/^results_only/.test(st)) m.only++; else if (st === 'retry') m.fail++; else m.wait++;
+    var ans = {}; for (var i = 1; i <= 8; i++) ans['q' + i] = Number(r['q' + i]);
+    if (v5Recommend_(v5Score_(ans).qualifying).product !== String(r.recommended_product)) wrongRec++;
+  });
+
+  var P = 'font-size:14px;line-height:1.5;margin:0 0 6px;color:#374151;', G = P + 'color:#6b7280;', R = P + 'color:#b91c1c;';
+  var line = function(x, s) { return '<div style="' + (s || P) + '">' + v5Esc_(x) + '</div>'; };
+  var h3 = function(t) { return '<h3 style="font-family:Georgia,serif;font-weight:normal;margin:18px 0 6px;">' + v5Esc_(t) + '</h3>'; };
+  var big = function(n, label) { return '<td style="padding:10px 14px;text-align:center;"><div style="font-size:28px;font-weight:700;">' + v5Esc_(n) +
+    '</div><div style="font-size:13px;color:#6b7280;">' + v5Esc_(label) + '</div></td>'; };
+  var plural = function(n, a, b) { return n + ' ' + (n === 1 ? a : b); }, gbp = function(x) { return '£' + x.toFixed(2); };
+  var next = V6_CHECKPOINTS.filter(function(c) { return done.length < c; })[0];
+
+  var h = '<div style="border:2px solid #111827;border-radius:10px;padding:14px;margin:12px 0 24px;">' +
+    '<h2 style="font-family:Georgia,serif;font-weight:normal;margin:0 0 4px;">V6 Stage-Matched</h2>' +
+    line('New visitors only, since ' + v5ReportFmt_(cut, 'd MMM') + ' at ' + v5ReportFmt_(cut, 'HH:mm') + '. Your tests are left out.') +
+    '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:14px 0;background:#f6f5f1;border-radius:10px;"><tr>' +
+    big(N(started), 'started') + big(done.length, 'finished') + big(N(clicked), 'clicked buy') + big(bought, 'bought') + big('£' + revenue.toFixed(0), 'revenue') + '</tr></table>' +
+    line(next ? done.length + ' of ' + next + ' finished consultations needed before the ' + (next === 50 ? 'first' : 'second') + ' review.' : 'Both review points reached: ' + done.length + ' finished.') +
+    (done.length ? line('£' + (100 * revenue / done.length).toFixed(0) + ' per 100 who finished. Refunds are not recorded automatically, so this is before any refunds' + (refunds ? ' except ' + gbp(refunds) + ' already marked' : '') + '.') : '') +
+    (repeats ? line(plural(repeats, 'repeat go', 'repeat goes') + ' by the same woman not counted again.', G) : '') +
+    (wrongRec ? line(plural(wrongRec, 'recommendation does', 'recommendations do') + ' not match her answers: needs checking.', R) : '');
+
+  h += h3('Step by step (women who accepted cookies)');
+  var step = function(name, label, q) { return line(N(count(isEv(name, q))) + ' × ' + label); };
+  h += step('landing_view', 'Opened the consultation page') + step('quiz_view', 'Opened the questions');
+  for (var q = 1; q <= 13; q++) h += line(N(count(isEv('question_view', q))) + ' × Saw question ' + q + ', ' + N(count(isEv('question_answer', q))) + ' answered it');
+  h += step('contact_view', 'Reached the name and email screen') + line(linkedDone + ' × Gave her name and email') +
+    line(N(count(function(e) { return e.event_name === 'result_render' && !bad(e); })) + ' × Saw her result') +
+    line(N(count(bad)) + ' × Result failed to load', N(count(bad)) ? R : P) +
+    step('reveal_view', 'Saw the “So what should I do?” button') + step('reveal_click', 'Tapped it') + step('recommendation_view', 'Saw her recommendation') +
+    step('price_view', 'Saw a price') + step('purchase_button_view', 'Saw a buy button') + step('cta_click', 'Clicked a buy button') +
+    (unknown ? line(plural(unknown, 'more woman', 'more women') + ' finished without accepting cookies, so her other steps are unknown.'.replace('her', unknown === 1 ? 'her' : 'their')) : '') +
+    line('A missing step does not prove she left. Reaching the Stan checkout is not tracked.', G);
+
+  var c = v6Counts_(ss, V5_TABS.STEPS, V6_STEP_BASE);
+  h += h3('Everyone (counted without cookies)') + V5_REPORT_STEP_LABEL.map(function(s) { return line((c[s[0]] === null ? 'Unknown' : c[s[0]] || 0) + ' × ' + s[1]); }).join('') +
+    line('Page visits, not separate women. Includes your own tests and returning visitors.', G);
+  var en = v6Counts_(ss, V5_TABS.ENTRY, {}), ek = Object.keys(en).filter(function(k) { return en[k]; }).sort(function(a, b) { return en[b] - en[a]; });
+  h += h3('Visits through your social links (counted without cookies)') + (ek.length ? ek.map(function(k) { return line(en[k] + ' × yourmindstory.co.uk/' + k); }).join('') : line('None yet.'));
+
+  // All 14 products
+  var evP = function(name, k) { return N(count(function(e) { return e.event_name === name && String(e.product) === k; })); }, quiet = [], rows = '';
+  V6_PRODUCTS.concat(Object.keys(O).filter(function(k) { return V6_PRODUCTS.indexOf(k) === -1; })).forEach(function(k) {
+    var rec = done.filter(function(r) { return String(r.recommended_product) === k; }).length, x = O[k] || {v6: 0, other: 0, money: 0, refunds: 0};
+    var pv = evP('price_view', k), bv = evP('purchase_button_view', k), cl = evP('cta_click', k);
+    var label = v5ReportProduct_(k);
+    if (!(rec || pv || bv || cl || x.v6 || x.other)) { quiet.push(label); return; }
+    rows += '<div style="' + P + '"><b>' + v5Esc_(label) + '</b><br>' + (V6_THREE.indexOf(k) === -1 || k === 'return_to_yourself' ? rec + ' recommended' + (k === 'return_to_yourself' ? ' the three-offer choice' : '') + ', ' : '') +
+      pv + ' saw the price, ' + bv + ' saw the button, ' + cl + ' clicked, ' + x.v6 + ' bought (' + gbp(x.money) + ')' +
+      (x.refunds ? ', ' + gbp(x.refunds) + ' refunded' : '') + (x.other ? '. Plus ' + plural(x.other, 'order', 'orders') + ' not from V6' : '') + '</div>';
+  });
+  var any = function(name) { return N(count(function(e) { return e.event_name === name && V6_THREE.indexOf(String(e.product)) !== -1; })); };
+  h += h3('Each offer') + line('Three-offer choice: ' + any('price_view') + ' saw at least one price, ' + any('cta_click') + ' clicked at least one.') + (rows || '') +
+    (quiet.length ? line('Nothing yet for: ' + quiet.join('; ') + '.', G) : '') + line('Saw and clicked only include women who accepted cookies.', G);
+
+  if (back.n || loose.n || returning.length) h += h3('Not counted in V6') +
+    (returning.length ? line(plural(returning.length, 'woman', 'women') + ' who had visited or finished before V6 finished again.') : '') +
+    (back.n ? line(plural(back.n, 'order', 'orders') + ' from women who finished before V6: ' + gbp(back.money)) : '') +
+    (loose.n ? line(plural(loose.n, 'order', 'orders') + ' with no matching consultation: ' + gbp(loose.money)) : '');
+
+  h += h3('Results emails') + line(m.ml + ' sent her results email from MailerLite (opted in)') + line(m.only + ' sent just her result') +
+    (m.wait ? line(m.wait + ' waiting to send (goes within a minute or two)') : '') + (m.fail ? line(m.fail + ' failed after retries: check the V5 Funnel Email Delivery Log', R) : '') +
+    (m.wrong ? line(m.wrong + ' got the marketing version without opting in: needs checking.', R) : '');
+
+  var left = {}, nLeft = 0;
+  Object.keys(byJ).forEach(function(j) {
+    var p = person(j), es = byJ[j], q = 0; if (savedW[p] || !started[p]) return; nLeft++;
+    es.forEach(function(e) { if (/^question_(view|answer)$/.test(e.event_name)) q = Math.max(q, Number(e.question_number) || 0); });
+    var k = es.some(isEv('contact_view')) ? 'Last seen at the name and email screen' : 'Last seen at question ' + (q || 1); left[k] = (left[k] || 0) + 1;
+  });
+  h += h3('Started but haven\'t finished: ' + nLeft) + (nLeft ? Object.keys(left).sort(function(a, b) { return left[b] - left[a]; }).map(function(k) { return line(left[k] + ' × ' + k); }).join('') : line('None yet.'));
+
+  h += h3('Each woman who finished, and exactly what she clicked');
+  done.slice().reverse().forEach(function(r) {
+    var es = []; Object.keys(women[key(r)].journeys).forEach(function(j) { es = es.concat(byJ[j] || []); });
+    var at = function(name, n) { var x = es.filter(isEv(name, n)).map(function(e) { return T(e.client_ts_utc) || T(e.received_utc); }).sort(function(a, b) { return a - b; })[0]; return x ? v5ReportFmt_(x, 'HH:mm') : '?'; };
+    var qs = []; for (var n = 1; n <= 13; n++) if (es.some(isEv('question_view', n)) || es.some(isEv('question_answer', n))) qs.push('Q' + n + ' ' + at('question_view', n) + ', ' + at('question_answer', n));
+    h += v5ReportCard_(r, es.some(function(e) { return e.event_name !== 'submit_success'; }) ? es : null, mailBy[String(r.submission_id)], buyerSub[String(r.submission_id)], clicked['w_' + key(r)],
+      qs.length ? '<div style="font-size:12px;color:#6b7280;margin-bottom:4px;">Questions (seen, answered): ' + qs.join(' · ') + '</div>' : '');
+  });
+  if (!done.length) h += line('Nobody new has finished yet.');
+  h += '</div>';
+  return {html: h, subs: subs, started: N(started), finished: done.length, clicked: N(clicked), bought: bought, revenue: revenue};
+}
+
 function v5BuildReport_() {
   var props = PropertiesService.getScriptProperties();
   var from = new Date(props.getProperty('V5_REPORT_FROM') || V5_REPORT_FROM_DEFAULT), now = new Date();
@@ -818,6 +1018,8 @@ function v5BuildReport_() {
   var ev = since(v5ReportRows_(ss, V5_TABS.EVENTS), 'received_utc').filter(function(e) { return !testJ[String(e.journey_id)]; });
   var sales = v5ReportRows_(ss, V5_TABS.SALES).filter(function(o) { var d = v5ReportTime_(o.received_utc); return d && d >= from && v5ReportReal_(o); });
   var mail = since(v5ReportRows_(ss, V5_TABS.EMAIL), 'received_utc');
+  var v6; try { v6 = v6Report_(ss); }   // a fault here never stops the rest of the report
+  catch (e) { v5Fail_('report', 'v6', String(e).slice(0, 140)); v6 = {html: '<p style="color:#b91c1c;">The V6 section could not be built this time.</p>', subs: {}, started: '?', finished: '?', clicked: '?', bought: '?', revenue: 0}; }
 
   var byJ = {}; ev.forEach(function(e) { var j = String(e.journey_id || ''); if (j) (byJ[j] = byJ[j] || []).push(e); });
   var has = function(j, name) { return (byJ[j] || []).some(function(e) { return e.event_name === name; }); };
@@ -874,7 +1076,7 @@ function v5BuildReport_() {
 
   var pct = function(a, b) { return b ? (100 * a / b).toFixed(1) + '%' : '0.0%'; };
   var per100 = finished ? (100 * revenue / finished) : 0;
-  var subject = 'V5 consultation: ' + finished + ' finished, ' + Object.keys(clickedJ).length + ' clicked buy, ' + bought + ' bought';
+  var subject = 'V6 consultation: ' + v6.finished + ' finished, ' + v6.clicked + ' clicked buy, ' + v6.bought + ' bought';
 
   var S = 'font-family:Arial,sans-serif;color:#111827;max-width:640px;';
   var P = 'font-size:14px;line-height:1.5;margin:0 0 6px;color:#374151;';
@@ -884,8 +1086,9 @@ function v5BuildReport_() {
   var list = function(obj) { var ks = Object.keys(obj).sort(function(a, b) { return obj[b] - obj[a]; });
     return ks.length ? ks.map(function(k) { return '<div style="' + P + '">' + obj[k] + ' × ' + v5Esc_(k) + '</div>'; }).join('') : '<div style="' + P + '">None yet.</div>'; };
 
-  var h = '<div style="' + S + '"><div style="font-weight:700;letter-spacing:3px;font-size:13px;">YOUR MIND STORY</div>' +
+  var h = '<div style="' + S + '"><div style="font-weight:700;letter-spacing:3px;font-size:13px;">YOUR MIND STORY</div>' + v6.html +
     '<h2 style="font-family:Georgia,serif;font-weight:normal;margin:6px 0 4px;">V5 consultation report</h2>' +
+    '<p style="' + P + '">Everything since 8 December, for comparison. Mixes older versions and includes the V6 women.</p>' +
     '<p style="' + P + '">Since the switch on ' + v5ReportFmt_(from, 'd MMM') + ' at ' + v5ReportFmt_(from, 'HH:mm') +
     '. Real people only (your tests are left out). Report time: ' + v5ReportFmt_(now) + '.</p>' +
     '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:14px 0;background:#f6f5f1;border-radius:10px;"><tr>' +
@@ -910,31 +1113,15 @@ function v5BuildReport_() {
     h3('Started but didn\'t finish: ' + notFinished) + list(left) +
     h3('Each woman who finished, and exactly what she clicked');
 
-  resp.slice().sort(function(a, b) { return v5ReportTime_(b.received_utc) - v5ReportTime_(a.received_utc); }).forEach(function(r) {
-    var j = String(r.journey_id), d = v5ReportTime_(r.received_utc), sub = String(r.submission_id);
-    var src = r.first_touch_source ? String(r.first_touch_source) : (byJ[j] ? 'direct' : 'not known (cookies not accepted)');
-    var seg = (V5_ML.SEGMENT_NAME && V5_ML.SEGMENT_NAME[r.q12]) || r.q12 || '';
-    var buy = boughtSub[sub] ? 'YES: ' + boughtSub[sub].join(', ') : (clickedJ[j] ? 'no (clicked buy but no Stan order yet)' : 'no');
-    var mailSt = mailBySub[sub] || 'waiting';
-    mailSt = /^email0/.test(mailSt) ? 'results email (MailerLite)' : /^results_only/.test(mailSt) ? 'just her result (' + (V5_REPORT_WHY[mailSt.split(':')[1]] || mailSt.split(':')[1]) + ')' : mailSt === 'retry' ? 'FAILED' : mailSt;
-    var steps = (byJ[j] || []).filter(function(e) { return V5_REPORT_EVENT[e.event_name] || e.event_name === 'cta_click'; })
-      .sort(function(a, b) { return (v5ReportTime_(a.client_ts_utc) || v5ReportTime_(a.received_utc)) - (v5ReportTime_(b.client_ts_utc) || v5ReportTime_(b.received_utc)); })
-      .map(function(e) {
-        var t = e.event_name === 'cta_click' ? '<b style="color:#047857;">CLICKED BUY: ' + v5Esc_(v5ReportProduct_(e.product)) +
-          ' (' + v5Esc_(V5_REPORT_PLACE[e.cta_placement] || e.cta_placement || 'button') + ')</b>' : v5Esc_(V5_REPORT_EVENT[e.event_name]);
-        return '<div style="font-size:13px;color:#374151;">' + v5ReportFmt_(v5ReportTime_(e.received_utc), 'HH:mm') + '&nbsp; ' + t + '</div>'; });
-    if (!steps.length) steps = ['<div style="font-size:13px;color:#374151;">' + v5ReportFmt_(d, 'HH:mm') + '&nbsp; Gave her name and email</div>'];
-    h += '<div style="border:1px solid #e7e8e6;border-radius:10px;padding:10px 12px;margin:0 0 10px;' + (boughtSub[sub] ? 'background:#ecfdf5;' : '') + '">' +
-      '<div style="font-weight:700;">' + v5Esc_(r.first_name || 'No name') + ' · ' + v5ReportFmt_(d) + ' · from ' + v5Esc_(src) + '</div>' +
-      '<div style="font-size:13px;">Recommended: ' + v5Esc_(v5ReportProduct_(r.recommended_product) || 'not reached') +
-      (seg ? ' · ' + v5Esc_(seg) : '') + '</div>' +
-      '<div style="font-size:13px;">Holding her back: ' + v5Esc_(V5_REPORT_Q13[r.q13] || r.q13 || 'not answered') + '</div>' +
-      '<div style="font-size:13px;">Email: ' + v5Esc_(mailSt) + (String(r.consent_marketing).toUpperCase() === 'TRUE' ? ' · opted in' : ' · result only') + '</div>' +
-      '<div style="font-size:13px;margin-bottom:4px;">Bought: ' + v5Esc_(buy) + '</div>' + steps.join('') + '</div>';
+  // Women in the V6 section above are shown there, once, with their full timeline.
+  var older = resp.filter(function(r) { return !v6.subs[String(r.submission_id)]; });
+  if (older.length < resp.length) h += '<div style="' + P + '">' + (resp.length - older.length) + ' since the V6 start ' + (resp.length - older.length === 1 ? 'is' : 'are') + ' in the V6 section at the top.</div>';
+  older.sort(function(a, b) { return v5ReportTime_(b.received_utc) - v5ReportTime_(a.received_utc); }).forEach(function(r) {
+    h += v5ReportCard_(r, byJ[String(r.journey_id)], mailBySub[String(r.submission_id)], boughtSub[String(r.submission_id)], clickedJ[String(r.journey_id)]);
   });
   if (!resp.length) h += '<div style="' + P + '">Nobody has finished yet.</div>';
   h += '</div>';
-  var text = 'Since ' + v5ReportFmt_(from) + ': ' + started + ' started, ' + finished + ' finished, ' + Object.keys(clickedJ).length +
+  var text = 'V6 since ' + v5ReportFmt_(new Date(V6_CUT)) + ': ' + v6.started + ' started, ' + v6.finished + ' finished, ' + v6.clicked + ' clicked buy, ' + v6.bought + ' bought, £' + v6.revenue.toFixed(2) + '.\nSince ' + v5ReportFmt_(from) + ': ' + started + ' started, ' + finished + ' finished, ' + Object.keys(clickedJ).length +
     ' clicked buy, ' + bought + ' bought, £' + revenue.toFixed(2) + '.';
   return {subject: subject, html: h, text: text};
 }
