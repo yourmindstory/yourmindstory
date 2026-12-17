@@ -32,10 +32,12 @@ main:not(.has-bar){padding-bottom:24px}
 .route-note{color:#62666d;font-size:14px}
 /* Three-offer choice: existing offer panel, with the primary offer emphasised. */
 .choice{border:1px solid #c7cec5;background:#fff;padding:18px;margin:0 -2px 16px}
-.choice h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:23px;line-height:1.2;letter-spacing:-.02em;text-align:center;margin:0 0 10px}
+.choice h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:23px;line-height:1.2;letter-spacing:-.02em;text-align:center;text-wrap:balance;margin:0 0 10px}
+.choice h3 .nb{white-space:nowrap}
+.three-offers .promise{font-family:Fraunces,Georgia,serif}
 .choice.primary{border:2px solid #34483a;background:#f6f8f5;padding:22px 18px}
 .choice.primary h3{font-size:26px}
-.choice .price{font-size:34px;margin:14px 0 6px}
+.choice .price{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:34px;margin:14px 0 6px}
 .choice.primary .price{font-size:42px}
 .choice:not(.primary) .cta{background:#fff;color:#34483a;border:1px solid #34483a}
 .choice .benefit{font-weight:400;margin:6px 0}
@@ -199,10 +201,13 @@ main:not(.has-bar){padding-bottom:24px}
     var summary=art.querySelector('.offer-summary'), details=art.querySelector('.offer-details');
     var weekly='Weekly Progress Support throughout your 12-week journey';
     summary.querySelectorAll('.price,.micro,a[data-cta]').forEach(function(node){node.remove();});
+    summary.classList.add('three-offers');
     var last=summary;
     offers.forEach(function(o){
       var card=el('section','choice'+(o.primary?' primary':''));card.dataset.offer=o.key;
-      card.appendChild(el('h3',null,o.name));
+      var title=el('h3');
+      o.name.split(/(One-to-One|Self-Guided)/).forEach(function(part){title.appendChild(/-/.test(part)?el('span','nb',part):document.createTextNode(part));});
+      card.appendChild(title);
       var list=[];
       if(o.oneToOne)list.push(['Three personalised, bespoke one-to-one Cognitive Behavioural Hypnotherapy sessions with me','lead']);
       list.push(['Four Cognitive Behavioural Hypnotherapy sessions'],['21 guided daily practices per stage'],['Your Mind Story Workbook'],[weekly],['Emergency Reset audio']);
