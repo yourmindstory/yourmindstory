@@ -169,15 +169,20 @@ main:not(.has-bar){padding-bottom:24px}
     offer.appendChild(el('p','price',formatPrice(route)));
     offer.appendChild(master.querySelector('.micro').cloneNode(true));
     var a=master.querySelector('a[data-cta]').cloneNode(true);offer.appendChild(a);
+    // The approved 21-day guarantee covers every £37, £74, £87 and £117 offer (owner decision, 17 December).
+    offer.appendChild(Array.from(master.querySelectorAll('.micro')).find(function(node){return node.textContent.indexOf('21-day money-back guarantee')===0;}).cloneNode(true));
     if(method){
       // Retain the approved explanatory mechanism, without flagship-specific promises or testimonials.
       var mechanism=Array.from(method.querySelectorAll('p')).filter(function(p){return p.textContent.indexOf('During hypnosis,')===0 || p.textContent.indexOf('Through repeated listening,')===0;});
       var explanation=el('section','method');explanation.appendChild(el('h2',null,'Why hypnotherapy?'));mechanism.forEach(function(node){explanation.appendChild(node);});method=explanation;
     }
+    var promise=art.querySelector('.guarantee').cloneNode(true);
+    promise.querySelectorAll('.price,.micro,a[data-cta]').forEach(function(node){node.remove();});
+    promise.querySelectorAll('p').forEach(function(p){p.textContent=p.textContent.replace('Give Return to Yourself a try.','Give '+route.name.replace(' → ',' & ')+' a try.');});
     var secondary=el('section','offer');
     secondary.appendChild(el('h2',null,route.name.replace(' → ',' & ')));secondary.appendChild(el('p','price',formatPrice(route)));secondary.appendChild(master.querySelector('.micro').cloneNode(true));
     var b=el('a','cta',a.textContent);b.setAttribute('data-cta','');secondary.appendChild(b);
-    art.replaceChildren.apply(art,[panel,offer].concat(method?[method]:[]).concat(bio?[bio]:[]).concat([secondary]));
+    art.replaceChildren.apply(art,[panel,offer].concat(method?[method]:[]).concat(bio?[bio]:[]).concat([promise,secondary]));
   }
   // Only count a visible element after one continuous second at 50% intersection.
   // Also check viewport, document visibility and centre-point occlusion by another element.
