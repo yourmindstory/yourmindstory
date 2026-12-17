@@ -44,10 +44,21 @@
   var OWNER_TEST = false;
   (function () {
     var q = null; try { q = new URL(w.location.href).searchParams.get('ymstest'); } catch (e) {}
-    if (q === 'on') { put(LS, 'yms_v5_owner_test', true); saveConsent(true); }
-    if (q === 'off') { del(LS, 'yms_v5_owner_test'); del(LS, K.consent); }
+    var wasOwner = get(LS, 'yms_v5_owner_test') === true;
+    // Migrate a browser left in the old shared-key test mode once.
+    if (wasOwner && !get(LS, 'yms_v5_owner_namespaced')) {
+      del(LS, K.consent); del(LS, K.journey); del(SS, K.journey);
+      del(SS, K.session); del(SS, K.touch); del(SS, K.subq);
+      put(LS, 'yms_v5_owner_namespaced', true);
+    }
+    if (q === 'on') { put(LS, 'yms_v5_owner_test', true); put(LS, 'yms_v5_owner_namespaced', true); }
+    if (q === 'off') del(LS, 'yms_v5_owner_test');
     OWNER_TEST = get(LS, 'yms_v5_owner_test') === true;
-    if (OWNER_TEST && consentState() !== 'granted') saveConsent(true);
+    if (OWNER_TEST) {
+      // Test IDs, consent and retry queues must never be shared with real visitors.
+      Object.keys(K).forEach(function (k) { K[k] += '_owner_test'; });
+      if (consentState() !== 'granted') saveConsent(true);
+    }
   })();
 
   /* ---------------- journey + attribution */
@@ -163,7 +174,7 @@
   }
   /** Fire at most once per key in this tab (guards double clicks / repeated renders). */
   function trackOnce(key, name, props) {
-    var k = 'yms_v5_once:' + key; if (get(SS, k)) return null; var id = track(name, props); if (id) put(SS, k, 1); return id;
+    var k = (OWNER_TEST ? 'yms_v5_once_test:' : 'yms_v5_once:') + key; if (get(SS, k)) return null; var id = track(name, props); if (id) put(SS, k, 1); return id;
   }
 
   /** Assessment submission: strictly necessary, sent whatever the consent state, retried with the same submission_id. */
@@ -197,7 +208,7 @@
     var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s);
   }
   function loadAnalytics() {
-    if (analyticsLoaded || consentState() !== 'granted') return;
+    if (OWNER_TEST || analyticsLoaded || consentState() !== 'granted') return;
     analyticsLoaded = true;
     var stub = C.analyticsMode === 'stub';
     if (C.ga4Id) {
@@ -222,7 +233,7 @@
     }
   }
   function gaEvent(name, props) {
-    if (!analyticsLoaded || GA_EVENTS.indexOf(name) === -1 || typeof w.gtag !== 'function') return;
+    if (OWNER_TEST || !analyticsLoaded || GA_EVENTS.indexOf(name) === -1 || typeof w.gtag !== 'function') return;
     var p = { funnel_version: FV };
     GA_PARAMS.forEach(function (k) { if (props && props[k] !== undefined) { var v = typeof props[k] === 'number' ? props[k] : clean(props[k], 60); if (k === 'product' && typeof v === 'string') v = /^single_/.test(v) ? 'single_stage' : /^pair_/.test(v) ? 'two_stage' : v; if (v !== '') p[k] = v; } });
     w.gtag('event', name, p);
