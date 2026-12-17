@@ -24,8 +24,6 @@
   <p>Taking you to checkout…</p>
   <noscript>
     <p><a href="https://stan.store/Yourmindstory/p/return-to-yourself-eli637kx">Return to Yourself — Self-Guided</a></p>
-    <p><a href="https://stan.store/Yourmindstory/p/return-to-yourself-reality-reset">Return to Yourself + Reality Reset</a></p>
-    <p><a href="https://stan.store/Yourmindstory/p/return-to-yourself-pattern-break">Return to Yourself + Pattern Break Session</a></p>
   </noscript>
 </main>
 <script>
@@ -36,9 +34,9 @@
     self_guided:   { event: 'complete_self_guided_click', product: 'Return to Yourself — Self-Guided',           price: '117',
                      url: 'https://stan.store/Yourmindstory/p/return-to-yourself-eli637kx' },
     reality_reset: { event: 'reality_reset_click',        product: 'Return to Yourself + Reality Reset',          price: '147',
-                     url: 'https://stan.store/Yourmindstory/p/return-to-yourself-reality-reset' },
+                     url: 'https://stan.store/Yourmindstory/p/return-to-yourself-eli637kx' },
     pattern_break: { event: 'pattern_break_click',        product: 'Return to Yourself + Pattern Break Session',  price: '197',
-                     url: 'https://stan.store/Yourmindstory/p/return-to-yourself-pattern-break' }
+                     url: 'https://stan.store/Yourmindstory/p/return-to-yourself-eli637kx' }
   };
   var q = new URLSearchParams(window.location.search);
   var choice = CHOICES[q.get('o') || ''] || CHOICES.self_guided;   // unknown option -> £117 page, never an arbitrary URL
