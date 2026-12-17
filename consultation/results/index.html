@@ -35,6 +35,9 @@ main:not(.has-bar){padding-bottom:24px}
 .choice h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:23px;line-height:1.2;letter-spacing:-.02em;text-align:center;text-wrap:balance;margin:0 0 10px}
 .choice h3 .nb{white-space:nowrap}
 .three-offers .promise{font-family:Fraunces,Georgia,serif}
+.three-offers .promise,.offer.three-offers .lead-in{margin-bottom:12px}
+.offer.three-offers .lead-in{text-align:center;color:#111827}
+.offer.three-offers .choose{text-align:center;font-weight:700;margin:16px 0 0;color:#111827}
 .choice.primary{border:2px solid #111827;background:#f6f8f5;padding:22px 18px}
 .choice.primary h3{font-size:26px}
 .choice .price{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:34px;margin:14px 0 6px}
@@ -237,6 +240,11 @@ main:not(.has-bar){padding-bottom:24px}
     var weekly='Weekly Progress Support throughout your 12-week journey';
     summary.querySelectorAll('.price,.micro,a[data-cta]').forEach(function(node){node.remove();});
     summary.classList.add('three-offers');
+    // Owner-approved introduction to the choice (17 December 2026). It replaces the one-line programme description.
+    var promise=summary.querySelector('.promise'), at=promise.nextElementSibling;
+    ["Imagine being so invested in your own life, your health, your happiness and your ambitions that their behaviour no longer dictates how you feel.",
+     'Practise different responses with Cognitive Behavioural Hypnotherapy.','One session a day. Just press play.'].forEach(function(text){summary.insertBefore(el('p','lead-in',text),at);});
+    summary.insertBefore(el('p','choose','Choose how I can help you.'),at);at.remove();
     var last=summary;
     offers.forEach(function(o){
       var card=el('section','choice'+(o.primary?' primary':''));card.dataset.offer=o.key;
