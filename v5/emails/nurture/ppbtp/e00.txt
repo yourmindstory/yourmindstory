@@ -6,9 +6,7 @@ Hi love,
 
 Welcome to Break the Pull.
 
-During Quiet the Alarm, we focused on helping you feel calmer in your mind and body.
-
-Now we're going to work on the habits that keep your mind on him.
+{$yms_pp_btp_intro|default('During Quiet the Alarm, we focused on helping you feel calmer in your mind and body. Now we’re going to work on the habits that keep your mind on him.')}
 
 The checking, the replaying of conversations, the searching for answers and the hours spent trying to understand what's happening.
 
@@ -19,6 +17,8 @@ Before you begin, complete your first check-in so we have a record of where you'
 COMPLETE MY FIRST CHECK-IN: https://yourmindstory.co.uk/checkin-pull.html?point=baseline
 
 For the next 21 days, make Break the Pull part of your daily listening practice.
+
+{$yms_pp_support_next|default('I’ll also be sending your weekly check-ins and progress support.')}
 
 Just press play.
 

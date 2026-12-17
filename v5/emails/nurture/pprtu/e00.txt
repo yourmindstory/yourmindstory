@@ -22,6 +22,8 @@ COMPLETE MY FIRST CHECK-IN: https://yourmindstory.co.uk/checkin-return.html?poin
 
 Make Return to You part of your daily listening practice.
 
+{$yms_pp_support_next|default('I’ll also be sending your weekly check-ins and progress support.')}
+
 Just press play.
 
 Onye

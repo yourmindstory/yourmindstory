@@ -2,7 +2,7 @@
  {
   "n": 0,
   "day": 0,
-  "subject": "Welcome to Return to Yourself",
+  "subject": "Welcome to {$yms_pp_bought|default('Return to Yourself')}",
   "preheader": "Your sessions are here",
   "standalone": false
  },
