@@ -17,6 +17,14 @@
     'break_the_pull|return_to_you':'break-the-pull--return-to-yourself',
     'restore_self_trust|return_to_you':'restore-selftrust--return-to-yourself'
   };
+  /* Three-offer choice for the complete four-stage recommendation only (owner decision, 17 December 2026).
+   * Switch THREE_OFFERS_LIVE to true only when all three checkouts are on sale and verified. */
+  var THREE_OFFERS_LIVE=false;
+  var COMPLETE_OFFERS=[
+    {key:'return_to_yourself_one_to_one',name:'Return to Yourself with One-to-One Sessions',price:497,url:BASE+'return-to-yourself-one-to-one',community:true,oneToOne:true,guarantee:false,primary:false},
+    {key:'return_to_yourself',name:'Return to Yourself with Group Sessions',price:117,url:BASE+'return-to-yourself-eli637kx',community:true,oneToOne:false,guarantee:true,primary:true},
+    {key:'return_to_yourself_self_guided',name:'Return to Yourself: Self-Guided Hypnotherapy Sessions',price:87,url:BASE+'return-to-yourself-self-guided',community:false,oneToOne:false,guarantee:true,primary:false}
+  ];
   function route(qualified){
     if(!Array.isArray(qualified) || new Set(qualified).size!==qualified.length || qualified.some(function(k){return !STAGES.some(function(s){return s.key===k;});}))return null;
     var stages=STAGES.filter(function(s){return qualified.indexOf(s.key)!==-1;}), keys=stages.map(function(s){return s.key;});
@@ -37,6 +45,6 @@
     }
     return null;
   }
-  var api={version:VERSION,route:route,resolve:resolve};
+  var api={version:VERSION,route:route,resolve:resolve,completeOffers:COMPLETE_OFFERS,threeOffersLive:THREE_OFFERS_LIVE};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.YMSRecommendation=api;
 })(typeof window!=='undefined'?window:globalThis);
