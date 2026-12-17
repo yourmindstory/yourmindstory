@@ -882,7 +882,7 @@ function v5BuildReport_() {
     h3('Visits through your social links (counted without cookies)') + list(v5ReportEntries_(ss, from)) +
     h3('Where everyone got to (counted without cookies)') + v5ReportSteps_(ss, from, P) +
     h3('Each offer') + (offerLines.length ? offerLines.map(function(x) { return '<div style="' + P + '">' + v5Esc_(x) + '</div>'; }).join('') : '<div style="' + P + '">None yet.</div>') +
-    '<div style="' + P + 'color:#6b7280;">Saw and clicked only include people who accepted cookies, and started on 17 December. Bought includes every Stan order.</div>' +
+    '<div style="' + P + 'color:#6b7280;">Saw and clicked only include people who accepted cookies. Price views started on 17 December, so earlier clicks have none. Bought includes every Stan order.</div>' +
     h3('What they clicked to buy') + list(clickCounts) +
     h3('Started but didn\'t finish: ' + notFinished) + list(left) +
     h3('Each woman who finished, and exactly what she clicked');
