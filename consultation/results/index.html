@@ -74,8 +74,8 @@ main:not(.has-bar){padding-bottom:24px}
       stateBox = document.getElementById('state'), stateMsg = document.getElementById('state-msg'),
       bar = document.getElementById('purchasebar');
   var token = (new URLSearchParams(location.search).get('r') || '').trim();
-  var fromQuiz = false;
-  try { var qs = JSON.parse(sessionStorage.getItem('yms_v5_quiz_state')); fromQuiz = !!(qs && qs.submitted && qs.submitted.token === token); } catch (e) {}
+  var fromQuiz = false, qs = null;
+  try { qs = JSON.parse(sessionStorage.getItem('yms_v5_quiz_state')); fromQuiz = !!(qs && qs.submitted && qs.submitted.token === token); } catch (e) {}
 
   function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function showState(msg, title, actions){
@@ -87,15 +87,50 @@ main:not(.has-bar){padding-bottom:24px}
   }
   function retakeLink(){ var a = el('a', 'cta', UI.retake); a.href = '/consultation/'; return a; }
 
+  /* Stage 7: one request at a time, a time limit on each, two automatic retries for temporary faults, then Try Again. */
+  var REQUEST_LIMIT_MS = 20000, RETRY_WAITS_MS = [1200, 3000], PERMANENT = {not_found:1, bad_token:1}, loading = false;
   function load(){
     if (!/^r_[0-9a-f]{32}$/.test(token)) { showState(UI.noToken, null, [retakeLink()]); T.track('result_render', {detail: 'error=missing_token'}); return; }
+    if (loading) return;
+    var saved = justAnswered();
+    if (saved) { try { render(saved); return; } catch (e) { mount.replaceChildren(); } }   // any problem: fall back to the saved copy on the server
     showState(fromQuiz ? 'One moment while I load your personalised result.' : UI.loading);
-    var body = {action: 'result', result_token: token}; if (C.stagingKey) body.staging_key = C.stagingKey;
     if (!C.endpoint) return fail('no_endpoint');
-    fetch(C.endpoint, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body), credentials: 'omit'})
-      .then(function(r){ return r.json(); })
-      .then(function(res){ if (!res || !res.ok) return fail(res && res.error || 'bad_response', true); render(res); })
-      .catch(function(){ fail('network'); });
+    loading = true; request(0);
+  }
+  function request(attempt){
+    var body = {action: 'result', result_token: token}; if (C.stagingKey) body.staging_key = C.stagingKey;
+    var settled = false, control = 'AbortController' in window ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (control) control.abort(); problem('timeout'); }, REQUEST_LIMIT_MS);
+    function finish(){ if (settled) return false; settled = true; clearTimeout(timer); return true; }
+    function problem(code){
+      if (!finish()) return;
+      if (attempt < RETRY_WAITS_MS.length) setTimeout(function(){ request(attempt + 1); }, RETRY_WAITS_MS[attempt]);
+      else { loading = false; fail(code); }
+    }
+    var options = {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body), credentials: 'omit'};
+    if (control) options.signal = control.signal;
+    fetch(C.endpoint, options).then(function(r){ return r.json(); }).then(function(res){
+      if (res && res.ok) {
+        if (!finish()) return; loading = false;
+        try { render(res); } catch (e) { mount.replaceChildren(); fail('render'); }
+        return;
+      }
+      var code = res && res.error || 'bad_response';
+      if (PERMANENT[code]) { if (finish()) { loading = false; fail(code, true); } } else problem(code);
+    }, function(){ problem('network'); });
+  }
+  /* Straight from the questions in this tab: her answers are already here, so show the result without a second wait.
+   * Used only when the saved recommendation matches her answers exactly; everything else loads the saved copy. */
+  function justAnswered(){
+    if (!fromQuiz) return null;
+    var items = {}, ok = true;
+    for (var i = 1; i <= 8; i++) { items['q' + i] = qs.a && qs.a['q' + i]; if ([0, 1, 2, 3].indexOf(items['q' + i]) < 0) ok = false; }
+    if (!ok || !SEG[qs.a.q12]) return null;
+    var res = {ok: true, recommendation_version: YMSRecommendation.version, submission_id: qs.submitted.submission_id, items: items,
+      product: qs.submitted.product, q9: qs.a.q9 || '', q11: qs.a.q11 || '', q12: qs.a.q12, q13: qs.a.q13 || ''};
+    var summary = YMSResultExplanation.model(res), route = summary.ok && YMSRecommendation.resolve(res, summary);
+    return route && route.kind !== 'low' ? res : null;
   }
   function fail(code, permanent){
     var acts = [retakeLink()];

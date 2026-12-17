@@ -1,0 +1,30 @@
+// Stage 7: results loading, retry and saved links. Run: node tests/consultation-results-loading.browser.js
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');const http=require('http'),fs=require('fs'),path=require('path'),A=require('assert');
+const root=path.join(__dirname,'..'),PORT=8163;
+http.createServer((q,r)=>{let p=path.join(root,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{r.writeHead(e?404:200,{'content-type':p.endsWith('.js')?'text/javascript':p.endsWith('.html')?'text/html':'image/jpeg'});r.end(d)})}).listen(PORT);
+const TOK='r_'+'a'.repeat(32),K=['quiet_the_alarm','break_the_pull','restore_self_trust','return_to_you'];
+const items=m=>{const a={};for(let k=0;k<4;k++)a['q'+(2*k+1)]=a['q'+(2*k+2)]=(m>>k&1)?2:0;return a};
+const prod=m=>{const q=K.filter((_,i)=>m>>i&1);return !q.length?'bare_minimum':q.length===1?'single_'+q[0]:q.length===2?'pair_'+q.join('__'):'return_to_yourself'};
+const good=(m,legacy)=>({ok:true,recommendation_version:legacy?'':'stage_matched_v1',product:legacy&&m?'return_to_yourself':prod(m),price:117,items:items(m),qualifying:K.filter((_,i)=>m>>i&1),first_name:'Sam',q9:'still_in_it',q11:'peace_of_mind',q12:'charlie',q13:'ready',submission_id:'sub_12345678'});
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let n=0;const pass=s=>{n++;console.log('PASS',s)};
+async function open(replies,{query='?ymstest=on&r='+TOK,quiz,fast=true,width=390}={}){
+  const x=await b.newContext({viewport:{width,height:844}}),pg=await x.newPage();pg.calls=0;pg.errs=[];pg.on('pageerror',e=>pg.errs.push(e.message));
+  if(fast)await pg.addInitScript(()=>{const o=window.setTimeout;window.setTimeout=(f,t,...a)=>o(f,t>=1200&&t<=20000?t/20:t,...a)});
+  if(quiz)await pg.addInitScript(q=>sessionStorage.setItem('yms_v5_quiz_state',JSON.stringify(q)),quiz);
+  await pg.route(u=>!u.href.startsWith('http://localhost:'+PORT),async rt=>{if(!rt.request().url().includes('script.google.com'))return rt.abort();const d=JSON.parse(rt.request().postData());
+    if(d.action!=='result')return rt.fulfill({json:{ok:true,results:[]}});const r=replies[Math.min(pg.calls++,replies.length-1)];
+    if(r==='network')return rt.abort();if(r==='hang')return;if(r==='html')return rt.fulfill({contentType:'text/html',body:'<html>Sorry, unable to open the file</html>'});return rt.fulfill({json:r})});
+  await pg.goto('http://localhost:'+PORT+'/consultation/results/'+query);return pg}
+const reveal=pg=>pg.getByRole('button',{name:'So what should I do?'}),again=pg=>pg.getByRole('button',{name:'Try Again'});
+let pg=await open([good(15)]);await reveal(pg).waitFor();A.equal(pg.calls,1);pass('normal load, one request');await pg.context().close();
+for(const bad of ['network','html','hang',{ok:false,error:'busy'},{ok:false,error:'server_error'}]){pg=await open([bad,good(1)]);A(/One moment/.test(await pg.locator('#state').innerText()));await reveal(pg).waitFor({timeout:9000});A.equal(pg.calls,2);A(await pg.locator('#state').isHidden());pass('recovers by itself after '+(bad.error||bad));await pg.context().close();}
+pg=await open(['network','network','network',good(3)]);await again(pg).waitFor({timeout:9000});A.equal(pg.calls,3);pass('three attempts, then Try Again');await again(pg).click();await reveal(pg).waitFor();A.equal(pg.calls,4);A.equal(await pg.locator('#state').isVisible(),false);pass('Try Again loads the result');await pg.context().close();
+pg=await open([{ok:false,error:'not_found'}]);await pg.getByText("I couldn't load that result.").waitFor();A.equal(pg.calls,1);A.equal(await again(pg).count(),0);A.equal(await pg.locator('#state a').getAttribute('href'),'/consultation/');pass('unknown link: no pointless retry, way back to the consultation');await pg.context().close();
+for(const q of ['','?r=abc','?r=']){pg=await open([good(1)],{query:q});await pg.getByText('not available from this link').waitFor();A.equal(pg.calls,0);await pg.context().close();}pass('missing or broken link explained, no request sent');
+for(let m=0;m<16;m++){for(const legacy of [false,true]){pg=await open([good(m,legacy)]);if(legacy&&m)await pg.locator('#mount a[data-cta]').first().waitFor();else if(legacy)await pg.locator('#mount a[data-cta]').first().waitFor();else{await reveal(pg).waitFor();await reveal(pg).click();await pg.locator('#mount a[data-cta]').first().waitFor();}
+  A.deepEqual(pg.errs,[]);const h=await pg.locator('#mount a[data-cta]').first().getAttribute('href');if(legacy&&m){A(/eli637kx/.test(h));A.equal(await pg.locator('.choice').count(),0);}await pg.context().close();}}pass('saved links: all 16 current and 16 older results open with the offer they were given');
+for(let m=0;m<16;m++){const quiz={i:13,a:{...items(m),q9:'still_in_it',q11:'peace_of_mind',q12:'charlie',q13:'ready'},lead:{},submitted:{token:TOK,submission_id:'sub_12345678',product:prod(m),stages:[]}};pg=await open([good(m)],{quiz});await reveal(pg).waitFor();A.equal(pg.calls,m?0:1);const now=await pg.locator('#mount').innerHTML();await pg.context().close();
+  pg=await open([good(m)]);await reveal(pg).waitFor();A.equal(now,await pg.locator('#mount').innerHTML());await pg.context().close();}pass('straight from the questions: shown at once, identical to the saved version, all 16 combinations');
+for(const ch of [q=>{q.submitted.product='return_to_yourself'},q=>{delete q.a.q4},q=>{q.a.q12='?'},q=>{q.submitted.token='r_'+'b'.repeat(32)}]){const quiz={i:13,a:{...items(1),q9:'still_in_it',q11:'peace_of_mind',q12:'charlie',q13:'ready'},lead:{},submitted:{token:TOK,submission_id:'sub_12345678',product:prod(1)}};ch(quiz);pg=await open([good(1)],{quiz});await reveal(pg).waitFor();A.equal(pg.calls,1);await pg.context().close();}pass('any mismatch falls back to the saved copy');
+pg=await open(['hang'],{fast:false});await pg.waitForTimeout(1500);A(/One moment/.test(await pg.locator('#state').innerText()));await pg.context().close();pass('waiting message visible while slow');
+console.log(n+' results-loading checks passed');await b.close();process.exit()})().catch(e=>{console.error('FAIL',e);process.exit(1)});
