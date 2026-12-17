@@ -55,7 +55,8 @@ V5_HEADERS[V5_TABS.STEPS] = ['date','step','count','updated_utc'];
 
 var V5_EVENT_NAMES = ['landing_view','landing_cta_click','quiz_view','quiz_start','question_view','question_answer',
   'question_back','contact_view','validation_error','submit_success','submit_error','result_render','offer_exposure',
-  'cta_click','sales_arrival','checkout_initiated','email_link_click','result_return_view','consent_update'];
+  'cta_click','sales_arrival','checkout_initiated','email_link_click','result_return_view','consent_update',
+  'reveal_view','reveal_click','recommendation_render','recommendation_view','price_view','purchase_button_view'];
 
 var V5_STAGES = [
   {key:'quiet_the_alarm', name:'Quiet the Alarm', q:['q1','q2']},
@@ -64,6 +65,38 @@ var V5_STAGES = [
   {key:'return_to_you', name:'Return to You', q:['q7','q8']}
 ];
 var V5_STAGE_THRESHOLD = 3;
+
+/* ------------------------------------------------ stage-matched recommendation (16 Dec 2026) */
+
+var V5_REC_VERSION = 'stage_matched_v1';   // stored in build_id of each response it applies to; older rows keep their original offer
+/** Script property V5_STAGE_MATCHED: 'true' = everyone, 'test' = owner test submissions only, anything else = off. */
+function v5StageMatchedOn_(isTest) {
+  var f = PropertiesService.getScriptProperties().getProperty('V5_STAGE_MATCHED');
+  return f === 'true' || (f === 'test' && isTest === true);
+}
+var V5_REC_STAN = 'https://stan.store/YourMindStory/p/';
+var V5_REC_STAGE = {
+  quiet_the_alarm: {name:'Quiet the Alarm', slug:'quiet-the-alarm', copy:'Feel calmer when they pull away, stop responding or become distant, or when even the thought of them gives you anxiety. Reduce the anxiety and overthinking that take over your whole day.'},
+  break_the_pull: {name:'Break the Pull', slug:'break-the-pull', copy:'Reduce the urge to check, chase, reach out or look for reassurance. Stop the relationship having so much power over you.'},
+  restore_self_trust: {name:'Restore Self-Trust', slug:'restore-self-trust', copy:'Stop second-guessing yourself. Trust your gut, speak up about what you need and stick to your boundaries without feeling guilty. Stop accepting less than you deserve.'},
+  return_to_you: {name:'Return to You', slug:'return-to-yourself-7jc9h8lg', copy:'Get your focus, time and energy back for yourself and the things that matter to you. Be more present with your family, focus on your goals and start enjoying your own life again.'}
+};
+var V5_REC_PAIR = {
+  quiet_the_alarm__break_the_pull:'quiet-the-alarm--break-the-pull', quiet_the_alarm__restore_self_trust:'quiet-the-alarm--restore-selftrust',
+  quiet_the_alarm__return_to_you:'quiet-the-alarm--return-to-yourself', break_the_pull__restore_self_trust:'break-the-pull--restore-selftrust',
+  break_the_pull__return_to_you:'break-the-pull--return-to-yourself', restore_self_trust__return_to_you:'restore-selftrust--return-to-yourself'
+};
+/** Qualifying stage names (any order) -> product. Stages always in programme order, whatever the score ranking. */
+function v5Recommend_(qualifyingNames) {
+  var keys = V5_STAGES.filter(function(s) { return qualifyingNames.indexOf(s.name) !== -1; }).map(function(s) { return s.key; });
+  if (!keys.length) return {product:'bare_minimum', price:4.99, narrow:false};
+  if (keys.length > 2) return {product:'return_to_yourself', price:117, narrow:false};
+  var st = keys.map(function(k) { return V5_REC_STAGE[k]; }), one = keys.length === 1;
+  return {product:(one ? 'single_' : 'pair_') + keys.join('__'), price:one ? 37 : 74, narrow:true, stages:st,
+    name:st.map(function(s) { return s.name; }).join(' & '), first:st[0].name, weeks:one ? 3 : 6,
+    url:V5_REC_STAN + (one ? st[0].slug : V5_REC_PAIR[keys.join('__')]),
+    practice:one ? '21 guided daily practices.' : '21 guided daily practices per stage.'};
+}
 
 /* ------------------------------------------------------------------ HTTP */
 
@@ -197,7 +230,8 @@ function v5RecordSubmission_(b) {
   }
   var email = String(b.email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) throw v5Err_('bad_email', 'Invalid email');
-  var scoring = v5Score_(ans);
+  var scoring = v5Score_(ans), matched = v5StageMatchedOn_(v5IsTest_(b)), build = matched ? V5_REC_VERSION : V5_BUILD_ID;
+  if (matched) { var rec = v5Recommend_(scoring.qualifying); scoring.product = rec.product; scoring.price = rec.price; }
   var touch = v5Touch_(b.first_touch || {});
   var now = v5Now_();
 
@@ -214,7 +248,7 @@ function v5RecordSubmission_(b) {
     v5EnsureJourney_(ss, journeyId, 'srv_' + submissionId, touch, now);
     var token = 'r_' + Utilities.getUuid().replace(/-/g, '');
     v5Append_(sh, {
-      submission_id:submissionId, received_utc:now, funnel_version:V5_FUNNEL_VERSION, build_id:V5_BUILD_ID,
+      submission_id:submissionId, received_utc:now, funnel_version:V5_FUNNEL_VERSION, build_id:build,
       env:v5Env_(), is_test:v5IsTest_(b), journey_id:journeyId, session_id:sessionId, result_token:token,
       first_name:v5Str_(b.first_name, 60), email:email,
       consent_marketing:b.consent_marketing === true, consent_version:v5Str_(b.consent_version, 60),
@@ -230,7 +264,7 @@ function v5RecordSubmission_(b) {
     // Server-side completion event (dedup key derived from submission id). No answers or contact data.
     var events = v5Tab_(ss, V5_TABS.EVENTS), evId = 'srv_submit_' + submissionId;
     if (!v5Exists_(events, evId)) {
-      v5Append_(events, {event_id:evId, received_utc:now, funnel_version:V5_FUNNEL_VERSION, build_id:V5_BUILD_ID,
+      v5Append_(events, {event_id:evId, received_utc:now, funnel_version:V5_FUNNEL_VERSION, build_id:build,
         env:v5Env_(), is_test:v5IsTest_(b), journey_id:journeyId, session_id:sessionId, submission_id:submissionId,
         event_name:'submit_success', consent_marketing:b.consent_marketing === true, product:scoring.product});
     }
@@ -251,7 +285,9 @@ function v5GetResult_(b) {
   var r = sh.getRange(hit.getRow(), 1, 1, H.length).getValues()[0], g = function(k) { return r[H.indexOf(k)]; };
   var items = {}; for (var i = 1; i <= 8; i++) items['q' + i] = Number(g('q' + i));
   var scoring = v5Score_(items); // recomputed from stored answers (server/client parity source of truth)
-  return {ok:true, funnel_version:V5_FUNNEL_VERSION, submission_id:g('submission_id'), journey_id:g('journey_id'),
+  var versioned = String(g('build_id')) === V5_REC_VERSION;   // older results keep the offer and email they were given
+  if (versioned) { scoring.product = String(g('recommended_product')); scoring.price = Number(g('recommended_price_gbp')); }
+  return {ok:true, funnel_version:V5_FUNNEL_VERSION, recommendation_version:versioned ? V5_REC_VERSION : '', submission_id:g('submission_id'), journey_id:g('journey_id'),
     first_name:String(g('first_name') || ''), items:items, scores:scoring.scores, qualifying:scoring.qualifying,
     product:scoring.product, price:scoring.price, q9:String(g('q9') || ''), q11:String(g('q11') || ''),
     q12:String(g('q12') || ''), q13:String(g('q13') || ''), stored_product:String(g('recommended_product') || '')};
