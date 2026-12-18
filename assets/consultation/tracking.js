@@ -1,12 +1,13 @@
-/*! Your Mind Story — V5 tracking loader (funnel V5-2026-12). Separate from all V3/V4/September loaders. */
+/*! Your Mind Story — consultation tracking loader. Release metadata comes from config.js. */
 (function (w, d) {
   'use strict';
   if (w.YMSV5) return; // never load twice
 
   var C = w.YMS_V5_CONFIG || {};
-  var FV = 'V5-2026-12';
+  var FV = C.funnelVersion || 'V6-2026-12';
+  var BUILD_ID = C.buildId || 'v6-stage-matched-20261218';
   var ENV = C.env === 'production' ? 'production' : 'staging';
-  var CONSENT_VERSION = C.consentVersion || 'v5-consent-draft-1';
+  var CONSENT_VERSION = C.consentVersion || 'v6-journey-analytics-2026-12-18';
   var K = { journey: 'yms_v5_journey', consent: 'yms_v5_consent', queue: 'yms_v5_queue', session: 'yms_v5_session',
             touch: 'yms_v5_touch', subq: 'yms_v5_submit_queue' };
   var TOUCH_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'yms_ref'];
@@ -14,7 +15,7 @@
   // Only these events and parameters may ever reach GA4. No ids, contact details, answers, scores or free text.
   var GA_EVENTS = ['landing_view', 'landing_cta_click', 'quiz_start', 'question_view', 'contact_view', 'submit_success',
                    'result_render', 'reveal_view', 'reveal_click', 'recommendation_render', 'recommendation_view', 'offer_exposure', 'price_view', 'purchase_button_view', 'cta_click', 'sales_arrival', 'checkout_initiated', 'result_return_view'];
-  var GA_PARAMS = ['cta_placement', 'question_number', 'product'];
+  var GA_PARAMS = ['cta_placement', 'question_number'];
   var MAX_QUEUE = 100, MAX_ATTEMPTS = 8, MAX_PENDING = 50;
 
   /* ---------------- storage (fails safe to memory, e.g. private mode) */
@@ -140,7 +141,7 @@
     });
     p.consent_analytics = consentState() === 'granted';
     var sub = props && /^[A-Za-z0-9_-]{8,80}$/.test(String(props.submission_id || '')) ? String(props.submission_id) : '';
-    return { action: 'event', test: OWNER_TEST || undefined, event_name: name, event_id: rid('e_'), journey_id: journey.journey_id, session_id: session, submission_id: sub,
+    return { action: 'event', funnel_version: FV, build_id: BUILD_ID, test: OWNER_TEST || false, consent_analytics: consentState() === 'granted', event_name: name, event_id: rid('e_'), journey_id: journey.journey_id, session_id: session, submission_id: sub,
       client_ts_utc: nowIso(), page_path: w.location.pathname, props: p, touch: currentTouch || {}, first_touch: journey.first_touch };
   }
   function enqueue(ev) { var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); flush(); }
@@ -158,19 +159,18 @@
     else if (name === 'submit_success') step = 'submitted';
     else if (name === 'result_render' && !/^error/.test(String(p.detail || ''))) step = 'result_seen';
     else if (name === 'cta_click') step = 'buy_click';
-    if (!step || OWNER_TEST || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
+    if (!step || OWNER_TEST || consentState() !== 'granted' || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
     countedSteps[step] = 1;
     try { w.fetch(C.endpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
-      headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'step', step: step }) }); } catch (e) {}
+      headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'step', step: step, funnel_version: FV, build_id: BUILD_ID, consent_analytics: true, test: false }) }); } catch (e) {}
   }
 
   /** Optional first-party funnel event: sent only with analytics consent; held in memory until a choice is made. */
   function track(name, props) {
-    countStep(name, props);
     var state = consentState(), ev = buildEvent(name, props);
     if (state === 'denied') { stats.dropped_no_consent++; return null; }
     if (state === 'unset') { if (pending.length < MAX_PENDING) pending.push(ev); return ev.event_id; }
-    enqueue(ev); gaEvent(name, props); return ev.event_id;
+    countStep(name, props); enqueue(ev); gaEvent(name, props); return ev.event_id;
   }
   /** Fire at most once per key in this tab (guards double clicks / repeated renders). */
   function trackOnce(key, name, props) {
@@ -180,10 +180,12 @@
   /** Assessment submission: strictly necessary, sent whatever the consent state, retried with the same submission_id. */
   function submitAssessment(data) {
     var sub = data.submission_id || get(SS, K.subq) && get(SS, K.subq).submission_id || rid('sub_');
-    var body = { action: 'submit', test: OWNER_TEST || undefined, submission_id: sub, journey_id: journey.journey_id, session_id: session,
+    var analyticsGranted = consentState() === 'granted';
+    var body = { action: 'submit', funnel_version: FV, build_id: BUILD_ID, test: OWNER_TEST || false, consent_analytics: analyticsGranted, analytics_consent_version: CONSENT_VERSION,
+      submission_id: sub, journey_id: analyticsGranted || OWNER_TEST ? journey.journey_id : '', session_id: analyticsGranted || OWNER_TEST ? session : '',
       first_name: data.first_name, email: data.email, consent_marketing: data.consent_marketing === true,
       consent_version: data.consent_version || '', answers: data.answers || {},
-      first_touch: consentState() === 'granted' ? journey.first_touch : {} };
+      first_touch: analyticsGranted ? journey.first_touch : {} };
     put(SS, K.subq, { submission_id: sub });
     var attempt = 0;
     function go() {
@@ -224,7 +226,8 @@
         inject('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(C.ga4Id));
       }
     }
-    if (C.clarityId) {
+    var privateConsultationPage = /^\/consultation\/(questions|results)(\/|$)/.test(w.location.pathname);
+    if (C.clarityId && !privateConsultationPage) {
       w.clarity = w.clarity || (stub ? function () { log.calls.push(['clarity'].concat([].slice.call(arguments))); }
         : function () { (w.clarity.q = w.clarity.q || []).push(arguments); });
       w.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
@@ -253,7 +256,7 @@
   function accept() {
     saveConsent(true);
     put(LS, K.journey, journey);
-    var held = pending.splice(0); held.forEach(function (ev) { ev.props.consent_analytics = true; var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); });
+    var held = pending.splice(0); held.forEach(function (ev) { ev.props.consent_analytics = true; countStep(ev.event_name, ev.props); var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); });
     loadAnalytics();
     track('consent_update', { detail: 'analytics_granted' });
     held.forEach(function (ev) { gaEvent(ev.event_name, ev.props); });
