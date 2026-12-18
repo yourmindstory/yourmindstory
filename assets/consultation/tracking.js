@@ -9,7 +9,7 @@
   var ENV = C.env === 'production' ? 'production' : 'staging';
   var CONSENT_VERSION = C.consentVersion || 'v6-journey-analytics-2026-12-18';
   var K = { journey: 'yms_v5_journey', consent: 'yms_v5_consent', queue: 'yms_v5_queue', session: 'yms_v5_session',
-            touch: 'yms_v5_touch', subq: 'yms_v5_submit_queue' };
+            touch: 'yms_v5_touch', subq: 'yms_v5_submit_queue', aggregateOptOut: 'yms_v6_aggregate_optout' };
   var TOUCH_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'yms_ref'];
   var CLICK_KEYS = ['gclid', 'fbclid', 'ttclid', 'msclkid'];
   // Only these events and parameters may ever reach GA4. No ids, contact details, answers, scores or free text.
@@ -77,22 +77,30 @@
   function deviceClass() { var x = w.innerWidth || 1024; return x < 768 ? 'mobile' : (x < 1100 ? 'tablet' : 'desktop'); }
 
   var urlTouch = readTouch();
-  var hadSession = !!get(SS, K.session), storedJourney = consentState() === 'granted' && get(LS, K.journey);
-  // new = first visit; same_session = later page in this visit; returning = stored journey seen again in a new visit (needs consent).
+  var analyticsGrantedAtLoad = consentState() === 'granted';
+  var hadSession = analyticsGrantedAtLoad && !!get(SS, K.session);
+  var storedJourney = analyticsGrantedAtLoad && get(LS, K.journey);
+  // Identifiers are created in memory only until optional journey analytics is accepted.
   var visitType = hadSession ? 'same_session' : (storedJourney ? 'returning' : 'new');
-  var journey = storedJourney || get(SS, K.journey) || null;
-  if (!journey) {
-    journey = { journey_id: rid('j_'), created: nowIso(),
+  var journey = storedJourney || (analyticsGrantedAtLoad ? get(SS, K.journey) : null) || null;
+  var session = analyticsGrantedAtLoad ? get(SS, K.session) : null;
+  var currentTouch = urlTouch || (analyticsGrantedAtLoad ? get(SS, K.touch) : null) || null;
+  function ensureJourney() {
+    if (!journey) journey = { journey_id: rid('j_'), created: nowIso(),
       first_touch: Object.assign({ landing_path: w.location.pathname, entry_page: w.location.pathname,
         referrer: externalReferrer(), device_class: deviceClass() }, urlTouch || {}) };
+    if (consentState() === 'granted' || OWNER_TEST) { put(SS, K.journey, journey); put(LS, K.journey, journey); }
+    return journey;
   }
-  // Journey id is needed to complete the assessment in this tab (strictly necessary); it persists across visits only with consent.
-  put(SS, K.journey, journey);
-  if (consentState() === 'granted') put(LS, K.journey, journey);
-  var session = get(SS, K.session) || rid('s_'); put(SS, K.session, session);
-  // Later touch (e.g. a results-email link): recorded on events, never overwrites first touch.
-  var currentTouch = urlTouch || get(SS, K.touch) || null;
-  if (urlTouch) put(SS, K.touch, urlTouch);
+  function ensureSession() {
+    if (!session) session = rid('s_');
+    if (consentState() === 'granted' || OWNER_TEST) put(SS, K.session, session);
+    return session;
+  }
+  function persistOptionalAttribution() {
+    if (consentState() === 'granted' && urlTouch) put(SS, K.touch, urlTouch);
+  }
+  if (analyticsGrantedAtLoad) { ensureJourney(); ensureSession(); persistOptionalAttribution(); }
 
   /* ---------------- transport with persistent retry queue */
   var pending = []; // events raised before a consent choice (memory only)
@@ -141,8 +149,9 @@
     });
     p.consent_analytics = consentState() === 'granted';
     var sub = props && /^[A-Za-z0-9_-]{8,80}$/.test(String(props.submission_id || '')) ? String(props.submission_id) : '';
-    return { action: 'event', funnel_version: FV, build_id: BUILD_ID, test: OWNER_TEST || false, consent_analytics: consentState() === 'granted', event_name: name, event_id: rid('e_'), journey_id: journey.journey_id, session_id: session, submission_id: sub,
-      client_ts_utc: nowIso(), page_path: w.location.pathname, props: p, touch: currentTouch || {}, first_touch: journey.first_touch };
+    var j = ensureJourney(), s = ensureSession();
+    return { action: 'event', funnel_version: FV, build_id: BUILD_ID, test: OWNER_TEST || false, consent_analytics: consentState() === 'granted', event_name: name, event_id: rid('e_'), journey_id: j.journey_id, session_id: s, submission_id: sub,
+      client_ts_utc: nowIso(), page_path: w.location.pathname, props: p, touch: currentTouch || {}, first_touch: j.first_touch };
   }
   function enqueue(ev) { var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); flush(); }
 
@@ -159,22 +168,28 @@
     else if (name === 'submit_success') step = 'submitted';
     else if (name === 'result_render' && !/^error/.test(String(p.detail || ''))) step = 'result_seen';
     else if (name === 'cta_click') step = 'buy_click';
-    if (!step || OWNER_TEST || consentState() !== 'granted' || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
+    if (!step || OWNER_TEST || get(LS, K.aggregateOptOut) === true || countedSteps[step] || !C.aggregateEndpoint || C.env !== 'production') return;
     countedSteps[step] = 1;
-    try { w.fetch(C.endpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
-      headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'step', step: step, funnel_version: FV, build_id: BUILD_ID, consent_analytics: true, test: false }) }); } catch (e) {}
+    // Fixed event allowlist only: no visitor/session/submission IDs, URL, answers, consent state or attribution.
+    try { w.fetch(C.aggregateEndpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+      headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'aggregate_step', step: step, funnel_version: FV, build_id: BUILD_ID }) }); } catch (e) {}
   }
 
   /** Optional first-party funnel event: sent only with analytics consent; held in memory until a choice is made. */
+  var pageOnce = {};
   function track(name, props) {
-    var state = consentState(), ev = buildEvent(name, props);
+    countStep(name, props); // aggregate totals are independent of optional analytics consent
+    var state = consentState();
     if (state === 'denied') { stats.dropped_no_consent++; return null; }
+    var ev = buildEvent(name, props);
     if (state === 'unset') { if (pending.length < MAX_PENDING) pending.push(ev); return ev.event_id; }
-    countStep(name, props); enqueue(ev); gaEvent(name, props); return ev.event_id;
+    enqueue(ev); gaEvent(name, props); return ev.event_id;
   }
-  /** Fire at most once per key in this tab (guards double clicks / repeated renders). */
+  /** Fire once per page until optional analytics is accepted; no persistent analytics marker before consent. */
   function trackOnce(key, name, props) {
-    var k = (OWNER_TEST ? 'yms_v5_once_test:' : 'yms_v5_once:') + key; if (get(SS, k)) return null; var id = track(name, props); if (id) put(SS, k, 1); return id;
+    var k = (OWNER_TEST ? 'test:' : '') + key;
+    if (consentState() === 'granted') { var sk = 'yms_v5_once:' + k; if (get(SS, sk)) return null; var id = track(name, props); if (id) put(SS, sk, 1); return id; }
+    if (pageOnce[k]) return null; var mid = track(name, props); if (mid) pageOnce[k] = 1; return mid;
   }
 
   /** Assessment submission: strictly necessary, sent whatever the consent state, retried with the same submission_id. */
@@ -185,7 +200,7 @@
       submission_id: sub, journey_id: analyticsGranted || OWNER_TEST ? journey.journey_id : '', session_id: analyticsGranted || OWNER_TEST ? session : '',
       first_name: data.first_name, email: data.email, consent_marketing: data.consent_marketing === true,
       consent_version: data.consent_version || '', answers: data.answers || {},
-      first_touch: analyticsGranted ? journey.first_touch : {} };
+      first_touch: analyticsGranted ? ensureJourney().first_touch : {} };
     put(SS, K.subq, { submission_id: sub });
     var attempt = 0;
     function go() {
@@ -255,7 +270,7 @@
   /* ---------------- consent API */
   function accept() {
     saveConsent(true);
-    put(LS, K.journey, journey);
+    ensureJourney(); ensureSession(); persistOptionalAttribution();
     var held = pending.splice(0); held.forEach(function (ev) { ev.props.consent_analytics = true; countStep(ev.event_name, ev.props); var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); });
     loadAnalytics();
     track('consent_update', { detail: 'analytics_granted' });
@@ -263,8 +278,14 @@
     hideBanner(); return flush();
   }
   function reject() {
-    saveConsent(false); pending.length = 0; del(LS, K.journey); del(LS, K.queue); hideBanner();
+    saveConsent(false); pending.length = 0; del(LS, K.journey); del(LS, K.queue);
+    del(SS, K.journey); del(SS, K.session); del(SS, K.touch);
+    journey = null; session = null; currentTouch = null; hideBanner();
   }
+  function optOutAggregate() {
+    put(LS, K.aggregateOptOut, true); reject();
+  }
+  function allowAggregate() { del(LS, K.aggregateOptOut); }
   function withdraw() {
     reject();
     if (C.ga4Id) { w['ga-disable-' + C.ga4Id] = true; if (typeof w.gtag === 'function') w.gtag('consent', 'update', { analytics_storage: 'denied' }); }
@@ -285,11 +306,14 @@
     p.appendChild(d.createTextNode(t.body || '[DRAFT — needs owner wording] Analytics choice text.'));
     if (t.privacyUrl) { var pl = d.createElement('a'); pl.href = t.privacyUrl; pl.textContent = t.privacyLabel || 'Privacy'; pl.style.color = 'inherit'; p.appendChild(d.createTextNode(' ')); p.appendChild(pl); }
     var a = d.createElement('button'), r = d.createElement('button');
-    a.type = r.type = 'button'; a.textContent = t.accept || 'Accept analytics'; r.textContent = t.reject || 'Reject';
+    a.type = r.type = 'button'; a.textContent = t.accept || 'Accept analytics'; r.textContent = t.reject || 'Reject analytics';
     [a, r].forEach(function (b) { b.style.cssText = 'min-height:48px;padding:0 18px;margin-right:8px;border:1px solid #111827;background:#fff;color:#111827;font:inherit;cursor:pointer'; });
     a.setAttribute('data-yms-v5-accept', ''); r.setAttribute('data-yms-v5-reject', '');
     a.onclick = accept; r.onclick = reject;
-    banner.appendChild(p); banner.appendChild(a); banner.appendChild(r); d.body.appendChild(banner);
+    var off = d.createElement('button'); off.type = 'button'; off.textContent = t.aggregateOff || 'Turn off anonymous statistics';
+    off.style.cssText = 'min-height:44px;padding:0 8px;border:0;background:transparent;color:#111827;font:inherit;text-decoration:underline;cursor:pointer';
+    off.onclick = optOutAggregate;
+    banner.appendChild(p); banner.appendChild(a); banner.appendChild(r); banner.appendChild(d.createElement('br')); banner.appendChild(off); d.body.appendChild(banner);
   }
   function hideBanner() { if (banner && banner.parentNode) banner.parentNode.removeChild(banner); banner = null; }
 
@@ -300,8 +324,9 @@
   w.YMSV5 = {
     funnel_version: FV, env: ENV, track: track, trackOnce: trackOnce, submitAssessment: submitAssessment, flush: flush,
     markPrivate: markPrivate,
-    consent: { state: consentState, accept: accept, reject: reject, withdraw: withdraw, show: showBanner },
-    journeyId: function () { return journey.journey_id; }, visitType: function () { return visitType; },
+    consent: { state: consentState, accept: accept, reject: reject, withdraw: withdraw, show: showBanner,
+      aggregateOptOut: optOutAggregate, allowAggregate: allowAggregate, aggregateEnabled: function () { return get(LS, K.aggregateOptOut) !== true; } },
+    journeyId: function () { return journey ? journey.journey_id : null; }, visitType: function () { return visitType; },
     _debug: { journey: function () { return journey; }, queue: queue, pending: function () { return pending.slice(); },
               stats: stats, touch: function () { return currentTouch; }, analyticsLoaded: function () { return analyticsLoaded; } }
   };
