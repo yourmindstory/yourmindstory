@@ -283,7 +283,7 @@
     journey = null; session = null; currentTouch = null; hideBanner();
   }
   function optOutAggregate() {
-    put(LS, K.aggregateOptOut, true); reject();
+    put(LS, K.aggregateOptOut, true);
   }
   function allowAggregate() { del(LS, K.aggregateOptOut); }
   function withdraw() {
@@ -312,7 +312,7 @@
     a.onclick = accept; r.onclick = reject;
     var off = d.createElement('button'); off.type = 'button'; off.textContent = t.aggregateOff || 'Turn off anonymous statistics';
     off.style.cssText = 'min-height:44px;padding:0 8px;border:0;background:transparent;color:#111827;font:inherit;text-decoration:underline;cursor:pointer';
-    off.onclick = optOutAggregate;
+    off.onclick = function () { optOutAggregate(); off.disabled = true; off.textContent = t.aggregateOffDone || 'Anonymous statistics are off'; };
     banner.appendChild(p); banner.appendChild(a); banner.appendChild(r); banner.appendChild(d.createElement('br')); banner.appendChild(off); d.body.appendChild(banner);
   }
   function hideBanner() { if (banner && banner.parentNode) banner.parentNode.removeChild(banner); banner = null; }
