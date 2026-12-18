@@ -59,7 +59,10 @@
   <p>You have the right to access the data we hold about you, request correction or deletion, withdraw consent at any time, and object to processing. To exercise any of these rights, DM on TikTok <a href="https://www.tiktok.com/@dontsleepwithavoidantmen" target="_blank" rel="noopener" onclick="gtag('event','inline_click',{'link':'tiktok_dm'});">@dontsleepwithavoidantmen</a> or email <a href="mailto:hello@yourmindstory.co.uk" onclick="gtag('event','inline_click',{'link':'email'});">hello@yourmindstory.co.uk</a>. You can unsubscribe from emails at any time using the link at the bottom of any email.</p>
 
   <h2>Cookies</h2>
-  <p>The assessment uses essential browser storage to remember your progress and retry a submission. Optional analytics are controlled by the choice shown on the consultation pages. If you accept, a random visit ID connects activity across the quiz, results and offer pages; where a matching purchase is available, it may be linked to that visit to measure whether the journey led to a sale. The visit ID may be linked to your consultation record for this measurement. Your answers, free text and contact details are not included in analytics event fields. If you reject, optional journey events and analytics are not recorded, and your result is still provided. The consultation uses first-party measurement and, if you accept, Google Analytics 4; Microsoft Clarity is not loaded on the questions or personalised results pages. The general site Cookie settings also control any other optional analytics or advertising tools described here. You can change your choice at any time using Cookie settings. You can also clear browser storage and cookies through your browser settings.</p>
+  <p>The assessment uses essential browser storage to remember progress and retry an operational submission. Your Mind Story also measures page and quiz steps in daily totals to improve the service. These aggregate counts contain no visit, session or submission ID, answers, contact details, campaign parameters or individual browsing history. They do not connect a quiz to a named person or purchase. Anonymous statistics are on by default; you can turn them off or on below. This choice is stored in your browser so it can be respected on later visits. If you accept optional analytics, a separate random visit ID may connect activity across quiz, result and offer pages and may be matched with an available purchase. That optional journey tracking is not used when you reject analytics. Your result is provided regardless of analytics choice. Google Analytics 4 and Microsoft Clarity load only after optional analytics is accepted; Clarity is excluded from questions and personalised results. These measurement arrangements require the V6 aggregate backend and notice to be in place before release.</p>
+  <p><strong>Anonymous statistics:</strong> <span id="yms-aggregate-status" aria-live="polite">Loading preference…</span></p>
+  <p><button id="yms-aggregate-off" type="button">Turn off anonymous statistics</button>
+  <button id="yms-aggregate-on" type="button">Turn on anonymous statistics</button></p>
 
   <hr class="rule">
 
@@ -74,7 +77,7 @@
   <h2>Products and refunds</h2>
   <p>Due to the nature of immediate digital access, all sales are final. If you experience a technical issue preventing access to your purchase, or if you need support getting the most from the tools within 21 days of purchase, contact us and we will help you.</p>
 
-  <p style="margin-top:24px;font-size:0.75rem;color:rgba(36, 35, 31,0.40);">Last updated September 2026.</p>
+  <p style="margin-top:24px;font-size:0.75rem;color:rgba(36, 35, 31,0.40);">Last updated December 2026.</p>
 
   
 
@@ -83,5 +86,21 @@
   <div class="footer">
     <div><a href="about.html">About</a> &middot; <a href="success-stories.html">Success Stories</a> &middot; <a href="/consultation/">Quiz</a> &middot; <a href="why-this-works.html">Why This Works</a> &middot; <a href="/anxiety-hypnotherapy/">Hypnotherapy for anxiety</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="https://www.tiktok.com/@dontsleepwithavoidantmen" target="_blank" rel="noopener">TikTok</a></div>
   </div>
+<script>
+(function () {
+  var key = 'yms_v6_aggregate_optout';
+  var status = document.getElementById('yms-aggregate-status');
+  var off = document.getElementById('yms-aggregate-off');
+  var on = document.getElementById('yms-aggregate-on');
+  function render() {
+    var disabled = false;
+    try { disabled = localStorage.getItem(key) === 'true'; } catch (e) {}
+    status.textContent = disabled ? 'Off on this browser.' : 'On by default on this browser.';
+  }
+  off.addEventListener('click', function () { try { localStorage.setItem(key, 'true'); } catch (e) {} render(); });
+  on.addEventListener('click', function () { try { localStorage.removeItem(key); } catch (e) {} render(); });
+  render();
+})();
+</script>
 <script src="/assets/yms-consent.js?v=20261001-tracking" defer></script></body>
 </html>
