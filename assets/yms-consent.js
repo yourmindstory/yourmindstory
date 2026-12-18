@@ -9,8 +9,7 @@
   var analyticsKey='yms_analytics_consent',adsKey='yms_ads_consent',bannerId='yms-consent-banner';
   function read(key){try{return localStorage.getItem(key)}catch(e){return null}}
   function write(key,value){try{localStorage.setItem(key,value)}catch(e){}}
-  // 25 Nov 2026 (owner decision): back to the September setup. No banner; analytics on unless she chose Reject before.
-  if(read(analyticsKey)===null)write(analyticsKey,'yes');
+  // Unknown choice stays unset. Optional analytics only starts after an explicit choice.
   function clearFirstPartyTrackingCookies(){['_ga','_gid','_gat','_gcl_au','_fbp','_fbc'].forEach(function(n){document.cookie=n+'=; Max-Age=0; path=/; SameSite=Lax';document.cookie=n+'=; Max-Age=0; path=/; domain=.yourmindstory.co.uk; SameSite=Lax'})}
   function queue(name,params){window.__ymsPendingEvents=window.__ymsPendingEvents||[];window.__ymsPendingEvents.push({name:name,params:params||{}})}
   function flush(){if(!window.YMSQuiz||!window.YMSQuiz.track)return;var pending=window.__ymsPendingEvents||[];window.__ymsPendingEvents=[];pending.forEach(function(e){window.YMSQuiz.track(e.name,e.params)})}
@@ -26,7 +25,7 @@
   function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
   function clearFirstPartyAttribution(){try{ATTR_KEYS.concat(['landing_url','referrer']).forEach(function(k){sessionStorage.removeItem(ATTR_PREFIX+k)})}catch(e){}}
   function captureFirstPartyAttribution(){
-    if(read(analyticsKey)==='no')return;
+    if(read(analyticsKey)!=='yes')return;
     try{
       var p=new URLSearchParams(location.search),ref=document.referrer||'',external=false;
       try{external=!!ref&&new URL(ref).hostname.replace(/^www\./,'')!==location.hostname.replace(/^www\./,'')}catch(e){}
@@ -42,7 +41,7 @@
   // or answers. Not sent to Google, Clarity or Meta. Skipped after "Reject" and on the assessment/result pages.
   function recordFirstPartyVisit(){
     try{
-      if(read(analyticsKey)==='no')return;
+      if(read(analyticsKey)!=='yes')return;
       var path=location.pathname;
       if(/^\/(assessment\/(start|v3|v4-preview|result|choice)|preview)(\/|$)/.test(path))return;
       var seenKey='yms_visit_logged_'+path;if(ssGet(seenKey))return;ssSet(seenKey,'1');
@@ -107,7 +106,7 @@
     params.transport_type='beacon';if(read(analyticsKey)==='yes'&&!a.hasAttribute('data-rec-product'))track('offer_cta_click',params);
     var attr=window.YMSQuiz&&window.YMSQuiz.getAttribution?window.YMSQuiz.getAttribution():null;
     if(!attr){try{attr={};['utm_source','utm_medium','utm_campaign','utm_id','utm_term','utm_content'].forEach(function(k){attr[k]=sessionStorage.getItem('yms_quiz_'+k)||''})}catch(e){}}
-    if(attr&&!attr.utm_source&&read(analyticsKey)!=='no'){try{ATTR_KEYS.forEach(function(k){if(!attr[k])attr[k]=ssGet(ATTR_PREFIX+k)||''})}catch(e){}}
+    if(attr&&!attr.utm_source&&read(analyticsKey)==='yes'){try{ATTR_KEYS.forEach(function(k){if(!attr[k])attr[k]=ssGet(ATTR_PREFIX+k)||''})}catch(e){}}
     if(attr){
       ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id'].forEach(function(k){if(attr[k]&&!url.searchParams.has(k))url.searchParams.set(k,attr[k])});
       a.href=url.toString();
@@ -129,6 +128,7 @@
     })});
     return banner;
   }
-  // No banner and no floating 'Cookie settings' button (September setup). window.YMSConsent.open() still shows the choices.
+  // Show the existing choice banner when no preference is stored. Returning preferences remain in force.
   window.YMSConsent={open:openSettings,load:loadAnalytics};
+  if(read(analyticsKey)===null){if(document.body)openSettings();else document.addEventListener('DOMContentLoaded',openSettings,{once:true});}
 })();

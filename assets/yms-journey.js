@@ -16,6 +16,7 @@
   }
   function consent(){ var v = ls('yms_analytics_consent'); return v === 'yes' ? 'yes' : v === 'no' ? 'no' : 'unset'; }
   function identity(){
+    if(consent() !== 'yes') return { journeyId:'', submissionId:'', resultToken:'' };
     var last = {}; try{ last = JSON.parse(ss('yms_v3_last_submission') || '{}'); }catch(e){}
     var jid = q('jid') || q('yms_journey_id') || last.journeyId || ls('yms_v3_journey_id') || ss('yms_v3_handoff_jid');
     var sid = q('sid') || last.submissionId || ss('yms_v3_handoff_sid');
@@ -25,6 +26,7 @@
   }
   var sent = {};
   function send(page, events, onceKey){
+    if (consent() !== 'yes') return false;
     if (onceKey){ if (sent[onceKey]) return false; sent[onceKey] = 1; }
     var id = identity();
     if (!id.journeyId && !id.submissionId && !id.resultToken) return false;
