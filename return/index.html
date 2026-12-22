@@ -4,21 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Return to Yourself Check-In | Your Mind Story</title>
+<title>Return to Yourself | Your Mind Story</title>
+<!-- Short link (22 Dec 2026): yourmindstory.co.uk/return -> Return to Yourself with Group Sessions (£117) on Stan.
+     Existing check-in links that carry ?day=0/7/14/21 (e.g. from /welcome/) still open the check-in. -->
 <script>
 (function () {
   var params = new URLSearchParams(window.location.search);
-  var day = params.get('day') || '0';
-  var checkpoints = {'0':'baseline','7':'week1','14':'week2','21':'week3'};
-  var point = checkpoints[day] || 'baseline';
-  params.delete('day');
-  params.set('point', point);
-  window.location.replace('/checkin-return.html?' + params.toString());
+  if (params.has('day')) {
+    var checkpoints = {'0':'baseline','7':'week1','14':'week2','21':'week3'};
+    var point = checkpoints[params.get('day')] || 'baseline';
+    params.delete('day');
+    params.set('point', point);
+    window.location.replace('/checkin-return.html?' + params.toString());
+    return;
+  }
+  window.location.replace('https://stan.store/Yourmindstory/p/return-to-yourself-eli637kx' + window.location.search);
 }());
 </script>
+<noscript><meta http-equiv="refresh" content="0;url=https://stan.store/Yourmindstory/p/return-to-yourself-eli637kx"></noscript>
+<style>body{font-family:Arial,sans-serif;text-align:center;padding:40px;color:#111827}</style>
 </head>
 <body>
-<p>Opening your check-in…</p>
-<noscript><p><a href="/checkin-return.html?point=baseline">Click here to open your check-in</a>.</p></noscript>
+<p><a href="https://stan.store/Yourmindstory/p/return-to-yourself-eli637kx">Continue</a></p>
 </body>
 </html>
