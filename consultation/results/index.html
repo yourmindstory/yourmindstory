@@ -185,6 +185,22 @@ main:not(.has-bar){padding-bottom:24px}
   }
 
   function formatPrice(route){ return '£'+String(route.price); }
+  /* V6: address the answer to Q13 before the first offer. The narrow routes
+     use the same register, with scope-specific cost and time details. */
+  function prepareObjection(art, route){
+    var obj=art.querySelector('[data-v5-q13]'), key=Q13N[q13key]||'7', html=Q13[key]||'';
+    if(!obj)return null;
+    if(route.kind==='single'||route.kind==='pair'){
+      var single=route.kind==='single', weeks=single?3:6;
+      if(key==='5'){
+        html='<p>I&#x27;m worried about the cost.</p><p>I understand that '+formatPrice(route)+' is an investment, and I want you to feel comfortable making it.</p><p>You&#x27;re getting '+(single?'one guided hypnotherapy session':'two guided hypnotherapy sessions')+' and '+weeks+' weeks of progress support.</p><p>It&#x27;s one payment of '+formatPrice(route)+'. No subscription. You also have my 21-day money-back guarantee.</p>';
+      }else if(key==='6'){
+        html='<p>I don&#x27;t know if I have the time.</p><p>Listen to the guided sessions at a time that suits you. Before bed is a practical time to fit them into your routine.</p><p>Set aside a little time each week for your progress review.</p>';
+      }
+    }
+    obj.innerHTML=html;obj.hidden=!html;
+    return obj;
+  }
   function narrowOffer(art, route){
     var intro=art.querySelector('.intro'), personalSlot=intro.querySelector('[data-v5-personal]');
     var panel=el('section','intro result-intro');
@@ -232,7 +248,8 @@ main:not(.has-bar){padding-bottom:24px}
     var secondary=el('section','offer');
     secondary.appendChild(el('h2',null,route.name.replace(' → ',' & ')));secondary.appendChild(el('p','price',formatPrice(route)));secondary.appendChild(master.querySelector('.micro').cloneNode(true));
     var b=el('a','cta',a.textContent);b.setAttribute('data-cta','');secondary.appendChild(b);
-    art.replaceChildren.apply(art,[panel,offer].concat(method?[method]:[]).concat(bio?[bio]:[]).concat([promise,secondary]));
+    var objection=art.querySelector('[data-v5-q13]');
+    art.replaceChildren.apply(art,[panel].concat(objection&&!objection.hidden?[objection]:[]).concat([offer]).concat(method?[method]:[]).concat(bio?[bio]:[]).concat([promise,secondary]));
   }
   /* £497, £117 and £87 for the complete four-stage recommendation. Reuses the approved £117 page wording. */
   function threeOffers(art, offers){
@@ -361,11 +378,12 @@ main:not(.has-bar){padding-bottom:24px}
       appendPersonal(lowSlot,res,summary);
     }else{
       appendPersonal(art.querySelector('[data-v5-personal]'),res,summary);
+      var obj=prepareObjection(art,route);
       if(narrow)narrowOffer(art,route);
       else{
-        var obj=art.querySelector('[data-v5-q13]'),html=Q13[Q13N[q13key]||'7']||'';
-        obj.innerHTML=html;obj.hidden=!html;
         arrangeEarlyOffer(art);
+        var earlyOffer=art.querySelector('.offer-summary');
+        if(obj&&!obj.hidden&&earlyOffer)earlyOffer.before(obj);
         [].forEach.call(art.querySelectorAll('.roadmap p'),function(p){
           if(p.textContent.indexOf('We begin with Quiet the Alarm and work through each stage in order')===0)p.textContent='The complete programme follows the four stages in order, beginning with Quiet the Alarm.';
         });
@@ -400,7 +418,8 @@ main:not(.has-bar){padding-bottom:24px}
       once('reveal_click');content.hidden=false;reveal.setAttribute('aria-expanded','true');control.hidden=true;
       once('recommendation_render');
       var title=content.querySelector('.offer h2'),promise=content.querySelector('.offer .promise'),price=content.querySelector('.offer .price');
-      if(title){title.tabIndex=-1;title.focus();}
+      var objection=content.querySelector('[data-v5-q13]:not([hidden])'), focusTarget=objection||title;
+      if(focusTarget){focusTarget.tabIndex=-1;focusTarget.focus();}
       observeVisible(title,function(){once('recommendation_view');});
       observeVisible(promise||price,function(){once('offer_exposure');});
       if(choice)content.querySelectorAll('.choice').forEach(function(card){var o=offerOf(card);observeVisible(card.querySelector('.price'),function(){once('price_view','offer_'+o.price,o);});});
