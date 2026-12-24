@@ -501,7 +501,7 @@ main:not(.has-bar){padding-bottom:24px}
     var reveal=el('button','cta','So what should I do?');reveal.type='button';reveal.setAttribute('aria-expanded','false');reveal.setAttribute('aria-controls',content.id);control.appendChild(reveal);
     art.appendChild(control);art.appendChild(content);
     stateBox.hidden=true;mount.replaceChildren(art);document.title='Your consultation results | Your Mind Story';
-    var detail='seg='+(segment||'')+';q13='+q13key+';visit='+T.visitType()+';build=stage_matched_readiness_v2';
+    var detail='seg='+(segment||'')+';q13='+q13key+';visit='+T.visitType()+';build=stage_matched_readiness_v3';
     var props={product:product,value_gbp:route.price,submission_id:res.submission_id,detail:detail};
     if(fromQuiz)T.trackOnce('result_render:'+token,'result_render',props);else T.track('result_return_view',props);
     function once(name,placement,o){var p=Object.assign({},props);if(o){p.product=o.key;p.value_gbp=o.price;}if(reason)p.detail=detail+';support_reason='+reason;if(placement)p.cta_placement=placement;T.trackOnce(name+':'+token+':'+p.product+':'+(placement||''),name,p);}
@@ -552,6 +552,18 @@ main:not(.has-bar){padding-bottom:24px}
         show(plan);
       },function(){once('readiness_view');});
     });
+    // V6 (owner request 24 Dec 2026): someone coming back (an email link, another device, a refresh) whose readiness answers
+    // are already saved sees the same recommendation straight away, without pressing reveal or answering again.
+    // Email links to a result that needs no readiness questions also open straight at the recommendation.
+    (function(){
+      var saved=qualify&&savedReadiness(res,token),restored=saved&&YMSRecommendation.readinessPlan(summary,saved);
+      var fromEmail=/[?&]utm_source=mailerlite(&|$)/.test(location.search);
+      if(restored&&!restored.gate&&restored.primary.key===saved.product){detail+=';restored=1';props.detail=detail;reason=restored.reason;show(restored);}
+      else if(!qualify&&fromEmail){detail+=';restored=1';props.detail=detail;show(null);}
+      else return;
+      var target=content.querySelector('.choice.primary,.offer-summary,.offer.low,.offer');
+      if(target)setTimeout(function(){target.scrollIntoView({block:'start'});},60);
+    })();
   }
 
   /* Persistent purchase bar (v19 reference behaviour): appears once the programme promise is reached, hides while an inline
