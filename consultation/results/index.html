@@ -263,7 +263,7 @@ main:not(.has-bar){padding-bottom:24px}
   }
   /* September's goal and commitment gate, then a support preference only
      for aligned/committed respondents. No price choice is inferred. */
-  function showReadiness(control, summary, onDone){
+  function showReadiness(control, summary, onDone, onView){
     var answers={};
     function questions(title,fields,onSubmit){
       control.replaceChildren();
@@ -279,6 +279,7 @@ main:not(.has-bar){padding-bottom:24px}
       var submit=el('button','cta','Show me where I’d start');submit.type='submit';form.appendChild(submit);
       form.addEventListener('submit',function(e){e.preventDefault();var data=new FormData(form);fields.forEach(function(q){answers[q.key]=q.key==='support'?String(data.get(q.key)):Number(data.get(q.key));});onSubmit();});
       control.appendChild(form);heading.focus();
+      if(onView)onView();
     }
     function next(){
       var plan=YMSRecommendation.readinessPlan(summary,answers);
@@ -301,7 +302,7 @@ main:not(.has-bar){padding-bottom:24px}
             {value:0,label:'Yes.'},{value:1,label:'I think so, but consistency is something I struggle with.'},{value:2,label:'I’m not sure.'},{value:3,label:'No.'}
           ]}
         ],next);
-      }else onDone(plan);
+      }else onDone(plan,answers);
     }
     next();
   }
@@ -437,6 +438,28 @@ main:not(.has-bar){padding-bottom:24px}
     } else { main.classList.remove('has-bar'); }
   }
 
+  /* Readiness answers are strictly necessary for showing the same recommendation again, so they are saved whatever the
+     analytics choice (like the consultation answers). Tab copy first, then the backend copy from the results lookup. */
+  var READY_KEY='yms_v6_readiness:';
+  function savedReadiness(res,tok){
+    var s=null;try{s=JSON.parse(sessionStorage.getItem(READY_KEY+tok));}catch(e){}
+    s=s||res.readiness||null;
+    if(!s||!s.product||[0,1,2,3].indexOf(s.goal)<0||[0,1,2,3].indexOf(s.commitment)<0)return null;
+    return {goal:s.goal,commitment:s.commitment,support:s.support||undefined,product:s.product};
+  }
+  function saveReadiness(tok,answers,plan){
+    var rec={goal:answers.goal,commitment:answers.commitment,support:answers.support||'',product:plan.primary.key};
+    try{sessionStorage.setItem(READY_KEY+tok,JSON.stringify(rec));}catch(e){}
+    if(!C.endpoint)return;
+    var body={action:'readiness',result_token:tok,goal:answers.goal,commitment:answers.commitment,support:answers.support||''};
+    if(C.stagingKey)body.staging_key=C.stagingKey;
+    var attempt=0;
+    (function go(){attempt++;
+      fetch(C.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),credentials:'omit',keepalive:true})
+        .then(function(r){return r.json();}).then(function(j){if(!j||(!j.ok&&(j.error==='busy'||j.error==='server_error')&&attempt<3))setTimeout(go,800*attempt);},function(){if(attempt<3)setTimeout(go,800*attempt);});
+    })();
+  }
+
   function render(res){
     if(!res.recommendation_version)return renderLegacy(res);
     segment = res.q12; q13key = res.q13 || '';
@@ -478,7 +501,7 @@ main:not(.has-bar){padding-bottom:24px}
     var reveal=el('button','cta','So what should I do?');reveal.type='button';reveal.setAttribute('aria-expanded','false');reveal.setAttribute('aria-controls',content.id);control.appendChild(reveal);
     art.appendChild(control);art.appendChild(content);
     stateBox.hidden=true;mount.replaceChildren(art);document.title='Your consultation results | Your Mind Story';
-    var detail='seg='+(segment||'')+';q13='+q13key+';visit='+T.visitType()+';build=stage_matched_readiness_v1';
+    var detail='seg='+(segment||'')+';q13='+q13key+';visit='+T.visitType()+';build=stage_matched_readiness_v2';
     var props={product:product,value_gbp:route.price,submission_id:res.submission_id,detail:detail};
     if(fromQuiz)T.trackOnce('result_render:'+token,'result_render',props);else T.track('result_return_view',props);
     function once(name,placement,o){var p=Object.assign({},props);if(o){p.product=o.key;p.value_gbp=o.price;}if(reason)p.detail=detail+';support_reason='+reason;if(placement)p.cta_placement=placement;T.trackOnce(name+':'+token+':'+p.product+':'+(placement||''),name,p);}
@@ -515,7 +538,19 @@ main:not(.has-bar){padding-bottom:24px}
     reveal.addEventListener('click',function(){
       if(!content.hidden)return;
       once('reveal_click');
-      if(qualify)showReadiness(control,summary,show);else show(null);
+      if(!qualify)return show(null);
+      // V6 persistence (24 Dec 2026): a saved readiness choice (this tab or the backend) goes straight to the same recommendation.
+      var saved=savedReadiness(res,token),restored=saved&&YMSRecommendation.readinessPlan(summary,saved);
+      if(restored&&!restored.gate&&restored.primary.key===saved.product){reason=restored.reason;show(restored);return;}
+      showReadiness(control,summary,function(plan,answers){
+        if(answers&&answers.goal!==undefined){
+          reason=plan.reason;
+          var detail2=detail+';support_reason='+plan.reason+';goal='+answers.goal+';commitment='+answers.commitment+(answers.support?';support='+answers.support:'');
+          T.trackOnce('readiness_complete:'+token,'readiness_complete',Object.assign({},props,{product:plan.primary.key,value_gbp:plan.primary.price,detail:detail2}));
+          saveReadiness(token,answers,plan);
+        }
+        show(plan);
+      },function(){once('readiness_view');});
     });
   }
 
