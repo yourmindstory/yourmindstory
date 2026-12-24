@@ -45,6 +45,16 @@ main:not(.has-bar){padding-bottom:24px}
 .choice:not(.primary) .cta{background:#fff;color:#111827;border:1px solid #111827}
 .choice .benefit{font-weight:400;margin:6px 0}
 .choice .benefit.lead{font-weight:700}
+.readiness-gate fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+.readiness-gate legend{font-weight:700;margin-bottom:10px}
+.readiness-gate label{display:flex;gap:10px;align-items:flex-start;padding:11px 10px;border:1px solid #c7cec5;margin:7px 0;background:#fff}
+.readiness-gate input{flex-shrink:0;margin-top:5px}
+.alternative-offer{padding:14px 0;border-top:1px solid #e7e8e6}
+.alternative-offer h3{margin:0 0 6px;font-size:18px}
+.alternative-offer .price{font:700 18px 'DM Sans',Arial,sans-serif;display:inline;margin:0}
+.alternative-offer a{display:inline-block;padding:8px 0;font-weight:700;color:#111827}
+.alternative-offers h2{font-size:23px}
+.choice .recommendation-label{font-size:13px;font-weight:700;text-align:center;color:#62666d}
 </style>
 </head>
 <body>
@@ -59,7 +69,7 @@ main:not(.has-bar){padding-bottom:24px}
 <script src="/assets/consultation/config.js"></script>
 <script src="/assets/consultation/tracking.js"></script>
 <script src="/assets/consultation/result-explanation.js"></script>
-<script src="/assets/consultation/recommendation.js?v=20261217"></script>
+<script src="/assets/consultation/recommendation.js?v=20261224-readiness1"></script>
 <script>
 (function(){
   'use strict';
@@ -251,41 +261,108 @@ main:not(.has-bar){padding-bottom:24px}
     var objection=art.querySelector('[data-v5-q13]');
     art.replaceChildren.apply(art,[panel].concat(objection&&!objection.hidden?[objection]:[]).concat([offer]).concat(method?[method]:[]).concat(bio?[bio]:[]).concat([promise,secondary]));
   }
-  /* £497, £117 and £87 for the complete four-stage recommendation. Reuses the approved £117 page wording. */
-  function threeOffers(art, offers){
-    var summary=art.querySelector('.offer-summary'), details=art.querySelector('.offer-details');
-    var weekly='Weekly Progress Support throughout your 12-week journey';
+  /* September's goal and commitment gate, then a support preference only
+     for aligned/committed respondents. No price choice is inferred. */
+  function showReadiness(control, summary, onDone){
+    var answers={};
+    function questions(title,fields,onSubmit){
+      control.replaceChildren();
+      var form=el('form','readiness-gate');
+      var heading=el('h2',null,title);heading.tabIndex=-1;form.appendChild(heading);
+      fields.forEach(function(q){
+        var fs=el('fieldset');fs.appendChild(el('legend',null,q.label));
+        q.options.forEach(function(option,i){
+          var label=el('label'),input=el('input');input.type='radio';input.name=q.key;input.value=String(option.value);input.required=true;
+          label.appendChild(input);label.appendChild(el('span',null,option.label));fs.appendChild(label);
+        });form.appendChild(fs);
+      });
+      var submit=el('button','cta','Show me where I’d start');submit.type='submit';form.appendChild(submit);
+      form.addEventListener('submit',function(e){e.preventDefault();var data=new FormData(form);fields.forEach(function(q){answers[q.key]=q.key==='support'?String(data.get(q.key)):Number(data.get(q.key));});onSubmit();});
+      control.appendChild(form);heading.focus();
+    }
+    function next(){
+      var plan=YMSRecommendation.readinessPlan(summary,answers);
+      if(plan.gate==='support'){
+        questions('What kind of support would suit you?', [{key:'support',label:'Choose what feels right for you.',options:[
+          {value:'private',label:'Personalised one-to-one sessions with Onye, plus group support.'},
+          {value:'group',label:'Group sessions and support as I work through the journey.'},
+          {value:'independent',label:'I prefer to work through the guided sessions independently.'},
+          {value:'unsure',label:'I’m not sure. Help me choose.'}
+        ]}],next);
+      }else if(plan.gate==='readiness'){
+        questions('Before I recommend the best way to work through this, I need to know two things.',[
+          {key:'goal',label:'Which sounds most like what you want now?',options:[
+            {value:0,label:'I want help understanding myself, breaking the cycle and getting my mind back.'},
+            {value:1,label:'I mainly want to understand him and what his behaviour means.'},
+            {value:2,label:'I mainly want help getting him back or changing his behaviour.'},
+            {value:3,label:'I’m not sure yet.'}
+          ]},
+          {key:'commitment',label:'The complete journey is 12 weeks. Your main job is to press play each day, spend around 15 minutes once a week writing Your Mind Story, and complete a short check-in. Can you commit to that?',options:[
+            {value:0,label:'Yes.'},{value:1,label:'I think so, but consistency is something I struggle with.'},{value:2,label:'I’m not sure.'},{value:3,label:'No.'}
+          ]}
+        ],next);
+      }else onDone(plan);
+    }
+    next();
+  }
+  function adaptCompleteObjection(content,primary){
+    var obj=content.querySelector('[data-v5-q13]');if(!obj||obj.hidden)return;
+    if(primary.kind==='low'){obj.hidden=true;return;}
+    if(q13key==='cost'){
+      obj.replaceChildren(el('p',null,"I'm worried about the cost."),el('p',null,'I want you to feel comfortable with your decision. The three levels differ in the personal support included. You can see the full one-off price and the alternatives below, and choose what fits your needs and budget.'));
+    }else if(q13key==='nothing_will_work'&&!primary.guarantee){
+      var ps=obj.querySelectorAll('p');if(ps[1])ps[1].textContent=ps[1].textContent.replace(' You can explore the work with my 21-day money-back guarantee.','');
+    }
+  }
+  /* One primary recommendation, with the other suitable tiers as compact
+     alternatives. Existing stage recommendation stays separate from support. */
+  function qualifiedOffers(content, plan){
+    var primary=plan.primary,summary=content.querySelector('.offer-summary'),details=content.querySelector('.offer-details');
+    adaptCompleteObjection(content,primary);
+    if(primary.kind==='low'){
+      var offer=el('section','offer offer-summary low');offer.appendChild(el('h2',null,'Start with The Bare Minimum'));
+      offer.appendChild(el('p','promise','Five things a woman needs to stay healthy in love.'));
+      offer.appendChild(el('p',null,'Your answers show this is affecting more than one area of your life, but you’re still looking to understand what’s happening with him. Start here if that feels right for you.'));
+      offer.appendChild(el('p','price',formatPrice(primary)));
+      var link=el('a','cta','Get The Bare Minimum');link.setAttribute('data-cta','');link.dataset.offer=primary.key;offer.appendChild(link);
+      content.replaceChildren(offer);return;
+    }
     summary.querySelectorAll('.price,.micro,a[data-cta]').forEach(function(node){node.remove();});
     summary.classList.add('three-offers');
-    // Owner-approved introduction to the choice (17 December 2026). It replaces the one-line programme description.
-    var promise=summary.querySelector('.promise'), at=promise.nextElementSibling;
-    ["Imagine being so invested in your own life, your health, your happiness and your ambitions that their behaviour no longer dictates how you feel.",
-     'Practise different responses with Cognitive Behavioural Hypnotherapy.','One session a day. Just press play.'].forEach(function(text){summary.insertBefore(el('p','lead-in',text),at);});
-    summary.insertBefore(el('p','choose','Choose how I can help you.'),at);at.remove();
-    var last=summary;
-    offers.forEach(function(o){
-      var card=el('section','choice'+(o.primary?' primary':''));card.dataset.offer=o.key;
-      var title=el('h3');
-      o.name.split(/(One-to-One|Self-Guided)/).forEach(function(part){title.appendChild(/-/.test(part)?el('span','nb',part):document.createTextNode(part));});
-      card.appendChild(title);
-      var list=[];
-      if(o.oneToOne)list.push(['Three personalised, bespoke 60-minute one-to-one Cognitive Behavioural Hypnotherapy sessions with me','lead']);
-      list.push(['Four guided hypnotherapy audio sessions'],['21 guided daily practices per stage'],['Your Mind Story Workbook'],[weekly],['Emergency Reset audio']);
-      if(o.community)list.push(['Private community'],['Private live group sessions with me']);
-      list.forEach(function(x){card.appendChild(el('p','benefit'+(x[1]?' '+x[1]:''),x[0]));});
-      card.appendChild(el('p','price','£'+o.price));
-      card.appendChild(el('p','micro','No subscription. Just one payment.'));
-      var a=el('a','cta','Start my journey');a.setAttribute('data-cta','');a.dataset.offer=o.key;a.setAttribute('aria-label','Start my journey: '+o.name+', £'+o.price);card.appendChild(a);
-      if(o.guarantee)card.appendChild(el('p','micro','21-day money-back guarantee. No questions asked.'));
-      last.after(card);last=card;
+    var promise=summary.querySelector('.promise'),descriptor=promise.nextElementSibling;
+    descriptor.textContent='Your four-stage Cognitive Behavioural Hypnotherapy journey. One session a day. Just press play.';
+    var reasons={moderate_scope:'Your results show several areas to work through. I recommend beginning with the full self-guided journey, one stage at a time.',uncertain_readiness:'You have some uncertainty about the commitment. I recommend starting with the independent journey, so you can work through the four stages at your own pace.',private_requested:'You said you would prefer personalised one-to-one support. This is the option with private sessions as well as group support.',group_requested:'You said you would like group support as you work through the four stages. This option includes live group sessions.',independent_requested:'You said you prefer to work independently. This is the full four-stage journey without live group sessions.',supported_default:'You’re ready to work on yourself and are open to guidance. I recommend the supported group journey as a starting point.'};
+    summary.appendChild(el('p',null,reasons[plan.reason]));
+    var card=el('section','choice primary');card.dataset.offer=primary.key;
+    card.appendChild(el('p','recommendation-label','MY RECOMMENDATION FOR YOU'));
+    card.appendChild(el('h3',null,primary.name));
+    var list=['Four guided hypnotherapy audio sessions','21 guided daily practices per stage','Your Mind Story Workbook','Weekly Progress Support throughout your 12-week journey','Emergency Reset audio'];
+    if(primary.oneToOne)list.unshift('Three personalised, bespoke 60-minute one-to-one Cognitive Behavioural Hypnotherapy sessions with me');
+    if(primary.community)list.push('Private community','Private live group sessions with me');
+    list.forEach(function(t){card.appendChild(el('p','benefit',t));});
+    card.appendChild(el('p','price',formatPrice(primary)));card.appendChild(el('p','micro','No subscription. Just one payment.'));
+    var a=el('a','cta','Start my journey');a.setAttribute('data-cta','');a.dataset.offer=primary.key;a.setAttribute('aria-label','Start my journey: '+primary.name+', '+formatPrice(primary));card.appendChild(a);
+    if(primary.guarantee)card.appendChild(el('p','micro','21-day money-back guarantee. No questions asked.'));
+    summary.after(card);
+    var alternatives=el('section','alternative-offers');alternatives.appendChild(el('h2',null,'Other ways to work through the same journey'));
+    plan.alternatives.forEach(function(o){
+      var section=el('div','alternative-offer');section.dataset.offer=o.key;
+      section.appendChild(el('h3',null,o.name));section.appendChild(el('p',null,o.oneToOne?'Includes private and group sessions.':o.community?'Includes community and group sessions.':'Work through the guided sessions independently.'));
+      section.appendChild(el('p','price',formatPrice(o)));section.appendChild(el('p','micro','One payment. '+(o.guarantee?'21-day money-back guarantee.':'')));
+      var link=el('a',null,'Choose this option');link.setAttribute('data-cta','');link.dataset.offer=o.key;link.setAttribute('aria-label','Choose '+o.name+', '+formatPrice(o));section.appendChild(link);alternatives.appendChild(section);
     });
-    // The longer description and closing section below describe the primary £117 offer.
-    var primary=offers.find(function(o){return o.primary;});
-    if(details)details.insertBefore(el('h2',null,primary.name),details.firstChild);
-    var g=art.querySelector('.guarantee'), foot=g.querySelector('.price');
-    g.querySelectorAll('p').forEach(function(p){p.textContent=p.textContent.replace('Give Return to Yourself a try.','Give '+primary.name+' or '+offers[2].name+' a try.');});
-    foot.before(el('h3',null,primary.name));
-    g.querySelector('a[data-cta]').dataset.offer=primary.key;
+    card.after(alternatives);
+    if(details){
+      details.insertBefore(el('h2',null,primary.name),details.firstChild);
+      if(!primary.community)Array.from(details.querySelectorAll('h3.inclusion')).filter(function(n){return n.textContent==='Private community'||n.textContent==='Private live group sessions with me';}).forEach(function(n){var p=n.nextElementSibling;if(p&&p.tagName==='P')p.remove();n.remove();});
+    }
+    var guarantee=content.querySelector('.guarantee');
+    if(guarantee&&!primary.guarantee){guarantee.replaceChildren(el('h2',null,primary.name),el('p','price',formatPrice(primary)),el('p','micro','No subscription. Just one payment.'));var closing=el('a','cta','Start my journey');closing.setAttribute('data-cta','');guarantee.appendChild(closing);}
+    [details,guarantee].filter(Boolean).forEach(function(section){
+      section.querySelectorAll('.price').forEach(function(n){n.textContent=formatPrice(primary);});
+      section.querySelectorAll('.micro').forEach(function(n){if(n.textContent.indexOf('£9.75')!==-1||(!primary.guarantee&&n.textContent.indexOf('21-day')!==-1))n.remove();});
+      section.querySelectorAll('a[data-cta]').forEach(function(n){n.dataset.offer=primary.key;});
+    });
   }
   // Only count a visible element after one continuous second at 50% intersection.
   // Also check viewport, document visibility and centre-point occlusion by another element.
@@ -389,49 +466,56 @@ main:not(.has-bar){padding-bottom:24px}
         });
       }
     }
-    // The choice replaces the single £117 offer only when switched on; owner tests can preview it with &offers=3.
-    var choice=route.kind==='complete'&&summary.qualifying.length>=3&&(YMSRecommendation.threeOffersLive||(/[?&]ymstest=on(&|$)/.test(location.search)&&/[?&]offers=3(&|$)/.test(location.search)))?YMSRecommendation.completeOffers:null;
-    if(choice)threeOffers(art,choice);
+    // Keep backend stage assignment intact; the readiness gate determines
+    // support only after the result. Record real selected offer in subsequent events.
+    var qualify=route.kind==='complete'&&summary.qualifying.length>=3&&YMSRecommendation.threeOffersLive;
+    var choice=null,primary=route,reason='';
     function offerOf(a){return choice&&choice.find(function(o){return o.key===a.dataset.offer;});}
-    var first=art.firstElementChild, content=el('div','recommendation-content');content.id='recommendation-content';content.hidden=true;
+    var first=art.firstElementChild,content=el('div','recommendation-content');content.id='recommendation-content';content.hidden=true;
     while(first.nextElementSibling)content.appendChild(first.nextElementSibling);
     var control=el('section','reveal-control');
     control.appendChild(el('p',null,low?'Here is a useful place to begin.':'The areas your answers highlighted help me recommend where to begin.'));
     var reveal=el('button','cta','So what should I do?');reveal.type='button';reveal.setAttribute('aria-expanded','false');reveal.setAttribute('aria-controls',content.id);control.appendChild(reveal);
     art.appendChild(control);art.appendChild(content);
-    var ctas=Array.from(content.querySelectorAll('a[data-cta]'));
-    ctas.forEach(function(a,i){a.dataset.placement=low?'low_result':(i===0?'inline_top':'inline_bottom');a.href=route.url;
-      var o=offerOf(a);if(o){a.href=o.url;a.dataset.placement=a.closest('.choice')?'offer_'+o.price:'inline_bottom';}});
     stateBox.hidden=true;mount.replaceChildren(art);document.title='Your consultation results | Your Mind Story';
-    var detail='seg='+(segment||'')+';q13='+q13key+';visit='+T.visitType()+';build=stage_matched_v1';
+    var detail='seg='+(segment||'')+';q13='+q13key+';visit='+T.visitType()+';build=stage_matched_readiness_v1';
     var props={product:product,value_gbp:route.price,submission_id:res.submission_id,detail:detail};
     if(fromQuiz)T.trackOnce('result_render:'+token,'result_render',props);else T.track('result_return_view',props);
-    function once(name,placement,o){var p=Object.assign({},props);if(o){p.product=o.key;p.value_gbp=o.price;}if(placement)p.cta_placement=placement;T.trackOnce(name+':'+token+':'+p.product+':'+(placement||''),name,p);}
+    function once(name,placement,o){var p=Object.assign({},props);if(o){p.product=o.key;p.value_gbp=o.price;}if(reason)p.detail=detail+';support_reason='+reason;if(placement)p.cta_placement=placement;T.trackOnce(name+':'+token+':'+p.product+':'+(placement||''),name,p);}
     function click(e){var a=e.currentTarget;if(!a.href||a.getAttribute('href')==='#'){e.preventDefault();return;}
-      var o=offerOf(a);T.track('cta_click',Object.assign({},props,{cta_placement:a.dataset.placement},o?{product:o.key,value_gbp:o.price}:{}));if(window.YMSV5&&YMSV5.flush)YMSV5.flush();}
-    ctas.forEach(function(a){a.addEventListener('click',click);});
-    // Never show the sticky purchase bar or observe an offer before the reveal.
+      var o=offerOf(a)||primary;T.track('cta_click',Object.assign({},props,{cta_placement:a.dataset.placement,product:o.key,value_gbp:o.price,detail:reason?detail+';support_reason='+reason:detail}));if(window.YMSV5&&YMSV5.flush)YMSV5.flush();}
     if(bar)bar.hidden=true;main.classList.remove('has-bar');
     observeVisible(reveal,function(){once('reveal_view');});
+    function show(plan){
+      if(plan){primary=plan.primary;reason=plan.reason;choice=[primary].concat(plan.alternatives);qualifiedOffers(content,plan);}
+      var ctas=Array.from(content.querySelectorAll('a[data-cta]'));
+      ctas.forEach(function(a,i){var o=offerOf(a)||primary;
+        a.dataset.placement=primary.kind==='low'?'low_result':(i===0?'inline_top':'inline_bottom');
+        if(choice&&a.closest('.choice,.alternative-offer'))a.dataset.placement='offer_'+o.price;
+        a.href=o.url;a.addEventListener('click',click);
+      });
+      content.hidden=false;control.hidden=true;reveal.setAttribute('aria-expanded','true');
+      once('recommendation_render',null,primary);
+      var title=content.querySelector('.offer h2'),promise=content.querySelector('.offer .promise'),price=content.querySelector('.offer .price');
+      var objection=content.querySelector('[data-v5-q13]:not([hidden])'),focusTarget=objection||title;if(focusTarget){focusTarget.tabIndex=-1;focusTarget.focus();}
+      observeVisible(title,function(){once('recommendation_view',null,primary);});
+      observeVisible(promise||price,function(){once('offer_exposure',null,primary);});
+      if(choice&&primary.kind!=='low')content.querySelectorAll('.choice,.alternative-offer').forEach(function(card){
+        var o=choice.find(function(item){return item.key===card.dataset.offer;});if(o)observeVisible(card.querySelector('.price'),function(){once('price_view','offer_'+o.price,o);});
+      });else observeVisible(price,function(){once('price_view','inline_top',primary);});
+      ctas.forEach(function(a){observeVisible(a,function(){once('purchase_button_view',a.dataset.placement,offerOf(a)||primary);});});
+      if(primary.kind!=='low'&&bar){
+        var b=bar.querySelector('a[data-cta]');bar.querySelector('.bar-price strong').textContent=formatPrice(primary);
+        b.textContent=ctas[0].textContent;b.href=primary.url;if(choice)b.dataset.offer=primary.key;b.addEventListener('click',click);
+        main.classList.add('has-bar');startBar(art);
+        observeVisible(b,function(){once('purchase_button_view','sticky',primary);});
+        observeVisible(bar.querySelector('.bar-price strong'),function(){once('price_view','sticky',primary);});
+      }
+    }
     reveal.addEventListener('click',function(){
       if(!content.hidden)return;
-      once('reveal_click');content.hidden=false;reveal.setAttribute('aria-expanded','true');control.hidden=true;
-      once('recommendation_render');
-      var title=content.querySelector('.offer h2'),promise=content.querySelector('.offer .promise'),price=content.querySelector('.offer .price');
-      var objection=content.querySelector('[data-v5-q13]:not([hidden])'), focusTarget=objection||title;
-      if(focusTarget){focusTarget.tabIndex=-1;focusTarget.focus();}
-      observeVisible(title,function(){once('recommendation_view');});
-      observeVisible(promise||price,function(){once('offer_exposure');});
-      if(choice)content.querySelectorAll('.choice').forEach(function(card){var o=offerOf(card);observeVisible(card.querySelector('.price'),function(){once('price_view','offer_'+o.price,o);});});
-      else observeVisible(price,function(){once('price_view','inline_top');});
-      ctas.forEach(function(a){observeVisible(a,function(){once('purchase_button_view',a.dataset.placement,offerOf(a));});});
-      if(!low&&bar){
-        var b=bar.querySelector('a[data-cta]');bar.querySelector('.bar-price strong').textContent=formatPrice(route);
-        b.textContent=ctas[0].textContent;b.href=route.url;if(choice)b.dataset.offer=route.key;b.addEventListener('click',click);
-        main.classList.add('has-bar');startBar(art);
-        observeVisible(b,function(){once('purchase_button_view','sticky');});
-        observeVisible(bar.querySelector('.bar-price strong'),function(){once('price_view','sticky');});
-      }
+      once('reveal_click');
+      if(qualify)showReadiness(control,summary,show);else show(null);
     });
   }
 
