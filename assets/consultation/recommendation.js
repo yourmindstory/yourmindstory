@@ -45,6 +45,23 @@
     }
     return null;
   }
-  var api={version:VERSION,route:route,resolve:resolve,completeOffers:COMPLETE_OFFERS,threeOffersLive:THREE_OFFERS_LIVE};
+  /* September readiness gate: scope is still stage-matched; support is a
+   * second decision, made only after the customer's answers. Never infer
+   * private support or affordability from symptom scores or segment alone. */
+  function readinessPlan(summary,answers){
+    if(!summary||!summary.ok||!Array.isArray(summary.qualifying)||summary.qualifying.length<3)return null;
+    var total=Object.keys(summary.scores||{}).reduce(function(n,k){return n+Number(summary.scores[k]||0);},0);
+    var independent=COMPLETE_OFFERS[2],group=COMPLETE_OFFERS[1],privateOffer=COMPLETE_OFFERS[0];
+    if(total<15)return {primary:independent,reason:'moderate_scope',alternatives:[group,privateOffer]};
+    answers=answers||{};
+    if([0,1,2,3].indexOf(answers.goal)<0||[0,1,2,3].indexOf(answers.commitment)<0)return {gate:'readiness'};
+    if(answers.goal===1||answers.goal===2)return {primary:route([]),reason:'understanding_first',alternatives:[]};
+    if(answers.goal!==0||answers.commitment>1)return {primary:independent,reason:'uncertain_readiness',alternatives:[group,privateOffer]};
+    if(['private','group','independent','unsure'].indexOf(answers.support)<0)return {gate:'support'};
+    if(answers.support==='private')return {primary:privateOffer,reason:'private_requested',alternatives:[group,independent]};
+    if(answers.support==='independent')return {primary:independent,reason:'independent_requested',alternatives:[group,privateOffer]};
+    return {primary:group,reason:answers.support==='group'?'group_requested':'supported_default',alternatives:[independent,privateOffer]};
+  }
+  var api={version:VERSION,route:route,resolve:resolve,completeOffers:COMPLETE_OFFERS,threeOffersLive:THREE_OFFERS_LIVE,readinessPlan:readinessPlan};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.YMSRecommendation=api;
 })(typeof window!=='undefined'?window:globalThis);
