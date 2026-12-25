@@ -6,10 +6,10 @@ from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent; SITE='https://yourmindstory.co.uk'
 CFG=json.loads((ROOT/'_journal/journal.json').read_text())
-V='20261225b'
+V='20261225c'
 e=lambda s:html.escape(s,quote=True)
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">'
-AUTHOR={"@type":"Person","name":"Onye","jobTitle":"Cognitive Behavioural Hypnotherapist","url":SITE+"/about.html","memberOf":{"@type":"Organization","name":"Federation of Holistic Therapists"}}
+AUTHOR={"@type":"Person","name":"Onye","url":SITE+"/about.html"}
 
 def load(slug):
     head,body=(ROOT/f'_journal/articles/{slug}.md').read_text().split('\n---\n',1)
@@ -45,7 +45,7 @@ def body(a,live):
         if b.startswith('::image '):o.append(f'<figure class="photo">{pic(a,b[8:],"(max-width:800px) 100vw, 632px")}</figure>')
         elif b=='::tiktok':
             i,u,q=[x.strip() for x in a['tiktok'].split('|')]
-            o.append(f'<figure class="tt" data-video="{i}"><div class="tt-frame"><button class="tt-play" type="button" aria-label="Play the TikTok video"><q>{e(q)}</q><b><i></i>Play video</b></button></div><figcaption><span class="tt-fail" role="status">The video didn\'t load here.</span> <a href="{e(u)}" data-j="tiktok" target="_blank" rel="noopener">Watch on TikTok</a>. Pressing play loads the video from TikTok, which may set cookies.</figcaption></figure>')
+            o.append(f'<figure class="tt" data-video="{i}"><div class="tt-frame"><button class="tt-play" type="button" aria-label="Play the TikTok video"><q>{e(q)}</q><b><i></i>Play video</b></button></div><figcaption><span class="tt-fail" role="status">The video didn\'t load here.</span> <a href="{e(u)}" data-j="tiktok" target="_blank" rel="noopener">Watch on TikTok</a></figcaption></figure>')
         elif b.startswith('::related '):
             s=b[10:].strip()
             if s in live:o.append(f'<p>Related reading: <a href="/journal/{s}/" data-j="related">{e(live[s]["title"])}</a></p>')
@@ -101,14 +101,13 @@ def article(a,live):
     rel=[(f'/journal/{s}/',x['title']) for s,x in live.items() if s!=a['slug']]+[(u,CFG['existing'][u]) for u in [r.strip() for r in a['related'].split(',')]]
     main=f'''<article>
 <header class="head"><div class="wrap"><div class="eyebrow">{e(a["section"])}</div><h1>{e(a["title"])}</h1>
-<div class="byline">{PORTRAIT.replace(' loading="lazy"','')}<div><strong>Onye</strong><span>Cognitive Behavioural Hypnotherapist, Dip.</span><span><time datetime="{a["published"]}">{d.day} {d:%B %Y}</time> · {max(1,round(words/220))} min read</span></div></div></div></header>
+<div class="byline">{PORTRAIT.replace(' loading="lazy"','')}<div><strong>Onye</strong><span><time datetime="{a["published"]}">{d.day} {d:%B %Y}</time> · {max(1,round(words/220))} min read</span></div></div></div></header>
 <figure class="hero-img"><div class="wrap">{pic(a,a["hero"],"(max-width:800px) 100vw, 1072px",True)}</div></figure>
 <div class="body">
 {body(a,live)}
-<p class="photo-note">{e(a["photo_note"])}</p>
 </div>
 </article>
-<section class="author"><div class="wrap">{PORTRAIT}<div><div class="eyebrow">Written by</div><h2>Onye</h2><p class="cred">Cognitive Behavioural Hypnotherapist, Dip.<br>Member of the Federation of Holistic Therapists</p><p>Your Mind Story is my online hypnotherapy practice. I work with people all over the world.</p><p>My work is to give you the tools to change the patterns within yourself, so you can spend less of your life healing and more of it living.</p><p><a href="/about.html">Read my story</a></p></div></div></section>
+<section class="author"><div class="wrap">{PORTRAIT}<div><div class="eyebrow">Written by</div><h2>Onye</h2><p>Your Mind Story is my online hypnotherapy practice. I work with people all over the world.</p><p>My work is to give you the tools to change the patterns within yourself, so you can spend less of your life healing and more of it living.</p><p><a href="/about.html">Read my story</a></p></div></div></section>
 {related(rel[:3])}'''
     return page(a['title']+' | Your Mind Story',a['description'],path,a['og'],ogalt,'article',ld,main,f' data-article="{a["slug"]}" data-title="{e(a["title"])}"',f'<meta property="article:published_time" content="{a["published"]}"><meta property="article:author" content="Onye">')
 
@@ -121,7 +120,7 @@ def landing(live):
 {f'<div class="cards">{more}</div>' if more else ''}</div>
 <section class="begin"><div class="wrap">{paths(["rty | Ready to get your mind back? | Explore Return to Yourself","consultation | Not sure where to begin? | Take the free consultation"],"h2","journal-")}</div></section>
 {related(list(CFG["existing"].items()))}'''
-    return page('The Journal | Your Mind Story',"Articles by Onye, Cognitive Behavioural Hypnotherapist, on what avoidant relationships do to your health, your mind and your life, and how to return to yourself.",'/journal/',f['og'],f['images'][f['hero']][1],'website',ld,main)
+    return page('The Journal | Your Mind Story',"Articles by Onye on what avoidant relationships do to your health, your mind and your life, and how to return to yourself.",'/journal/',f['og'],f['images'][f['hero']][1],'website',ld,main)
 
 def sitemap(live):
     p=ROOT/'sitemap.xml';s=re.sub(r'\n?  <!-- journal -->.*?<!-- /journal -->','',p.read_text(),flags=re.S)

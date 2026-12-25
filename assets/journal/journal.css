@@ -51,7 +51,6 @@ figcaption{font-size:.8125rem;color:var(--muted);margin-top:10px;line-height:1.5
 .path .btn{width:100%}
 .sign{font-family:Fraunces,Georgia,serif;font-size:1.5rem}
 .body .health{font-size:.9375rem;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:22px;margin:36px 0 0}
-.body .photo-note{font-size:.8125rem;color:var(--muted);margin:14px 0 0}
 
 /* TikTok: nothing loads from TikTok until she presses play */
 .tt{margin:48px auto;max-width:325px}
@@ -70,7 +69,7 @@ figcaption{font-size:.8125rem;color:var(--muted);margin-top:10px;line-height:1.5
 .author{background:var(--soft);border-top:1px solid var(--line);padding:56px 0}
 .author .wrap{max-width:728px;display:grid;grid-template-columns:132px 1fr;gap:28px;align-items:start}
 .author img{width:132px;height:164px;object-fit:cover;object-position:50% 15%}
-.author h2{font-size:1.75rem;line-height:1.15;margin:6px 0 4px}
+.author h2{font-size:1.75rem;line-height:1.15;margin:6px 0 12px}
 .author .cred{font-size:.9375rem;font-weight:600;margin:0 0 12px}
 .author p{margin:0 0 10px}
 .author a{color:var(--ink)}
