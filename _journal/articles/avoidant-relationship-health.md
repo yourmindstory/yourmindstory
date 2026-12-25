@@ -9,7 +9,7 @@ og: maya-kitchen-og.jpg
 image.kitchen: maya-kitchen | A woman with long curly hair sits at a kitchen table, chin resting on her hand, looking away from a closed laptop and a cup of coffee | 50% 24%
 image.bedroom: maya-bedroom | A woman lies awake in bed at night, her face lit by the phone in her hand | 50% 50%
 image.outdoor: maya-outdoor | A woman in a cream coat walks along a sunlit street with a coffee, looking ahead with a slight smile | 50% 0%
-caption: Illustrative image. Maya is a fictional character, not a client.
+photo_note: Photographs are for illustration only.
 tiktok: 7721277501078555926 | https://www.tiktok.com/@onye.yourmindstory/video/7721277501078555926 | Don't sleep with avoidant men. Not because they're bad. Because the pattern makes women sick.
 related: /when-your-body-is-panicking.html, /cant-stop-thinking-about-him.html, /intermittent-reinforcement.html
 citations: https://pmc.ncbi.nlm.nih.gov/articles/PMC3872512/, https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/413183

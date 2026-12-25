@@ -7,7 +7,7 @@ section: Women's health
 hero: kitchen
 og: maya-kitchen-og.jpg
 image.kitchen: maya-kitchen | Describe what is in the photograph | 50% 24%
-caption: Illustrative image. Maya is a fictional character, not a client.
+photo_note: Photographs are for illustration only.
 related: /when-your-body-is-panicking.html, /cant-stop-thinking-about-him.html
 citations: https://link-to-a-study
 ---

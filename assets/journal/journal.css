@@ -51,6 +51,7 @@ figcaption{font-size:.8125rem;color:var(--muted);margin-top:10px;line-height:1.5
 .path .btn{width:100%}
 .sign{font-family:Fraunces,Georgia,serif;font-size:1.5rem}
 .body .health{font-size:.9375rem;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:22px;margin:36px 0 0}
+.body .photo-note{font-size:.8125rem;color:var(--muted);margin:14px 0 0}
 
 /* TikTok: nothing loads from TikTok until she presses play */
 .tt{margin:48px auto;max-width:325px}

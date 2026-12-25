@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent; SITE='https://yourmindstory.co.uk'
 CFG=json.loads((ROOT/'_journal/journal.json').read_text())
-V='20261225'
+V='20261225b'
 e=lambda s:html.escape(s,quote=True)
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">'
 AUTHOR={"@type":"Person","name":"Onye","jobTitle":"Cognitive Behavioural Hypnotherapist","url":SITE+"/about.html","memberOf":{"@type":"Organization","name":"Federation of Holistic Therapists"}}
@@ -42,7 +42,7 @@ def paths(rows,tag='h3',pre=''):
 def body(a,live):
     o=[]
     for b in re.split(r'\n\s*\n',a['body'].strip()):
-        if b.startswith('::image '):o.append(f'<figure class="photo">{pic(a,b[8:],"(max-width:800px) 100vw, 632px")}<figcaption>{e(a["caption"])}</figcaption></figure>')
+        if b.startswith('::image '):o.append(f'<figure class="photo">{pic(a,b[8:],"(max-width:800px) 100vw, 632px")}</figure>')
         elif b=='::tiktok':
             i,u,q=[x.strip() for x in a['tiktok'].split('|')]
             o.append(f'<figure class="tt" data-video="{i}"><div class="tt-frame"><button class="tt-play" type="button" aria-label="Play the TikTok video"><q>{e(q)}</q><b><i></i>Play video</b></button></div><figcaption><span class="tt-fail" role="status">The video didn\'t load here.</span> <a href="{e(u)}" data-j="tiktok" target="_blank" rel="noopener">Watch on TikTok</a>. Pressing play loads the video from TikTok, which may set cookies.</figcaption></figure>')
@@ -102,9 +102,10 @@ def article(a,live):
     main=f'''<article>
 <header class="head"><div class="wrap"><div class="eyebrow">{e(a["section"])}</div><h1>{e(a["title"])}</h1>
 <div class="byline">{PORTRAIT.replace(' loading="lazy"','')}<div><strong>Onye</strong><span>Cognitive Behavioural Hypnotherapist, Dip.</span><span><time datetime="{a["published"]}">{d.day} {d:%B %Y}</time> · {max(1,round(words/220))} min read</span></div></div></div></header>
-<figure class="hero-img"><div class="wrap">{pic(a,a["hero"],"(max-width:800px) 100vw, 1072px",True)}<figcaption>{e(a["caption"])}</figcaption></div></figure>
+<figure class="hero-img"><div class="wrap">{pic(a,a["hero"],"(max-width:800px) 100vw, 1072px",True)}</div></figure>
 <div class="body">
 {body(a,live)}
+<p class="photo-note">{e(a["photo_note"])}</p>
 </div>
 </article>
 <section class="author"><div class="wrap">{PORTRAIT}<div><div class="eyebrow">Written by</div><h2>Onye</h2><p class="cred">Cognitive Behavioural Hypnotherapist, Dip.<br>Member of the Federation of Holistic Therapists</p><p>Your Mind Story is my online hypnotherapy practice. I work with people all over the world.</p><p>My work is to give you the tools to change the patterns within yourself, so you can spend less of your life healing and more of it living.</p><p><a href="/about.html">Read my story</a></p></div></div></section>
@@ -116,7 +117,7 @@ def landing(live):
     ld={"@context":"https://schema.org","@type":"Blog","name":"The Your Mind Story Journal","url":SITE+"/journal/","inLanguage":"en-GB","publisher":{"@type":"Organization","name":"Your Mind Story","url":SITE+"/"},"blogPost":[{"@type":"Article","headline":a['title'],"url":f'{SITE}/journal/{a["slug"]}/',"datePublished":a['published'],"author":AUTHOR} for a in items]}
     more=''.join(f'<a href="/journal/{a["slug"]}/" data-j="article">{pic(a,a["hero"],"(max-width:800px) 100vw, 340px")}<h3>{e(a["title"])}</h3></a>' for a in items[1:])
     main=f'''<header class="j-head"><div class="wrap"><div class="eyebrow">Your Mind Story</div><h1>The Journal</h1><p>Break the cycle. Take your life back.</p></div></header>
-<div class="wrap"><a class="lead" href="/journal/{f["slug"]}/" data-j="article">{pic(f,f["hero"],"(max-width:800px) 100vw, 550px",True)}<div><div class="eyebrow">{e(f["section"])}</div><h2>{e(f["title"])}</h2><p>{e(f["teaser"])}</p><span class="more">Read the article</span><small>{e(f["caption"])}</small></div></a>
+<div class="wrap"><a class="lead" href="/journal/{f["slug"]}/" data-j="article">{pic(f,f["hero"],"(max-width:800px) 100vw, 550px",True)}<div><div class="eyebrow">{e(f["section"])}</div><h2>{e(f["title"])}</h2><p>{e(f["teaser"])}</p><span class="more">Read the article</span></div></a>
 {f'<div class="cards">{more}</div>' if more else ''}</div>
 <section class="begin"><div class="wrap">{paths(["rty | Ready to get your mind back? | Explore Return to Yourself","consultation | Not sure where to begin? | Take the free consultation"],"h2","journal-")}</div></section>
 {related(list(CFG["existing"].items()))}'''
