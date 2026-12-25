@@ -7,6 +7,7 @@ section: Women's health
 hero: outdoor
 og: maya-street-og.jpg
 image.outdoor: maya-street | A woman in a cream coat walks along a sunlit street with a coffee, looking ahead with a slight smile | 50% 0%
+image.plans: maya-plans | A woman in a navy roll-neck writes in a notebook at a café table, looking out of the window | 50% 10%
 related: /cant-stop-thinking-about-him.html, /how-to-get-over-an-avoidant.html
 ---
 
@@ -37,6 +38,8 @@ How much of the energy you intended to invest in yourself ended up being spent t
 And what has that cost you emotionally, physically and financially?
 
 ::related avoidant-relationship-health
+
+::image plans
 
 ## You cannot get 2026 back
 

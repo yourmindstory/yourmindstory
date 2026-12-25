@@ -7,6 +7,8 @@ section: Women's health
 hero: kitchen
 og: maya-kitchen-og.jpg
 image.kitchen: maya-kitchen | A woman with long curly hair sits at a kitchen table, chin resting on her hand, looking away from a closed laptop and a cup of coffee | 50% 24%
+image.work: maya-work | A woman in a cream shirt sits at her desk, head resting on her hand, looking away from her open laptop | 50% 20%
+image.morning: maya-morning | A woman in a grey jumper stands by a window with her eyes closed, her face turned towards the light | 50% 10%
 tiktok: 7721277501078555926 | https://www.tiktok.com/@onye.yourmindstory/video/7721277501078555926 | Don't sleep with avoidant men. Not because they're bad. Because the pattern makes women sick.
 related: /when-your-body-is-panicking.html, /cant-stop-thinking-about-him.html, /intermittent-reinforcement.html
 citations: https://pmc.ncbi.nlm.nih.gov/articles/PMC3872512/, https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/413183
@@ -62,6 +64,8 @@ These studies aren't specifically about avoidant attachment. But they reinforce 
 
 > The quality of your relationships matters to your health.
 
+::image work
+
 ## How much is this relationship actually costing you?
 
 I'm not just talking about the tears you've cried over him.
@@ -97,6 +101,8 @@ Because understanding why he does what he does doesn't automatically [change you
 And that is the part I want to help you work on.
 
 ::related understanding-your-avoidant
+
+::image morning
 
 ## It's time to return to yourself
 
