@@ -42,6 +42,8 @@ figcaption{font-size:.8125rem;color:var(--muted);margin-top:10px;line-height:1.5
 .body p a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:4px}
 .body p a:hover{background:var(--sage)}
 .body .pull{font-family:Fraunces,Georgia,serif;font-size:clamp(1.5rem,3.6vw,1.875rem);line-height:1.32;letter-spacing:-.015em;border-left:2px solid var(--brass);padding-left:24px;margin:1.6em 0}
+.body>ul{margin:0 0 1.15em;padding-left:1.2em}.body>ul li{margin:0 0 .35em}.body>ul li::marker{color:var(--brass)}
+.body .solo{margin:36px 0}.body .solo a.btn,.body .solo a.btn:hover{background:var(--ink);color:#fff;text-decoration:none}
 .body .photo{margin:64px 0 0}
 .body .photo img{width:100%;aspect-ratio:1/1;object-fit:cover}
 .body .photo+h2{margin-top:1.1em}

@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent; SITE='https://yourmindstory.co.uk'
 CFG=json.loads((ROOT/'_journal/journal.json').read_text())
-V='20261225e'
+V='20261225f'
 e=lambda s:html.escape(s,quote=True)
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">'
 AUTHOR={"@type":"Person","name":"Onye","url":SITE+"/about.html"}
@@ -51,6 +51,9 @@ def body(a,live):
             if s in live:o.append(f'<p>Related reading: <a href="/journal/{s}/" data-j="related">{e(live[s]["title"])}</a></p>')
             else:print(f'  held back in {a["slug"]}: related link to "{s}" (not live yet)')
         elif b.startswith('::paths'):o.append(paths(b.splitlines()[1:],pre='article-'))
+        elif b.startswith('::button '):
+            k,c=[x.strip() for x in b[9:].split('|')];o.append(f'<p class="solo"><a class="btn" id="article-{k}" href="{CFG["links"][k]}" data-j="{k}">{e(c)}</a></p>')
+        elif b.startswith('- '):o.append('<ul>'+''.join(f'<li>{inline(l[2:])}</li>' for l in b.splitlines())+'</ul>')
         elif b.startswith('::sign '):o.append(f'<p class="sign">{e(b[7:])}</p>')
         elif b.startswith('::health '):o.append(f'<p class="health">{inline(b[9:])}</p>')
         elif b.startswith('## '):o.append(f'<h2>{html.escape(b[3:],quote=False)}</h2>')
