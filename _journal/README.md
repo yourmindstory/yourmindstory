@@ -21,3 +21,7 @@ until that article is in `order`, so no broken link can be published.
 and the site's existing `assessment_cta_click` for consultation links.
 
 **Consultation match:** links to `/consultation/` keep the original UTMs and add `yms_ref=journal:<slug>|<outside site>`.
+
+**Newsletter:** the sign-up form posts to MailerLite form 207859907357050656, group "Journal | Newsletter subscribers" (double opt-in, no automation attached).
+Events: `journal_signup_start`, `journal_signup_submit`, `journal_signup_error`. The email address never goes to analytics.
+Set `newsletter_live` to true in `journal.json` and rebuild to show the form on every page. While it is false, only the hidden page `/journal/signup-test/` has it.

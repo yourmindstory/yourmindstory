@@ -4,15 +4,23 @@
     "rty": "/return-to-yourself-programme/",
     "consultation": "/consultation/"
   },
-  "order": ["avoidant-relationship-health"],
+  "order": [
+    "avoidant-relationship-health"
+  ],
   "planned": {
     "understanding-your-avoidant": "Why Understanding Your Avoidant Hasn't Changed How You Feel",
-    "refusing-to-carry-into-2027": "What Are You Refusing to Carry Into 2027?"
+    "how-much-of-2026-thinking-about-him": "How Much of 2026 Did You Spend Thinking About Him?"
   },
   "existing": {
     "/when-your-body-is-panicking.html": "When your body is panicking after an avoidant man",
     "/cant-stop-thinking-about-him.html": "Why you can't stop thinking about an avoidant man",
     "/intermittent-reinforcement.html": "Intermittent reinforcement from an avoidant man",
     "/how-to-get-over-an-avoidant.html": "How to get over an avoidant partner"
-  }
+  },
+  "rty": [
+    "A 12-week, four-stage programme designed to change your automatic responses, rebuild your self-trust and help you feel like yourself again, whether he's in your life or not.",
+    "Developed using Cognitive Behavioural Hypnotherapy."
+  ],
+  "newsletter": "https://assets.mailerlite.com/jsonp/2065882/forms/207859907357050656/subscribe",
+  "newsletter_live": false
 }

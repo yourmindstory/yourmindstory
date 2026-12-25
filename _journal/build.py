@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Builds the Your Mind Story Journal. Run from the site root: python3 _journal/build.py
 See _journal/README.md. Python standard library only."""
-import html, json, re
+import html, json, re, shutil
 from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent; SITE='https://yourmindstory.co.uk'
 CFG=json.loads((ROOT/'_journal/journal.json').read_text())
-V='20261225c'
+V='20261225e'
 e=lambda s:html.escape(s,quote=True)
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">'
 AUTHOR={"@type":"Person","name":"Onye","url":SITE+"/about.html"}
@@ -32,11 +32,11 @@ def link(m):
     return f'<a href="{e(url)}" data-j="{kind}"{ext}>{text}</a>'
 inline=lambda s:re.sub(r'\[([^\]]+)\]\(([^)]+)\)\{(\w+)\}',link,html.escape(s,quote=False))
 
-def paths(rows,tag='h3',pre=''):
+def paths(rows,tag='h3',pre='',about=False):
     o='<div class="paths">'
     for r in rows:
         k,q,c=[x.strip() for x in r.split('|')]
-        o+=f'<div class="path"><{tag}>{e(q)}</{tag}><a class="btn{"" if k=="rty" else " alt"}" id="{pre}{k}" href="{CFG["links"][k]}" data-j="{k}">{e(c)}</a></div>'
+        o+=f'<div class="path"><div><{tag}>{e(q)}</{tag}>{"".join(f"<p>{e(x)}</p>" for x in CFG["rty"]) if about and k=="rty" else ""}</div><a class="btn{"" if k=="rty" else " alt"}" id="{pre}{k}" href="{CFG["links"][k]}" data-j="{k}">{e(c)}</a></div>'
     return o+'</div>'
 
 def body(a,live):
@@ -93,6 +93,10 @@ PORTRAIT='<picture><source srcset="/assets/img/onye-portrait.webp?v=2322ceb6" ty
 def related(items,h='More to read'):
     return f'<section class="related"><div class="wrap"><h2>{h}</h2><ul>'+''.join(f'<li><a href="{u}" data-j="related">{e(t)}</a></li>' for u,t in items)+'</ul></div></section>'
 
+def signup(test=False):
+    if not (CFG['newsletter_live'] or test): return ''
+    return f'''<section class="signup" aria-labelledby="signup-h"><div class="wrap"><div><h2 id="signup-h">Get new articles by email</h2></div><form id="journal-signup" action="{CFG["newsletter"]}" method="post" novalidate><div class="row"><label class="vh" for="signup-email">Email address</label><input id="signup-email" type="email" name="fields[email]" autocomplete="email" placeholder="Your email address" required><button class="btn" type="submit">Subscribe</button></div><label class="agree"><input id="signup-agree" type="checkbox" required><span>Yes, email me new Journal articles and updates from Your Mind Story. I can unsubscribe at any time. <a href="/privacy.html">Privacy</a></span></label><input type="hidden" name="ml-submit" value="1"><input type="hidden" name="anticsrf" value="true"><div class="robot"></div><p class="msg" role="status" aria-live="polite"></p></form></div></section>'''
+
 def article(a,live):
     path=f'/journal/{a["slug"]}/';d=date.fromisoformat(a['published']);words=len(a['body'].split())
     ogalt=a['images'][a['hero']][1]
@@ -101,13 +105,14 @@ def article(a,live):
     rel=[(f'/journal/{s}/',x['title']) for s,x in live.items() if s!=a['slug']]+[(u,CFG['existing'][u]) for u in [r.strip() for r in a['related'].split(',')]]
     main=f'''<article>
 <header class="head"><div class="wrap"><div class="eyebrow">{e(a["section"])}</div><h1>{e(a["title"])}</h1>
-<div class="byline">{PORTRAIT.replace(' loading="lazy"','')}<div><strong>Onye</strong><span><time datetime="{a["published"]}">{d.day} {d:%B %Y}</time> · {max(1,round(words/220))} min read</span></div></div></div></header>
+<div class="byline">{PORTRAIT.replace(' loading="lazy"','')}<div><strong>By Onye</strong><span><time datetime="{a["published"]}">{d.day} {d:%B %Y}</time> · {max(1,round(words/220))} min read</span></div></div></div></header>
 <figure class="hero-img"><div class="wrap">{pic(a,a["hero"],"(max-width:800px) 100vw, 1072px",True)}</div></figure>
 <div class="body">
 {body(a,live)}
 </div>
 </article>
-<section class="author"><div class="wrap">{PORTRAIT}<div><div class="eyebrow">Written by</div><h2>Onye</h2><p>Your Mind Story is my online hypnotherapy practice. I work with people all over the world.</p><p>My work is to give you the tools to change the patterns within yourself, so you can spend less of your life healing and more of it living.</p><p><a href="/about.html">Read my story</a></p></div></div></section>
+<section class="author"><div class="wrap">{PORTRAIT}<div><p class="signature"><strong>Onye</strong><br>Cognitive Behavioural Hypnotherapist<br>Your Mind Story</p><p>Your Mind Story is my online hypnotherapy practice. I work with people all over the world.</p><p>My work is to give you the tools to change the patterns within yourself, so you can spend less of your life healing and more of it living.</p><p><a href="/about.html">Read my story</a></p></div></div></section>
+{signup()}
 {related(rel[:3])}'''
     return page(a['title']+' | Your Mind Story',a['description'],path,a['og'],ogalt,'article',ld,main,f' data-article="{a["slug"]}" data-title="{e(a["title"])}"',f'<meta property="article:published_time" content="{a["published"]}"><meta property="article:author" content="Onye">')
 
@@ -118,7 +123,8 @@ def landing(live):
     main=f'''<header class="j-head"><div class="wrap"><div class="eyebrow">Your Mind Story</div><h1>The Journal</h1><p>Break the cycle. Take your life back.</p></div></header>
 <div class="wrap"><a class="lead" href="/journal/{f["slug"]}/" data-j="article">{pic(f,f["hero"],"(max-width:800px) 100vw, 550px",True)}<div><div class="eyebrow">{e(f["section"])}</div><h2>{e(f["title"])}</h2><p>{e(f["teaser"])}</p><span class="more">Read the article</span></div></a>
 {f'<div class="cards">{more}</div>' if more else ''}</div>
-<section class="begin"><div class="wrap">{paths(["rty | Ready to get your mind back? | Explore Return to Yourself","consultation | Not sure where to begin? | Take the free consultation"],"h2","journal-")}</div></section>
+<section class="begin"><div class="wrap">{paths(["rty | Ready to get your mind back? | Explore Return to Yourself","consultation | Not sure where to begin? | Take the free consultation"],"h2","journal-",True)}</div></section>
+{signup()}
 {related(list(CFG["existing"].items()))}'''
     return page('The Journal | Your Mind Story',"Articles by Onye on what avoidant relationships do to your health, your mind and your life, and how to return to yourself.",'/journal/',f['og'],f['images'][f['hero']][1],'website',ld,main)
 
@@ -134,4 +140,9 @@ if __name__=='__main__':
     for u in CFG['existing']: assert (ROOT/u.lstrip('/')).exists(),f'missing page {u}'
     for s,a in live.items():
         d=ROOT/'journal'/s;d.mkdir(parents=True,exist_ok=True);(d/'index.html').write_text(article(a,live));print('built /journal/'+s+'/')
+    t=ROOT/'journal/signup-test' # hidden page for proving a real sign-up before newsletter_live is switched on
+    if CFG['newsletter_live']: shutil.rmtree(t,ignore_errors=True)
+    else:
+        f=next(iter(live.values()));t.mkdir(parents=True,exist_ok=True)
+        (t/'index.html').write_text(page('Sign-up test | Your Mind Story','Sign-up test','/journal/signup-test/',f['og'],'','website',{},signup(True),index=False))
     (ROOT/'journal/index.html').write_text(landing(live));sitemap(live);print('built /journal/ and sitemap')

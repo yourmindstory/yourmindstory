@@ -64,6 +64,34 @@
   }
   if(document.readyState==='complete')start();else addEventListener('load',start);
 
+  /* ---- newsletter: posts to MailerLite (group "Journal | Newsletter subscribers", double opt-in).
+     Only the email address is sent to MailerLite, and it is never sent to analytics. */
+  var form=document.getElementById('journal-signup');
+  if(form){
+    var mail=form.querySelector('[type=email]'),agree=form.querySelector('[type=checkbox]'),msg=form.querySelector('.msg'),go=form.querySelector('button'),begun=false;
+    mail.addEventListener('focus',function(){if(!begun){begun=true;track('journal_signup_start');robot()}});
+    /* MailerLite's own reCAPTCHA (its site key). Loaded only when she starts filling in the form. */
+    function robot(){
+      var b=form.querySelector('.robot'),d=document.createElement('div'),s=document.createElement('script');
+      d.className='g-recaptcha';d.setAttribute('data-sitekey','6Lf1KHQUAAAAAFNKEX1hdSWCS3mRMv4FlFaNslaD');
+      if(b.clientWidth<304)d.setAttribute('data-size','compact');
+      b.appendChild(d);s.src='https://www.google.com/recaptcha/api.js';s.async=true;document.head.appendChild(s);
+    }
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(!mail.value.trim()||!mail.checkValidity()){msg.textContent='Please enter your email address.';mail.focus();return}
+      if(!agree.checked){msg.textContent='Please tick the box so I can email you.';agree.focus();return}
+      var data=new FormData(form);
+      if(!data.get('g-recaptcha-response')){msg.textContent='Please tick “I\'m not a robot”.';return}
+      go.disabled=true;msg.textContent='';
+      fetch(form.action,{method:'POST',body:data}).then(function(r){return r.json()}).then(function(d){
+        if(!d||!d.success)throw new Error('refused');
+        form.querySelector('.row').hidden=true;form.querySelector('.agree').hidden=true;form.querySelector('.robot').hidden=true;
+        msg.textContent='Check your inbox to confirm your subscription.';track('journal_signup_submit');
+      }).catch(function(){go.disabled=false;try{window.grecaptcha.reset()}catch(x){}msg.textContent='That didn\'t go through. Please try again.';track('journal_signup_error')});
+    });
+  }
+
   /* ---- TikTok's official player, loaded only when she presses play */
   document.querySelectorAll('.tt').forEach(function(box){
     var id=box.getAttribute('data-video'),btn=box.querySelector('.tt-play'),frame=box.querySelector('.tt-frame'),seen={};

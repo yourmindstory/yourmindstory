@@ -110,9 +110,9 @@ I can't change him.
 
 But I can help you work on the impact his pattern has had on you.
 
-I created Return to Yourself, a four-stage, self-guided Cognitive Behavioural Hypnotherapy journey, to help women practise changing their automatic responses, rebuild their self-trust and feel like themselves again.
+I created Return to Yourself, a 12-week, four-stage programme designed to change your automatic responses, rebuild your self-trust and help you feel like yourself again, whether he's in your life or not.
 
-Whether he's in your life or not.
+Developed using Cognitive Behavioural Hypnotherapy.
 
 Because your health, your happiness and your ability to enjoy your own life deserve to matter independently of what is happening in your relationship.
 
