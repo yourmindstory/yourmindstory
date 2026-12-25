@@ -5,9 +5,8 @@ description: How much of 2026 did you spend thinking about him? You don't need t
 teaser: How much of your year belonged to someone who wasn't even there for most of it?
 section: Women's health
 hero: outdoor
-og: maya-outdoor-og.jpg
-image.outdoor: maya-outdoor | A woman in a cream coat walks along a sunlit street with a coffee, looking ahead with a slight smile | 50% 0%
-image.kitchen: maya-kitchen | A woman with long curly hair sits at a kitchen table, chin resting on her hand, looking away from a closed laptop and a cup of coffee | 50% 24%
+og: maya-street-og.jpg
+image.outdoor: maya-street | A woman in a cream coat walks along a sunlit street with a coffee, looking ahead with a slight smile | 50% 0%
 related: /cant-stop-thinking-about-him.html, /how-to-get-over-an-avoidant.html
 ---
 
@@ -38,8 +37,6 @@ How much of the energy you intended to invest in yourself ended up being spent t
 And what has that cost you emotionally, physically and financially?
 
 ::related avoidant-relationship-health
-
-::image kitchen
 
 ## You cannot get 2026 back
 

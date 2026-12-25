@@ -7,7 +7,6 @@ section: Women's health
 hero: bedroom
 og: maya-bedroom-og.jpg
 image.bedroom: maya-bedroom | A woman lies awake in bed at night, her face lit by the phone in her hand | 50% 50%
-image.outdoor: maya-outdoor | A woman in a cream coat walks along a sunlit street with a coffee, looking ahead with a slight smile | 50% 0%
 related: /cant-stop-thinking-about-him.html, /intermittent-reinforcement.html
 ---
 
@@ -72,8 +71,6 @@ And this is why I want us to take the impact of these relationship patterns seri
 ::related avoidant-relationship-health
 
 > You can spend years becoming an expert on someone else's behaviour while becoming increasingly disconnected from yourself.
-
-::image outdoor
 
 ## What if you started working on your response instead?
 

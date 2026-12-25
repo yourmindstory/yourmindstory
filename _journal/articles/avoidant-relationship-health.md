@@ -7,8 +7,6 @@ section: Women's health
 hero: kitchen
 og: maya-kitchen-og.jpg
 image.kitchen: maya-kitchen | A woman with long curly hair sits at a kitchen table, chin resting on her hand, looking away from a closed laptop and a cup of coffee | 50% 24%
-image.bedroom: maya-bedroom | A woman lies awake in bed at night, her face lit by the phone in her hand | 50% 50%
-image.outdoor: maya-outdoor | A woman in a cream coat walks along a sunlit street with a coffee, looking ahead with a slight smile | 50% 0%
 tiktok: 7721277501078555926 | https://www.tiktok.com/@onye.yourmindstory/video/7721277501078555926 | Don't sleep with avoidant men. Not because they're bad. Because the pattern makes women sick.
 related: /when-your-body-is-panicking.html, /cant-stop-thinking-about-him.html, /intermittent-reinforcement.html
 citations: https://pmc.ncbi.nlm.nih.gov/articles/PMC3872512/, https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/413183
@@ -49,8 +47,6 @@ Until it happens again.
 Now imagine experiencing that cycle for six months, a year or even several years.
 
 What do you think that repeated experience of stress and uncertainty could be doing to your health?
-
-::image bedroom
 
 ## What does the research tell us?
 
@@ -101,8 +97,6 @@ Because understanding why he does what he does doesn't automatically [change you
 And that is the part I want to help you work on.
 
 ::related understanding-your-avoidant
-
-::image outdoor
 
 ## It's time to return to yourself
 
