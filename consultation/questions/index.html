@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- V5 STAGING (V5-2026-12). Question and consent copy: Customer Journey v1.63 Section 5, verbatim. Do not edit copy here without an approved master change. -->
+<!-- Simplified journey, simple_v1 (owner approved 26 Dec 2026). 11 one-tap questions, then email only. Scored question ids and values unchanged. -->
 <meta name="robots" content="noindex,nofollow">
 <title>Free Relationship Anxiety Quiz | Your Mind Story</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,16 +38,16 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .quiz-intro{background:var(--soft);border-bottom:1px solid var(--line);padding:16px 20px;margin:-24px -20px 22px}.quiz-intro .label{font-size:11px;letter-spacing:.12em;font-weight:700;color:#806137;margin:0 0 5px}.quiz-intro .intro-title{font:600 clamp(1.5rem,5.8vw,2rem)/1.15 Fraunces,Georgia,serif;letter-spacing:-.025em;margin:0 0 6px}.quiz-intro .intro-copy{margin:0 0 5px;font-size:15px;line-height:1.45}.quiz-intro .intro-meta{margin:0;color:var(--muted);font-size:12px}.question-number{font-size:12px;color:var(--muted);margin:0 0 8px}.quiz-info{margin:14px 0 0;font-size:13px;text-align:center}.quiz-info a{color:var(--ink);text-underline-offset:3px}.quiz-scope{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0;text-align:center}.quiz-scope a{color:inherit}.quiz-info a:focus-visible,.quiz-scope a:focus-visible{outline:3px solid #806137;outline-offset:2px}
-/* Restored pre-V5 introduction, isolated from the existing question layout. */
-.restored-intro{background:var(--soft);border:1px solid var(--line);border-radius:0;padding:28px;box-shadow:none;line-height:1.65}.restored-intro .question-number{font:600 .6875rem/1.5 "DM Sans",Arial,sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#806137;margin:0 0 12px}.restored-intro .prompt{font-weight:600;font-size:clamp(1.9rem,5vw,2.65rem);letter-spacing:-.04em;line-height:1.15;margin:0 0 16px}.restored-intro p:not(.question-number){margin:0 0 14px}.restored-intro .nav{justify-content:flex-end}.restored-intro .btn{background:var(--ink);border-color:var(--ink);font-size:.8125rem;letter-spacing:.045em;text-transform:none;padding:16px 22px}.restored-intro .btn:hover{background:#263345}@media(max-width:800px){.restored-intro{padding:24px}.restored-intro .btn{width:100%}}@media(max-width:360px){.restored-intro{padding:20px}}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:16px 0}.tick input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--ink)}.btn.wide{width:100%;text-transform:none;letter-spacing:0;font-size:17px;font-weight:700}
 </style>
 </head>
 <body>
 <header><div class="navin"><span class="logo">YOUR MIND STORY</span></div></header>
-<div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0"><div id="bar"></div></div>
+<div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0"><div id="bar"></div></div>
 <main id="quiz"></main>
+<script>window.YMS_JOURNEY="simple_v1"</script>
 <script src="/assets/consultation/config.js"></script>
-<script src="/assets/consultation/tracking.js"></script>
+<script src="/assets/consultation/tracking.js?v=20261227-direct2"></script>
 <script>
 /* LOCKED COPY: Customer Journey v1.63, Section 5 (approved 4 Dec 2026). Each option string is verbatim; the first sentence is
    shown in bold only for display. Stable ids follow Section 6 (Q9 context, Q11 desired progress, Q12 segment in answer order
@@ -93,11 +93,6 @@ var Q = [
   "A little. Some things have slipped, but I'm still mostly living my own life.",
   "Quite a lot. I've put parts of my own life, plans, interests, routines or needs aside because of this.",
   "A great deal. My own life feels like it has moved into the background while this has taken centre stage."]},
- {id:'q9',p:"Which best describes where you are right now?",o:[
-  "I'm still in the relationship or situation with him.",
-  "It's ended, but I still feel caught in it.",
-  "I'm seeing the same pattern starting again with someone new."],k:['still_in_it','ended_still_caught','new_pattern']},
- {id:'q10',p:"What is this costing you right now?",s:"A sentence or two is enough.",text:true},
  {id:'q11',p:"What do you want most right now?",s:"Choose the one that matters most to you.",o:[
   "Understand what happened.","Peace of mind.","Stop constantly thinking.","Trust myself.","Stop chasing.","Feel like myself.",
   "A healthier relationship.","Move on."],k:['understand','peace_of_mind','stop_thinking','trust_myself','stop_chasing','feel_like_myself','healthier_relationship','move_on']},
@@ -111,18 +106,16 @@ var Q = [
   "I don't want to have to leave him.","I'm worried about the cost.","I don't know if I have the time.","Nothing. I'm ready to get started.",
   "Something else."],k:['nothing_will_work','hypnotherapy_fit','follow_through','not_leave_him','cost','time','ready','something_else']}
 ];
-var LEAD = {h:"Done. Your result is ready.", b:"Enter your first name and email and I'll send your personalised result to your inbox.",
-  fn:"First name", em:"Email address", ask:"What would you like me to send you?",
-  c:[{t:"My result + keep helping me",d:"Send me my result plus practical support, tools and invitations to join the Your Mind Story community and private podcast. I can unsubscribe anytime.",v:true},
-     {t:"Just my result, please",d:"Send me my quiz result only.",v:false}], cta:"SEND ME MY RESULT"};
+var LEAD = {h:"Your result is ready.", b:"You'll see it on the next screen. I'll send you a copy too.", em:"Your email",
+  ask:"Keep helping me. Send me practical support, tools and invitations too. I can unsubscribe anytime.", cta:"See my result"};
 // Existing live UI strings (september-retest/quiz.html) and Decision 03 "Continue"; no new customer copy.
 var UI = {back:"Back", cont:"Continue", choose:"Please choose one option to continue.", text:"Please share a sentence or two before continuing.",
-  details:"Please add your first name and a valid email address.", saving:"Saving your answers...", fail:"We couldn't save your answers just yet.", retry:"Try Again"};
-var CONSENT_VERSION = 'cj-v1.63-s5';
+  details:"Please add a valid email address.", saving:"Saving your answers...", fail:"We couldn't save your answers just yet.", retry:"Try Again"};
+var CONSENT_VERSION = 'simple-v1', JOURNEY_VERSION = 'simple_v1', TOTAL = Q.length;
 
 (function(){
   'use strict';
-  var KEY = 'yms_v5_quiz_state', root = document.getElementById('quiz'), bar = document.getElementById('bar');
+  var KEY = 'yms_simple_quiz_state', root = document.getElementById('quiz'), bar = document.getElementById('bar');
   var T = window.YMSV5 || {track:function(){}, trackOnce:function(){}, markPrivate:function(){}};
   var st; try { st = JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { st = null; }
   st = st || {i:0, a:{}, other:'', lead:{}, submitted:null};
@@ -132,10 +125,10 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
   T.markPrivate(root);
   var busy = false, advancing = null;
 
-  function progress(n){ bar.style.width = (n / 13 * 100) + '%'; bar.parentNode.setAttribute('aria-valuenow', String(n)); }
+  function progress(n){ bar.style.width = (n / TOTAL * 100) + '%'; bar.parentNode.setAttribute('aria-valuenow', String(n)); }
   function nav(withNext, nextLabel, onNext){
     var r = el('div', 'nav'), b = el('button', 'ghost', UI.back); b.type = 'button';
-    b.onclick = function(){ if (busy) return; clearTimeout(advancing); advancing = null; T.track('question_back', {question_number: Math.min(st.i + 1, 13)}); st.i = Math.max(0, st.i - 1); save(); render(); };
+    b.onclick = function(){ if (busy) return; clearTimeout(advancing); advancing = null; T.track('question_back', {question_number: Math.min(st.i + 1, TOTAL)}); st.i = Math.max(0, st.i - 1); save(); render(); };
     r.appendChild(st.i > 0 ? b : el('span'));
     if (withNext) { var n = el('button', 'btn', nextLabel); n.type = 'button'; n.onclick = onNext; r.appendChild(n); return [r, n]; }
     return [r, null];
@@ -149,100 +142,64 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
 
   function renderQuestion(q){
     var n = st.i + 1, s = el('section', 'step active');
-    s.appendChild(el('p', 'question-number', 'Question ' + n + ' of 13'));
+    s.appendChild(el('p', 'question-number', 'Question ' + n + ' of ' + TOTAL));
     var h = el('h1', 'prompt', q.p); h.tabIndex = -1; s.appendChild(h);
     if (q.s) s.appendChild(el('p', 'sub', q.s));
     progress(n - 1);
     T.track('question_view', {question_number: n});
-    if (q.text) {
-      var ta = el('textarea'); ta.maxLength = 1000; ta.setAttribute('aria-label', q.p); ta.value = st.a.q10 || ''; s.appendChild(ta);
-      var e = el('div', 'err', UI.text); e.setAttribute('role', 'alert'); s.appendChild(e);
-      var pair = nav(true, UI.cont, function(){
-        if (!ta.value.trim()) { e.classList.add('show'); T.track('validation_error', {question_number: n, detail: 'q10_empty'}); return; }
-        st.a.q10 = ta.value.trim(); save(); T.track('question_answer', {question_number: n}); next();
-      });
-      ta.oninput = function(){ e.classList.remove('show'); };
-      s.appendChild(pair[0]); root.replaceChildren(s); h.focus(); return;
-    }
     var box = el('div', 'options'); box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', 'p' + n); h.id = 'p' + n;
-    var other = null, otherWrap = null, e2 = el('div', 'err', UI.choose); e2.setAttribute('role', 'alert');
     var current = st.a[q.id];
     q.o.forEach(function(text, idx){
       var b = el('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio');
       var parts = /^q[1-8]$/.test(q.id) ? split(text) : [text, ''];
-      b.appendChild(el('span', 't', parts[0])); if (parts[1]) b.appendChild(el('span', 'd', parts[1]));
+      b.appendChild(el('span', 't', parts[0]));   // opening sentence only; the scoring is unchanged
       var sel = q.k ? current === q.k[idx] : current === idx;
       b.setAttribute('aria-checked', sel ? 'true' : 'false');
       b.onclick = function(){
         if (busy) return;
         box.querySelectorAll('.opt').forEach(function(x){ x.setAttribute('aria-checked', 'false'); }); b.setAttribute('aria-checked', 'true');
-        e2.classList.remove('show'); answer(q, idx);
+        answer(q, idx);
         clearTimeout(advancing); advancing = null;
-        if (q.id === 'q13' && q.k[idx] === 'something_else') { otherWrap.classList.add('show'); other.focus(); return; }
-        if (otherWrap) otherWrap.classList.remove('show');
         clearTimeout(advancing); advancing = setTimeout(next, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
       };
       box.appendChild(b);
     });
     s.appendChild(box);
-    if (q.id === 'q13') {
-      otherWrap = el('div', 'other' + (current === 'something_else' ? ' show' : ''));
-      other = el('textarea'); other.maxLength = 500; other.setAttribute('aria-label', 'Something else.'); other.value = st.other || '';
-      other.oninput = function(){ st.other = other.value; save(); };
-      otherWrap.appendChild(other); s.appendChild(otherWrap);
-    }
-    s.appendChild(e2);
-    var showNext = q.id === 'q13';
-    var p2 = nav(showNext, UI.cont, function(){
-      if (st.a.q13 == null) { e2.classList.add('show'); T.track('validation_error', {question_number: 13, detail: 'q13_empty'}); return; }
-      next();
-    });
-    s.appendChild(p2[0]);
+    s.appendChild(nav(false)[0]);
     root.replaceChildren(s); if (n === 1) h.focus({preventScroll:true}); else h.focus();
   }
 
   function renderLead(){
-    progress(13);
+    progress(TOTAL);
     T.track('contact_view');
     var s = el('section', 'step active'), h = el('h1', 'prompt', LEAD.h); h.tabIndex = -1; s.appendChild(h);
     s.appendChild(el('p', 'sub', LEAD.b));
-    var l1 = el('label', 'f', LEAD.fn), i1 = el('input'); i1.type = 'text'; i1.id = 'v5fn'; i1.autocomplete = 'given-name'; i1.maxLength = 60; l1.htmlFor = 'v5fn';
-    var l2 = el('label', 'f', LEAD.em), i2 = el('input'); i2.type = 'email'; i2.id = 'v5em'; i2.autocomplete = 'email'; i2.maxLength = 160; l2.htmlFor = 'v5em';
-    i1.value = st.lead.fn || ''; i2.value = st.lead.em || '';
-    [l1, i1, l2, i2].forEach(function(x){ s.appendChild(x); });
-    var e1 = el('div', 'err', UI.details); e1.setAttribute('role', 'alert'); s.appendChild(e1);
-    var ask = el('p', 'f', LEAD.ask); ask.style.fontWeight = '600'; ask.style.margin = '18px 0 0'; ask.id = 'v5ask'; s.appendChild(ask);
-    var box = el('div', 'options'); box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', 'v5ask');
-    LEAD.c.forEach(function(c){
-      var b = el('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', st.lead.mk === c.v ? 'true' : 'false');
-      b.appendChild(el('span', 't', c.t)); b.appendChild(el('span', 'd', c.d));
-      b.onclick = function(){ box.querySelectorAll('.opt').forEach(function(x){ x.setAttribute('aria-checked', 'false'); }); b.setAttribute('aria-checked', 'true'); st.lead.mk = c.v; save(); e3.classList.remove('show'); };
-      box.appendChild(b);
-    });
-    s.appendChild(box);
-    var e3 = el('div', 'err', UI.choose); e3.setAttribute('role', 'alert'); s.appendChild(e3);
+    var form = el('form'); form.noValidate = true;
+    var l = el('label', 'f', LEAD.em), i = el('input'); i.type = 'email'; i.id = 'v5em'; i.autocomplete = 'email'; i.maxLength = 160; l.htmlFor = 'v5em'; i.value = st.lead.em || '';
+    var e1 = el('div', 'err', UI.details); e1.setAttribute('role', 'alert');
+    var tick = el('label', 'tick'), c = el('input'); c.type = 'checkbox'; c.id = 'v5ok'; c.checked = st.lead.mk === true; tick.appendChild(c); tick.appendChild(el('span', null, LEAD.ask));
+    var btn = el('button', 'btn wide', LEAD.cta); btn.type = 'submit';
     var note = el('div', 'note', UI.saving), retry = el('div', 'err'); retry.setAttribute('role', 'alert');
-    var pair = nav(true, LEAD.cta, submit), btn = pair[1];
-    s.appendChild(pair[0]); s.appendChild(note); s.appendChild(retry);
-    [i1, i2].forEach(function(i){ i.oninput = function(){ st.lead.fn = i1.value; st.lead.em = i2.value; save(); e1.classList.remove('show'); }; });
+    var info = el('p', 'quiz-info'), pl = el('a', null, 'Privacy'); pl.href = '/privacy.html'; info.appendChild(pl);
+    [l, i, e1, tick, btn, note, retry].forEach(function(x){ form.appendChild(x); });
+    s.appendChild(form); s.appendChild(nav(false)[0]); s.appendChild(info);
+    i.oninput = function(){ st.lead.em = i.value; save(); e1.classList.remove('show'); };
+    c.onchange = function(){ st.lead.mk = c.checked; save(); };
+    form.onsubmit = function(ev){ ev.preventDefault(); submit(); };
     root.replaceChildren(s); h.focus();
 
     function submit(){
       if (busy) return;
-      var fn = i1.value.trim(), em = i2.value.trim();
-      var okDetails = fn.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em), okConsent = typeof st.lead.mk === 'boolean';
-      if (!okDetails) e1.classList.add('show');
-      if (!okConsent) e3.classList.add('show');
-      if (!okDetails || !okConsent) { T.track('validation_error', {detail: !okDetails ? 'contact_invalid' : 'consent_missing'}); return; }
+      var em = i.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { e1.classList.add('show'); i.focus(); T.track('validation_error', {detail: 'contact_invalid'}); return; }
       busy = true; btn.disabled = true; note.classList.add('show'); retry.classList.remove('show'); retry.replaceChildren();
       var answers = {}; for (var k = 1; k <= 8; k++) answers['q' + k] = st.a['q' + k];
-      answers.q9 = st.a.q9; answers.q10_text = st.a.q10; answers.q11 = st.a.q11; answers.q12 = st.a.q12; answers.q13 = st.a.q13;
-      answers.q13_other_text = st.a.q13 === 'something_else' ? (st.other || '').trim() : '';
-      var p = window.YMSV5 ? YMSV5.submitAssessment({first_name: fn, email: em, consent_marketing: st.lead.mk === true, consent_version: CONSENT_VERSION, answers: answers})
+      answers.q11 = st.a.q11; answers.q12 = st.a.q12; answers.q13 = st.a.q13;
+      var p = window.YMSV5 ? YMSV5.submitAssessment({email: em, consent_marketing: c.checked, consent_version: CONSENT_VERSION, journey_version: JOURNEY_VERSION, answers: answers})
                            : Promise.reject(new Error('tracking_unavailable'));
       p.then(function(res){
         if (!res || !res.ok) throw new Error(res && res.error || 'save_failed');
-        st.submitted = {submission_id: res.submission_id, product: res.recommended_product, stages: res.qualifying_stages || [], token: res.result_token};
+        st.submitted = {submission_id: res.submission_id, product: res.recommended_product, token: res.result_token};
         st.lead = {}; save(); busy = false; render();
       }).catch(function(err){
         busy = false; btn.disabled = false; note.classList.remove('show');
@@ -254,26 +211,13 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
 
   function renderDone(){
     // G3B: the saved result is shown on the personalised results page (secure token link; same link is used for return visits).
-    progress(13);
-    location.replace('/consultation/results/?r=' + encodeURIComponent(st.submitted.token));
-  }
-
-  function renderRestoredIntro(){
-    var s = el('section', 'step active restored-intro');
-    s.appendChild(el('p', 'question-number', 'Your Mind Story'));
-    var h = el('h1', 'prompt', "Let's look at what this has been doing to you."); h.tabIndex = -1; s.appendChild(h);
-    s.appendChild(el('p', null, 'There are 8 scored questions, then five short context questions.'));
-    s.appendChild(el('p', null, 'Choose the answer that feels most true right now.'));
-    s.appendChild(el('p', null, 'There are no right or wrong answers.'));
-    var n = el('div', 'nav'), b = el('button', 'btn', 'Start the Quiz'); b.type = 'button';
-    b.onclick = function(){ st.introDone = true; save(); T.track('landing_cta_click', {cta_placement:'intro_start'}); render(); };
-    n.appendChild(b); s.appendChild(n);
-    progress(0); root.replaceChildren(s); h.focus({preventScroll:true});
+    progress(TOTAL);
+    // No strong area: the existing page still shows The Bare Minimum result.
+    location.replace((st.submitted.product === 'bare_minimum' ? '/consultation/results/?r=' : '/consultation/result/?r=') + encodeURIComponent(st.submitted.token));
   }
 
   function render(){
     if (st.submitted) return renderDone();
-    if (st.i === 0 && st.a.q1 == null && !st.introDone) return renderRestoredIntro();
     if (st.i < Q.length) return renderQuestion(Q[st.i]);
     return renderLead();
   }
@@ -283,7 +227,7 @@ var CONSENT_VERSION = 'cj-v1.63-s5';
   if (entry === 'direct' || (entry !== 'info' && entry !== 'restored' && previous !== '/consultation/' && previous !== '/consultation/about/' && previous !== '/consultation/questions/')) {
     T.track('landing_view', {detail:'direct_entry'});
   }
-  T.track('quiz_view', {detail: st.i === 0 && st.a.q1 == null && !st.introDone && !st.submitted ? 'intro_view' : 'resumed_questions'});
+  T.track('quiz_view', {detail: st.i === 0 && st.a.q1 == null ? 'first_question' : 'resumed_questions'});
   render();
 })();
 </script>

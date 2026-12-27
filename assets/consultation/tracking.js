@@ -138,6 +138,7 @@
     ['question_number', 'cta_placement', 'product', 'value_gbp', 'detail'].forEach(function (k) {
       if (props && props[k] !== undefined) p[k] = typeof props[k] === 'number' ? props[k] : clean(props[k], k === 'detail' ? 200 : 60);
     });
+    if (w.YMS_JOURNEY === 'simple_v1' && !/journey=simple_v1/.test(p.detail || '')) p.detail = ((p.detail || '') + ';journey=simple_v1').replace(/^;/, '').slice(0, 200);
     p.consent_analytics = consentState() === 'granted';
     var sub = props && /^[A-Za-z0-9_-]{8,80}$/.test(String(props.submission_id || '')) ? String(props.submission_id) : '';
     return { action: 'event', test: OWNER_TEST || undefined, event_name: name, event_id: rid('e_'), journey_id: journey.journey_id, session_id: session, submission_id: sub,
@@ -147,6 +148,7 @@
 
   /** Anonymous step counts (8 Dec 2026): for every visitor, whatever the cookie choice, add one to a daily total for the
    *  step reached. Sends only the step name: no ids, no cookies (credentials omitted), nothing stored on the device. */
+  var JOURNEY = w.YMS_JOURNEY === 'simple_v1' ? 'simple_v1' : '';   // set by the simplified pages only
   var countedSteps = {};
   function countStep(name, props) {
     var p = props || {}, step = null;
@@ -158,10 +160,14 @@
     else if (name === 'submit_success') step = 'submitted';
     else if (name === 'result_render' && !/^error/.test(String(p.detail || ''))) step = 'result_seen';
     else if (name === 'cta_click') step = 'buy_click';
+    else if (JOURNEY && name === 'recommendation_render') step = 'offer_seen';
+    else if (JOURNEY && name === 'price_view') step = 'price_seen';
+    else if (JOURNEY && (name === 'video_play' || name === 'audio_play')) step = name;
+
     if (!step || OWNER_TEST || countedSteps[step] || !C.endpoint || C.env !== 'production') return;
     countedSteps[step] = 1;
     try { w.fetch(C.endpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
-      headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'step', step: step }) }); } catch (e) {}
+      headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'step', step: step, journey_version: JOURNEY || undefined, route: p.route === 'direct' ? 'direct' : undefined }) }); } catch (e) {}
   }
 
   /** Optional first-party funnel event: sent only with analytics consent; held in memory until a choice is made. */
@@ -182,7 +188,7 @@
     var sub = data.submission_id || get(SS, K.subq) && get(SS, K.subq).submission_id || rid('sub_');
     var body = { action: 'submit', test: OWNER_TEST || undefined, submission_id: sub, journey_id: journey.journey_id, session_id: session,
       first_name: data.first_name, email: data.email, consent_marketing: data.consent_marketing === true,
-      consent_version: data.consent_version || '', answers: data.answers || {},
+      consent_version: data.consent_version || '', journey_version: data.journey_version || undefined, answers: data.answers || {},
       first_touch: consentState() === 'granted' ? journey.first_touch : {} };
     put(SS, K.subq, { submission_id: sub });
     var attempt = 0;
@@ -273,7 +279,11 @@
   var banner = null;
   function showBanner() {
     if (banner || !d.body) return;
-    var t = C.consentText || {};
+    var t = C.consentText || {}, sales = !!w.SALES;
+    // Product pages: a slim notice, shown once she starts scrolling, so it never covers the price and button on the first screen.
+    // Nothing is stored or loaded before she chooses, exactly as elsewhere.
+    if (sales && (w.pageYOffset || 0) < 80) { w.addEventListener('scroll', function f() { if (w.pageYOffset >= 80) { w.removeEventListener('scroll', f); if (consentState() === 'unset') showBanner(); } }, { passive: true }); return; }
+    if (sales) t = { body: 'Analytics help me improve this site.', privacyUrl: t.privacyUrl, privacyLabel: t.privacyLabel, accept: t.accept, reject: t.reject };
     banner = d.createElement('div');
     banner.setAttribute('role', 'region'); banner.setAttribute('aria-label', 'Cookie choices'); banner.setAttribute('data-yms-v5-consent', '');
     banner.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#fff;border-top:1px solid #dce4d8;padding:16px;font:16px/1.48 "DM Sans",system-ui,sans-serif;color:#111827';
@@ -286,6 +296,7 @@
     [a, r].forEach(function (b) { b.style.cssText = 'min-height:48px;padding:0 18px;margin-right:8px;border:1px solid #111827;background:#fff;color:#111827;font:inherit;cursor:pointer'; });
     a.setAttribute('data-yms-v5-accept', ''); r.setAttribute('data-yms-v5-reject', '');
     a.onclick = accept; r.onclick = reject;
+    if (sales) { banner.style.padding = '8px 12px'; banner.style.fontSize = '14px'; banner.style.display = 'flex'; banner.style.alignItems = 'center'; banner.style.gap = '6px'; p.style.margin = '0'; p.style.flex = '1'; [a, r].forEach(function (b) { b.style.minHeight = '44px'; b.style.padding = '0 12px'; b.style.marginRight = '0'; }); }
     banner.appendChild(p); banner.appendChild(a); banner.appendChild(r); d.body.appendChild(banner);
   }
   function hideBanner() { if (banner && banner.parentNode) banner.parentNode.removeChild(banner); banner = null; }
