@@ -3,6 +3,9 @@
   'use strict';
   if (w.YMSV5) return; // never load twice
 
+  // Results-email buttons arrive as ?from=results?utm_source=... Repair the second question mark before anything reads the address.
+  try { var bad = /^\?from=(results|email)\?/; if (bad.test(w.location.search)) w.history.replaceState(null, '', w.location.pathname + w.location.search.replace(bad, '?from=$1&') + w.location.hash); } catch (e) {}
+
   var C = w.YMS_V5_CONFIG || {};
   var FV = 'V5-2026-12';
   var ENV = C.env === 'production' ? 'production' : 'staging';
