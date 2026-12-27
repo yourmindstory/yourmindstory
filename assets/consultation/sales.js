@@ -3,7 +3,7 @@ var PAGE = {
   video: '',                                        // address of the approved talking-head video. Empty = the whole section stays hidden
   poster: '/assets/consultation/onye-portrait.jpg',
   captions: '',                                     // optional .vtt captions file for the video
-  audio: ''                                         // set to '/assets/consultation/excerpt-2.mp3' once the owner gives professional approval. Empty = the section stays hidden
+  audio: '/assets/consultation/excerpt-2.mp3'       // Quiet the Alarm 10:03 to 11:23, professionally approved by the owner 27 December 2026. Empty = the section stays hidden
 };
 (function(){
 'use strict';
