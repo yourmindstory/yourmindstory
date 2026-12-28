@@ -25,6 +25,7 @@ details summary{min-height:46px;display:flex;align-items:center;font-weight:600;
 <body><div class="top">YOUR MIND STORY</div><main id="m" aria-live="polite"></main>
 <script>window.YMS_JOURNEY="simple_v1"</script>
 <script src="/assets/consultation/config.js"></script>
+<script>window.YMS_PRIVATE_RESULT_PAGE=true;</script>
 <script src="/assets/consultation/tracking.js?v=20261227-direct3"></script>
 <script src="/assets/consultation/recommendation.js?v=20261224-readiness1"></script>
 <script>
@@ -42,7 +43,7 @@ var AREA = {
  restore_self_trust:{n:'Second-Guessing Yourself', p:['You know something doesn\u2019t feel right. Then five minutes later you\u2019re explaining it away. Wondering whether you were too much, or expected too much.','You don\u2019t need another person telling you what to think. You need to be able to hear yourself again and trust what you know.'], w:'Trust your gut and stick to your boundaries'},
  return_to_you:{n:'Losing Yourself', p:['Too much of your attention is ending up with him. Waiting. Wondering. Replaying. And while all of that is happening, your own life gets less of you.','This isn\u2019t about forcing yourself to stop caring. It\u2019s about stopping yourself from disappearing from your own life while you do.'], w:'Put your energy back into your own life'}};
 var KEYS = ['quiet_the_alarm','break_the_pull','restore_self_trust','return_to_you'];
-var M = document.getElementById('m'), qs = new URLSearchParams(location.search), token = qs.get('r') || '';
+var M = document.getElementById('m'), qs = new URLSearchParams(location.search), token = qs.get('r') || (T.resultToken ? T.resultToken() : '') || '';
 var KEY = 'yms_simple_quiz_state', st = null, fresh = false; try { st = JSON.parse(sessionStorage.getItem(KEY)); fresh = !!(st && st.submitted && st.submitted.token === token); } catch (e) {}
 var res, route, top, flagged, props, stopWatching = [];
 T.markPrivate(M);
@@ -71,7 +72,7 @@ function ask(n){
 function start(j){
   res = j; var s = {}; KEYS.forEach(function(k, x){ var a = Number(j.items['q' + (2*x+1)]), b = Number(j.items['q' + (2*x+2)]); if (!(a >= 0 && a <= 3 && b >= 0 && b <= 3)) throw new Error('items'); s[k] = a + b; });
   flagged = KEYS.filter(function(k){ return s[k] >= 3; });
-  if (!flagged.length) { location.replace('/consultation/results/' + location.search); return; }     // The Bare Minimum result keeps its existing page
+  if (!flagged.length) { var resultQuery = new URLSearchParams(location.search); resultQuery.set('r', token); location.replace('/consultation/results/?' + resultQuery.toString()); return; }     // The Bare Minimum result keeps its existing page
   top = flagged.reduce(function(m, k){ return s[k] > s[m] ? k : m; });
   route = YMSRecommendation.route(flagged); if (!route || (j.product && j.product !== route.key)) throw new Error('product');
   props = {product: route.key, value_gbp: route.price, submission_id: j.submission_id, detail: 'build=simple_v1;top=' + top + ';q13=' + (j.q13 || '') + ';visit=' + T.visitType()};
