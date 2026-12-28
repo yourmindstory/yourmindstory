@@ -67,6 +67,7 @@ main:not(.has-bar){padding-bottom:24px}
 <template id="t-low"><section class="intro"><h1 data-v5-hi></h1><p>Your answers aren&#x27;t showing a strong pattern in any of the four areas we explored in this consultation: anxiety, behavioural patterns, self-trust and loss of your sense of self.</p><p>That doesn&#x27;t mean what you&#x27;re experiencing isn&#x27;t important.</p><p>A useful place to begin might be getting clear on what you need from a relationship, what you&#x27;re willing to accept and why.</p></section><section class="offer low"><h2>Start with The Bare Minimum</h2><p class="promise">Five things a woman needs to stay healthy in love.</p><p class="price">£4.99</p><a class="cta" data-cta href="#">Get The Bare Minimum</a></section></template>
 <aside id="purchasebar" class="purchase-bar" aria-label="Programme purchase" hidden><div class="bar-price"><strong>£117</strong><small>No subscription. One payment.</small></div><a class="cta" data-cta data-placement="sticky" href="#">Start my journey</a></aside>
 <script src="/assets/consultation/config.js"></script>
+<script>window.YMS_PRIVATE_RESULT_PAGE=true;</script>
 <script src="/assets/consultation/tracking.js"></script>
 <script src="/assets/consultation/result-explanation.js"></script>
 <script src="/assets/consultation/recommendation.js?v=20261224-readiness1"></script>
@@ -86,7 +87,7 @@ main:not(.has-bar){padding-bottom:24px}
   var main = document.getElementById('main'), mount = document.getElementById('mount'),
       stateBox = document.getElementById('state'), stateMsg = document.getElementById('state-msg'),
       bar = document.getElementById('purchasebar');
-  var token = (new URLSearchParams(location.search).get('r') || '').trim();
+  var token = (new URLSearchParams(location.search).get('r') || (T.resultToken ? T.resultToken() : '') || '').trim();
   var fromQuiz = false, qs = null;
   try { qs = JSON.parse(sessionStorage.getItem('yms_v5_quiz_state')); fromQuiz = !!(qs && qs.submitted && qs.submitted.token === token); } catch (e) {}
 
