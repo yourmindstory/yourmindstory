@@ -178,7 +178,7 @@
     countStep(name, props);
     var state = consentState(), ev = buildEvent(name, props);
     if (state === 'denied') { stats.dropped_no_consent++; return null; }
-    if (state === 'unset') { if (pending.length < MAX_PENDING) pending.push(ev); return ev.event_id; }
+    if (state === 'unset') { if (pending.length < MAX_PENDING) pending.push(ev); gaEvent(name, props); return ev.event_id; }
     enqueue(ev); gaEvent(name, props); return ev.event_id;
   }
   /** Fire at most once per key in this tab (guards double clicks / repeated renders). */
@@ -208,43 +208,91 @@
     return go();
   }
 
-  /* ---------------- GA4 + Clarity (only after consent; never before) */
-  var analyticsLoaded = false;
+  /* ---------------- GA4 + Clarity: automatic, cookieless public-page measurement if enabled.
+   * Never manufacture a consent grant. Explicit rejections, private assessment pages and owner tests remain protected. */
+  var analyticsLoaded = false, gaLoaded = false, clarityLoaded = false;
+  var gaLimitedEvents = {};
   var log = w.__ymsV5Analytics = { scripts: [], calls: [] }; // stub-mode record for staging tests
   function inject(src) {
     log.scripts.push(src);
     if (C.analyticsMode === 'stub') return;
     var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s);
   }
+  function limitedAllowed() {
+    if (!C.cookielessAnalytics || consentState() !== 'unset') return false;
+    var nav = w.navigator || {};
+    if (nav.globalPrivacyControl === true || nav.doNotTrack === '1' || w.doNotTrack === '1') return false;
+    try { if (LS && LS.getItem('yms_analytics_consent') === 'no') return false; } catch (e) {}
+    // Only public, non-personalised pages: results URLs carry a private result token.
+    if (!/^\/(?:consultation\/?|consultation\/about\/?|sessions\/[a-z0-9-]+\/?|return-to-yourself-programme\/?)$/.test(w.location.pathname)) return false;
+    // Avoid sending unknown or person-specific query parameters or a private referring URL.
+    try {
+      var allowed = /^(utm_source|utm_medium|utm_campaign|utm_content|utm_term|utm_id|yms_ref|gclid|fbclid|ttclid|msclkid|from|yms_entry)$/;
+      var u = new URL(w.location.href);
+      if (u.hash) return false;
+      var unsafe = function (value, key) { return !allowed.test(key) || value.length > 200 || /[^\s@]+@[^\s@]+\.[^\s@]+/.test(value); };
+      var bad = false; u.searchParams.forEach(function (value, key) { if (unsafe(value,key)) bad = true; });
+      if (bad) return false;
+      if (d.referrer) {
+        var ref = new URL(d.referrer);
+        if (ref.hostname === u.hostname && /^\/consultation\/(?:questions|result|results)(?:\/|$)/.test(ref.pathname)) return false;
+        if (ref.search || ref.hash) return false;
+      }
+    } catch (e) { return false; }
+    return true;
+  }
   function loadAnalytics() {
-    if (OWNER_TEST || analyticsLoaded || consentState() !== 'granted') return;
-    analyticsLoaded = true;
-    var stub = C.analyticsMode === 'stub';
+    var state = consentState(), granted = state === 'granted', limited = limitedAllowed();
+    if (OWNER_TEST || (!granted && !limited)) return;
+    var storage = granted ? 'granted' : 'denied', stub = C.analyticsMode === 'stub';
     if (C.ga4Id) {
-      if (typeof w.gtag === 'function' && !w.__ymsV5OwnGtag) { log.calls.push(['note', 'existing gtag found; not loading a second copy']); }
-      else {
+      if (typeof w.gtag === 'function' && !w.__ymsV5OwnGtag) {
+        log.calls.push(['note', 'existing gtag found; not loading a second copy']);
+        // Never dispatch restricted-mode events to an independently configured tag.
+        if (granted) gaLoaded = true;
+      } else if (!gaLoaded) {
         w.dataLayer = w.dataLayer || [];
         w.gtag = stub ? function () { log.calls.push(['gtag'].concat([].slice.call(arguments))); } : function () { w.dataLayer.push(arguments); };
         w.__ymsV5OwnGtag = true;
         w.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-        w.gtag('consent', 'update', { analytics_storage: 'granted' });
+        if (granted) w.gtag('consent', 'update', { analytics_storage: 'granted' });
         w.gtag('js', new Date());
-        w.gtag('config', C.ga4Id, { funnel_version: FV, debug_mode: ENV !== 'production', allow_google_signals: false, allow_ad_personalization_signals: false });
+        var cfg = { funnel_version: FV, debug_mode: ENV !== 'production', allow_google_signals: false, allow_ad_personalization_signals: false };
+        if (limited) {
+          cfg.page_location = w.location.origin + w.location.pathname;
+          cfg.page_referrer = '';
+          cfg.page_title = 'Your Mind Story';
+        }
+        w.gtag('config', C.ga4Id, cfg);
         inject('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(C.ga4Id));
+        gaLoaded = true;
+      } else if (granted && w.__ymsV5OwnGtag) {
+        w['ga-disable-' + C.ga4Id] = false;
+        w.gtag('consent', 'update', { analytics_storage: 'granted' });
       }
     }
     if (C.clarityId) {
-      w.clarity = w.clarity || (stub ? function () { log.calls.push(['clarity'].concat([].slice.call(arguments))); }
-        : function () { (w.clarity.q = w.clarity.q || []).push(arguments); });
-      w.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
-      w.clarity('set', 'funnel_version', FV);
-      inject('https://www.clarity.ms/tag/' + encodeURIComponent(C.clarityId));
+      if (!clarityLoaded) {
+        w.clarity = w.clarity || (stub ? function () { log.calls.push(['clarity'].concat([].slice.call(arguments))); }
+          : function () { (w.clarity.q = w.clarity.q || []).push(arguments); });
+        w.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: storage });
+        w.clarity('set', 'funnel_version', FV);
+        inject('https://www.clarity.ms/tag/' + encodeURIComponent(C.clarityId));
+        clarityLoaded = true;
+      } else if (granted) {
+        w.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+      }
     }
+    analyticsLoaded = gaLoaded || clarityLoaded;
   }
   function gaEvent(name, props) {
-    if (OWNER_TEST || !analyticsLoaded || GA_EVENTS.indexOf(name) === -1 || typeof w.gtag !== 'function') return;
+    var state = consentState();
+    if (OWNER_TEST || !gaLoaded || state === 'denied' || (state === 'unset' && !limitedAllowed()) || GA_EVENTS.indexOf(name) === -1 || typeof w.gtag !== 'function') return;
+    // Events sent in cookieless mode are not replayed when consent is later granted.
+    if (state === 'unset') gaLimitedEvents[name] = (gaLimitedEvents[name] || 0) + 1;
     var p = { funnel_version: FV };
     GA_PARAMS.forEach(function (k) { if (props && props[k] !== undefined) { var v = typeof props[k] === 'number' ? props[k] : clean(props[k], 60); if (k === 'product' && typeof v === 'string') v = /^single_/.test(v) ? 'single_stage' : /^pair_/.test(v) ? 'two_stage' : v; if (v !== '') p[k] = v; } });
+    if (state === 'unset') { p.page_location = w.location.origin + w.location.pathname; p.page_referrer = ''; p.page_title = 'Your Mind Story'; }
     w.gtag('event', name, p);
   }
   function expireCookies() {
@@ -265,16 +313,16 @@
     var held = pending.splice(0); held.forEach(function (ev) { ev.props.consent_analytics = true; var q = queue(); q.push({ body: ev, attempts: 0 }); saveQueue(q); });
     loadAnalytics();
     track('consent_update', { detail: 'analytics_granted' });
-    held.forEach(function (ev) { gaEvent(ev.event_name, ev.props); });
+    held.forEach(function (ev) { if (gaLimitedEvents[ev.event_name]) gaLimitedEvents[ev.event_name]--; else gaEvent(ev.event_name, ev.props); });
     hideBanner(); return flush();
   }
   function reject() {
     saveConsent(false); pending.length = 0; del(LS, K.journey); del(LS, K.queue); hideBanner();
+    if (gaLoaded && C.ga4Id) { w['ga-disable-' + C.ga4Id] = true; if (typeof w.gtag === 'function') w.gtag('consent', 'update', { analytics_storage: 'denied' }); }
+    if (clarityLoaded && typeof w.clarity === 'function') w.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
   }
   function withdraw() {
     reject();
-    if (C.ga4Id) { w['ga-disable-' + C.ga4Id] = true; if (typeof w.gtag === 'function') w.gtag('consent', 'update', { analytics_storage: 'denied' }); }
-    if (typeof w.clarity === 'function') w.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
     expireCookies(); analyticsLoaded = false;
   }
 
@@ -320,7 +368,7 @@
     b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:2147483001;background:#111827;color:#fff;font:12px/1.4 Arial,sans-serif;padding:6px 10px;border-radius:6px';
     d.body.appendChild(b); }; if (d.body) showBadge(); else d.addEventListener('DOMContentLoaded', showBadge); }
   if (consentState() === 'granted') { loadAnalytics(); flush(); }
-  else if (consentState() === 'unset' && C.autoBanner !== false) { if (d.body) showBanner(); else d.addEventListener('DOMContentLoaded', showBanner); }
+  else if (consentState() === 'unset') { loadAnalytics(); if (C.autoBanner !== false) { if (d.body) showBanner(); else d.addEventListener('DOMContentLoaded', showBanner); } }
   w.addEventListener('online', function () { flush(); });
   d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden') flush(); });
 })(window, document);
