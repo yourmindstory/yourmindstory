@@ -7,6 +7,26 @@
   try { var bad = /^\?from=(results|email)\?/; if (bad.test(w.location.search)) w.history.replaceState(null, '', w.location.pathname + w.location.search.replace(bad, '?from=$1&') + w.location.hash); } catch (e) {}
 
   var C = w.YMS_V5_CONFIG || {};
+  // Result pages opt in to this handoff before loading the script. Preserve the
+  // access token only in this browser history entry, not in the analytics URL.
+  var privateResultToken = '';
+  var isPrivateResult = !!w.YMS_PRIVATE_RESULT_PAGE && /^\/consultation\/results?\/?$/.test(w.location.pathname);
+  if (isPrivateResult) {
+    try {
+      var resultUrl = new URL(w.location.href);
+      var hs = w.history.state;
+      var stateCopy = hs && typeof hs === 'object' ? Object.assign({}, hs) : {};
+      var incomingToken = resultUrl.searchParams.get('r');
+      privateResultToken = incomingToken === null ? (stateCopy.ymsPrivateResultToken || '') : incomingToken;
+      if (incomingToken !== null) {
+        // Keep only the valid token in same-entry history state for refresh/back.
+        if (/^r_[0-9a-f]{32}$/.test(privateResultToken)) stateCopy.ymsPrivateResultToken = privateResultToken;
+        else delete stateCopy.ymsPrivateResultToken;
+        resultUrl.searchParams.delete('r');
+        w.history.replaceState(stateCopy, '', resultUrl.pathname + resultUrl.search + resultUrl.hash);
+      }
+    } catch (e) {} // URL remains protected by the unknown-query check if redaction fails.
+  }
   var FV = 'V5-2026-12';
   var ENV = C.env === 'production' ? 'production' : 'staging';
   var CONSENT_VERSION = C.consentVersion || 'v5-consent-draft-1';
@@ -208,8 +228,8 @@
     return go();
   }
 
-  /* ---------------- GA4 + Clarity: automatic, cookieless public-page measurement if enabled.
-   * Never manufacture a consent grant. Explicit rejections, private assessment pages and owner tests remain protected. */
+  /* ---------------- GA4 + Clarity: automatic cookieless funnel measurement if enabled.
+   * Never manufacture a consent grant. Explicit rejections and owner tests remain protected; mask private DOM and result URLs. */
   var analyticsLoaded = false, gaLoaded = false, clarityLoaded = false;
   var gaLimitedEvents = {};
   var log = w.__ymsV5Analytics = { scripts: [], calls: [] }; // stub-mode record for staging tests
@@ -223,8 +243,8 @@
     var nav = w.navigator || {};
     if (nav.globalPrivacyControl === true || nav.doNotTrack === '1' || w.doNotTrack === '1') return false;
     try { if (LS && LS.getItem('yms_analytics_consent') === 'no') return false; } catch (e) {}
-    // Only public, non-personalised pages: results URLs carry a private result token.
-    if (!/^\/(?:consultation\/?|consultation\/about\/?|sessions\/[a-z0-9-]+\/?|return-to-yourself-programme\/?)$/.test(w.location.pathname)) return false;
+    // All V5 consultation pages and sales pages, including questions and results.
+    if (!/^\/(?:consultation\/?|consultation\/(?:about|questions|result|results)\/?|sessions\/[a-z0-9-]+\/?|return-to-yourself-programme\/?)$/.test(w.location.pathname)) return false;
     // Avoid sending unknown or person-specific query parameters or a private referring URL.
     try {
       var allowed = /^(utm_source|utm_medium|utm_campaign|utm_content|utm_term|utm_id|yms_ref|gclid|fbclid|ttclid|msclkid|from|yms_entry)$/;
@@ -235,8 +255,9 @@
       if (bad) return false;
       if (d.referrer) {
         var ref = new URL(d.referrer);
-        if (ref.hostname === u.hostname && /^\/consultation\/(?:questions|result|results)(?:\/|$)/.test(ref.pathname)) return false;
-        if (ref.search || ref.hash) return false;
+        if (ref.hash) return false;
+        ref.searchParams.forEach(function (value, key) { if (unsafe(value,key)) bad = true; });
+        if (bad) return false;
       }
     } catch (e) { return false; }
     return true;
@@ -244,6 +265,18 @@
   function loadAnalytics() {
     var state = consentState(), granted = state === 'granted', limited = limitedAllowed();
     if (OWNER_TEST || (!granted && !limited)) return;
+    // Old cached result HTML without the handoff (or failed history redaction)
+    // must not send its private access token even for a consented visit.
+    if (/^\/consultation\/results?\/?$/.test(w.location.pathname)) {
+      try { if (new URL(w.location.href).searchParams.has('r')) return; } catch (e) { return; }
+    }
+    // Apply masking before the third-party script is fetched; the pages also
+    // maintain their own masking after rendering.
+    if (/^\/consultation\/(?:questions|result|results)\/?$/.test(w.location.pathname)) {
+      var privateRoot = d.querySelector && d.querySelector('#quiz, #m, #mount, main');
+      if (!privateRoot) return;
+      markPrivate(privateRoot);
+    }
     var storage = granted ? 'granted' : 'denied', stub = C.analyticsMode === 'stub';
     if (C.ga4Id) {
       if (typeof w.gtag === 'function' && !w.__ymsV5OwnGtag) {
@@ -258,7 +291,7 @@
         if (granted) w.gtag('consent', 'update', { analytics_storage: 'granted' });
         w.gtag('js', new Date());
         var cfg = { funnel_version: FV, debug_mode: ENV !== 'production', allow_google_signals: false, allow_ad_personalization_signals: false };
-        if (limited) {
+        if (limited || isPrivateResult) {
           cfg.page_location = w.location.origin + w.location.pathname;
           cfg.page_referrer = '';
           cfg.page_title = 'Your Mind Story';
@@ -292,7 +325,7 @@
     if (state === 'unset') gaLimitedEvents[name] = (gaLimitedEvents[name] || 0) + 1;
     var p = { funnel_version: FV };
     GA_PARAMS.forEach(function (k) { if (props && props[k] !== undefined) { var v = typeof props[k] === 'number' ? props[k] : clean(props[k], 60); if (k === 'product' && typeof v === 'string') v = /^single_/.test(v) ? 'single_stage' : /^pair_/.test(v) ? 'two_stage' : v; if (v !== '') p[k] = v; } });
-    if (state === 'unset') { p.page_location = w.location.origin + w.location.pathname; p.page_referrer = ''; p.page_title = 'Your Mind Story'; }
+    if (state === 'unset' || isPrivateResult) { p.page_location = w.location.origin + w.location.pathname; p.page_referrer = ''; p.page_title = 'Your Mind Story'; }
     w.gtag('event', name, p);
   }
   function expireCookies() {
@@ -359,6 +392,7 @@
   w.YMSV5 = {
     funnel_version: FV, env: ENV, track: track, trackOnce: trackOnce, submitAssessment: submitAssessment, flush: flush,
     markPrivate: markPrivate,
+    resultToken: function () { return privateResultToken; },
     consent: { state: consentState, accept: accept, reject: reject, withdraw: withdraw, show: showBanner },
     journeyId: function () { return journey.journey_id; }, visitType: function () { return visitType; },
     _debug: { journey: function () { return journey; }, queue: queue, pending: function () { return pending.slice(); },
