@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Simplified journey, simple_v1 (owner approved 26 Dec 2026). 11 one-tap questions, then email only. Scored question ids and values unchanged. -->
+<!-- Simplified journey, simple_v1 (owner approved 26 Dec 2026). 11 one-tap questions, optional personal-cost reflection, then first name and email. Scored question ids and values unchanged. -->
 <meta name="robots" content="noindex,nofollow">
 <title>Free Relationship Anxiety Quiz | Your Mind Story</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +43,7 @@ label.f{display:block;font-weight:600;margin:14px 0 6px}
 </head>
 <body>
 <header><div class="navin"><span class="logo">YOUR MIND STORY</span></div></header>
-<div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0"><div id="bar"></div></div>
+<div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div id="bar"></div></div>
 <main id="quiz"></main>
 <script>window.YMS_JOURNEY="simple_v1"</script>
 <script src="/assets/consultation/config.js"></script>
@@ -104,13 +104,14 @@ var Q = [
  {id:'q13',p:"What's holding you back from making progress right now?",o:[
   "I'm worried nothing will work for me.","I don't know if hypnotherapy is right for me.","I struggle to trust myself to follow through.",
   "I don't want to have to leave him.","I'm worried about the cost.","I don't know if I have the time.","Nothing. I'm ready to get started.",
-  "Something else."],k:['nothing_will_work','hypnotherapy_fit','follow_through','not_leave_him','cost','time','ready','something_else']}
+  "Something else."],k:['nothing_will_work','hypnotherapy_fit','follow_through','not_leave_him','cost','time','ready','something_else']},
+ {id:'q10',p:"What is this costing you right now?",s:"A sentence or two is enough. This is optional and helps me understand what women are experiencing and improve my support. Please avoid names or other identifying details.",text:true}
 ];
-var LEAD = {h:"Your result is ready.", b:"You'll see it on the next screen. I'll send you a copy too.", em:"Your email",
+var LEAD = {h:"Your result is ready.", b:"You'll see it on the next screen. I'll send you a copy too.", fn:"First name", em:"Your email",
   ask:"Keep helping me. Send me practical support, tools and invitations too. I can unsubscribe anytime.", cta:"See my result"};
 // Existing live UI strings (september-retest/quiz.html) and Decision 03 "Continue"; no new customer copy.
 var UI = {back:"Back", cont:"Continue", choose:"Please choose one option to continue.", text:"Please share a sentence or two before continuing.",
-  details:"Please add a valid email address.", saving:"Saving your answers...", fail:"We couldn't save your answers just yet.", retry:"Try Again"};
+  details:"Please add your first name and a valid email address.", saving:"Saving your answers...", fail:"We couldn't save your answers just yet.", retry:"Try Again"};
 var CONSENT_VERSION = 'simple-v1', JOURNEY_VERSION = 'simple_v1', TOTAL = Q.length;
 
 (function(){
@@ -147,6 +148,14 @@ var CONSENT_VERSION = 'simple-v1', JOURNEY_VERSION = 'simple_v1', TOTAL = Q.leng
     if (q.s) s.appendChild(el('p', 'sub', q.s));
     progress(n - 1);
     T.track('question_view', {question_number: n});
+    if (q.text) {
+      var ta = el('textarea'); ta.maxLength = 1000; ta.setAttribute('aria-label', q.p); ta.value = st.a.q10 || ''; s.appendChild(ta);
+      ta.oninput = function(){ st.a.q10 = ta.value; save(); };
+      var pair = nav(true, UI.cont, function(){
+        st.a.q10 = ta.value.trim(); save(); T.track('question_answer', {question_number: n}); next();
+      });
+      s.appendChild(pair[0]); root.replaceChildren(s); h.focus(); return;
+    }
     var box = el('div', 'options'); box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', 'p' + n); h.id = 'p' + n;
     var current = st.a[q.id];
     q.o.forEach(function(text, idx){
@@ -175,14 +184,16 @@ var CONSENT_VERSION = 'simple-v1', JOURNEY_VERSION = 'simple_v1', TOTAL = Q.leng
     var s = el('section', 'step active'), h = el('h1', 'prompt', LEAD.h); h.tabIndex = -1; s.appendChild(h);
     s.appendChild(el('p', 'sub', LEAD.b));
     var form = el('form'); form.noValidate = true;
+    var ln = el('label', 'f', LEAD.fn), fn = el('input'); fn.type = 'text'; fn.id = 'v5fn'; fn.autocomplete = 'given-name'; fn.maxLength = 60; fn.required = true; ln.htmlFor = 'v5fn'; fn.value = st.lead.fn || '';
     var l = el('label', 'f', LEAD.em), i = el('input'); i.type = 'email'; i.id = 'v5em'; i.autocomplete = 'email'; i.maxLength = 160; l.htmlFor = 'v5em'; i.value = st.lead.em || '';
     var e1 = el('div', 'err', UI.details); e1.setAttribute('role', 'alert');
     var tick = el('label', 'tick'), c = el('input'); c.type = 'checkbox'; c.id = 'v5ok'; c.checked = st.lead.mk === true; tick.appendChild(c); tick.appendChild(el('span', null, LEAD.ask));
     var btn = el('button', 'btn wide', LEAD.cta); btn.type = 'submit';
     var note = el('div', 'note', UI.saving), retry = el('div', 'err'); retry.setAttribute('role', 'alert');
     var info = el('p', 'quiz-info'), pl = el('a', null, 'Privacy'); pl.href = '/privacy.html'; info.appendChild(pl);
-    [l, i, e1, tick, btn, note, retry].forEach(function(x){ form.appendChild(x); });
+    [ln, fn, l, i, e1, tick, btn, note, retry].forEach(function(x){ form.appendChild(x); });
     s.appendChild(form); s.appendChild(nav(false)[0]); s.appendChild(info);
+    fn.oninput = function(){ st.lead.fn = fn.value; save(); e1.classList.remove('show'); };
     i.oninput = function(){ st.lead.em = i.value; save(); e1.classList.remove('show'); };
     c.onchange = function(){ st.lead.mk = c.checked; save(); };
     form.onsubmit = function(ev){ ev.preventDefault(); submit(); };
@@ -190,17 +201,17 @@ var CONSENT_VERSION = 'simple-v1', JOURNEY_VERSION = 'simple_v1', TOTAL = Q.leng
 
     function submit(){
       if (busy) return;
-      var em = i.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { e1.classList.add('show'); i.focus(); T.track('validation_error', {detail: 'contact_invalid'}); return; }
+      var name = fn.value.trim(), em = i.value.trim();
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { e1.classList.add('show'); (name ? i : fn).focus(); T.track('validation_error', {detail: 'contact_invalid'}); return; }
       busy = true; btn.disabled = true; note.classList.add('show'); retry.classList.remove('show'); retry.replaceChildren();
       var answers = {}; for (var k = 1; k <= 8; k++) answers['q' + k] = st.a['q' + k];
-      answers.q11 = st.a.q11; answers.q12 = st.a.q12; answers.q13 = st.a.q13;
-      var p = window.YMSV5 ? YMSV5.submitAssessment({email: em, consent_marketing: c.checked, consent_version: CONSENT_VERSION, journey_version: JOURNEY_VERSION, answers: answers})
+      answers.q10_text = (st.a.q10 || '').trim(); answers.q11 = st.a.q11; answers.q12 = st.a.q12; answers.q13 = st.a.q13;
+      var p = window.YMSV5 ? YMSV5.submitAssessment({first_name: name, email: em, consent_marketing: c.checked, consent_version: CONSENT_VERSION, journey_version: JOURNEY_VERSION, answers: answers})
                            : Promise.reject(new Error('tracking_unavailable'));
       p.then(function(res){
         if (!res || !res.ok) throw new Error(res && res.error || 'save_failed');
         st.submitted = {submission_id: res.submission_id, product: res.recommended_product, token: res.result_token};
-        st.lead = {}; save(); busy = false; render();
+        st.lead = {}; delete st.a.q10; save(); busy = false; render();
       }).catch(function(err){
         busy = false; btn.disabled = false; note.classList.remove('show');
         T.track('submit_error', {detail: String(err && err.message || 'error').slice(0, 40)});
