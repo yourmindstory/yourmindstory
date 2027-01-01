@@ -7,7 +7,8 @@
  *   hcPrepare         run once just before launch: gives each eligible contact an opaque code and a random A or B
  *   hcHourly          refreshes MailerLite numbers, clicks and verified Stan orders in the dashboard
  *
- * What it never does: receive or store health check answers, results or commitment wording; send an email; change the purchase
+ * Answers are kept only as nameless totals (hcTally_, asked for by Onye on 1 Jan 2027).
+ * What it never does: link an answer to a person; receive typed commitment wording; send an email; change the purchase
  * sync, nurture or post-purchase automations; treat a checkout click as a sale.
  *
  * Writes to: the dashboard (HC_DASHBOARD_ID, tabs starting "Data ") and a private code list it creates itself (HC_PRIVATE_ID).
@@ -49,6 +50,7 @@ function doPost(e) {
   var b; try { b = JSON.parse(e.postData.contents); } catch (x) { return hcJson_({ok: false, error: 'bad_json'}); }
   try {
     if (b.action === 'step') return hcJson_(hcStep_(b));
+    if (b.action === 'tally') return hcJson_(hcTally_(b));
     if (b.action === 'subscribe') return hcJson_(hcSubscribe_(b));
     return hcJson_({ok: false, error: 'unknown_action'});
   } catch (x) { return hcJson_({ok: false, error: x.code || 'server_error'}); }
@@ -106,6 +108,49 @@ function hcSubscribe_(b) {
   }
   hcLock_(function () { hcAdd_(hcTab_('SUBS'), [now.toISOString(), src, hcChannel_(src), outcome, hcEnv_()]); });
   return {ok: true};                                                                  // same answer every time: never reveals who is on the list
+}
+
+/* ---------------------------------------------------- what women answer (owner, 1 Jan 2027, evening) */
+/** Totals only. No name, code, visit id or time arrives or is kept, so a total can't be traced back to anyone. Typed commitments are counted, never sent. */
+var HT = {TAB: 'What women said', Q0: 7, C0: 21, K0: 33,
+  Q: [['Consistency', 'Can you generally predict how this person will treat you?'], ['Consistency', 'Does their effort remain consistent after periods of closeness?'], ['Emotional presence', 'Can you have difficult conversations without them shutting down or withdrawing?'],
+    ['Emotional presence', 'When you\u2019re upset, do you feel emotionally supported?'], ['Emotional safety', 'Can you express how you feel without worrying about their reaction?'], ['Emotional safety', 'Can you be fully yourself without having to manage how much you say, feel or need?'],
+    ['Repair', 'When something hurts you, is it acknowledged and addressed?'], ['Repair', 'After a disagreement, do you both make an effort to restore the connection?'], ['Reliability', 'Do their words and actions match?'], ['Reliability', 'Do you generally know where you stand without having to ask or guess?']],
+  O: ['Almost always', 'Most of the time', 'Sometimes', 'Rarely', 'Almost never', 'Don\u2019t know / n/a'],
+  C: ['I\u2019ve lost sleep', 'I spend too much time overthinking', 'I\u2019ve struggled to concentrate', 'I\u2019ve questioned my own worth', 'I\u2019ve stopped expressing what I need', 'I\u2019ve felt emotionally exhausted', 'I\u2019ve neglected things that matter to me', 'None of these', 'Skipped this question'],
+  K: ['Stop dismissing what I feel', 'Stop questioning whether my needs are reasonable', 'Make my wellbeing part of my relationship decisions', 'Pay attention to what someone consistently does', 'Make time for the things that matter to me', 'Wrote her own']};
+function hcTally_(b) {
+  var A = b.a, C = b.c, K = b.k, int = function (v, m) { return typeof v === 'number' && v % 1 === 0 && v >= 0 && v <= m; };
+  var full = Array.isArray(A) && A.length === 10 && A.every(function (v) { return int(v, 5); }) && Array.isArray(C) && C.length <= 7 && C.every(function (v, i) { return int(v, 7) && C.indexOf(v) === i; });
+  if (!full && !int(K, 5)) return {ok: false, error: 'invalid'};
+  if (!hcAllow_('tally')) return {ok: false, error: 'limit'};
+  hcLock_(function () {
+    var sh = hcSaid_(), add = function (r, c) { var x = sh.getRange(r, c); x.setValue((Number(x.getValue()) || 0) + 1); };
+    if (full) {
+      add(3, 2);
+      var R = sh.getRange(HT.Q0, 3, 10, 6), v = R.getValues(); A.forEach(function (o, q) { v[q][o] = (Number(v[q][o]) || 0) + 1; }); R.setValues(v);
+      (C.length ? C : [8]).forEach(function (o) { add(HT.C0 + o, 3); });
+    } else add(HT.K0 + K, 3);
+  });
+  return {ok: true};
+}
+function hcSaid_() { return SpreadsheetApp.openById(hcProps_().getProperty('HC_DASHBOARD_ID')).getSheetByName(HT.TAB) || hcSaidSetup(); }
+/** Builds (or resets to zero) the "What women said" tab. */
+function hcSaidSetup() {
+  var ss = SpreadsheetApp.openById(hcProps_().getProperty('HC_DASHBOARD_ID')), sh = ss.getSheetByName(HT.TAB); if (sh) sh.clear(); else sh = ss.insertSheet(HT.TAB, 1);
+  var put = function (r, rows) { sh.getRange(r, 1, rows.length, rows[0].length).setValues(rows); }, head = function (r, n) { sh.getRange(r, 1, 1, n).setBackground('#111827').setFontColor('#ffffff').setFontWeight('bold').setWrap(true); };
+  put(1, [['What women said']]); put(2, [['Totals from everyone who finishes the health check. No names. Counting began 1 January 2027, evening.']]);
+  put(3, [['Health checks counted', 0]]); sh.getRange(3, 1, 1, 2).setBackground('#dce4d8').setFontWeight('bold');
+  put(5, [['How often is it there?']]); put(6, [['Non-negotiable', 'Question'].concat(HT.O, ['Rarely or almost never'])]); head(6, 9);
+  put(HT.Q0, HT.Q.map(function (q, i) { var r = HT.Q0 + i; return [q[0], q[1], 0, 0, 0, 0, 0, 0, '=IFERROR((F' + r + '+G' + r + ')/SUM(C' + r + ':G' + r + '),0)']; }));
+  put(19, [['What has this been costing her?']]); put(20, [['Cost', '', 'Women', 'Share']]); head(20, 4);
+  put(HT.C0, HT.C.map(function (t, i) { return [t, '', 0, '=IFERROR(C' + (HT.C0 + i) + '/$B$3,0)']; }));
+  put(31, [['The commitment she chose']]); put(32, [['Commitment', '', 'Women', 'Share']]); head(32, 4);
+  put(HT.K0, HT.K.map(function (t, i) { return [t, '', 0, '=IFERROR(C' + (HT.K0 + i) + '/SUM($C$' + HT.K0 + ':$C$' + (HT.K0 + 5) + '),0)']; }));
+  sh.getRange(1, 1).setFontSize(18).setFontWeight('bold'); [5, 19, 31].forEach(function (r) { sh.getRange(r, 1).setFontSize(13).setFontWeight('bold'); });
+  sh.getRange('I7:I16').setNumberFormat('0%'); sh.getRange('D21:D29').setNumberFormat('0%'); sh.getRange('D33:D38').setNumberFormat('0%');
+  sh.setColumnWidth(1, 300); sh.setColumnWidth(2, 420); sh.getRange('B7:B16').setWrap(true);
+  return sh;
 }
 
 /* ------------------------------------------------------------- before launch */

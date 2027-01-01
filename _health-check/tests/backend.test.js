@@ -3,9 +3,11 @@ const fs = require('fs'), vm = require('vm'), crypto = require('crypto'), path =
 let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 class Sheet { constructor(n) { this.n = n; this.d = []; } getLastRow() { return this.d.length; } getLastColumn() { return Math.max(0, ...this.d.map(r => r.length)); } setFrozenRows() {}
   appendRow(r) { this.d.push(r.map(v => typeof v === 'string' && v[0] === "'" ? v.slice(1) : v)); } getDataRange() { return this.getRange(1, 1, this.d.length, this.getLastColumn()); }
-  getRange(r, c, h = 1, w = 1) { const s = this; return { getValues: () => Array.from({ length: h }, (_, i) => Array.from({ length: w }, (_, j) => (s.d[r - 1 + i] || [])[c - 1 + j] ?? '')),
+  clear() { this.d = []; } setColumnWidth() {}
+  getRange(r, c, h = 1, w = 1) { if (typeof r === 'string') return chain({}); const s = this; return chain({ getValue: () => (s.d[r - 1] || [])[c - 1] ?? '', getValues: () => Array.from({ length: h }, (_, i) => Array.from({ length: w }, (_, j) => (s.d[r - 1 + i] || [])[c - 1 + j] ?? '')),
     setValues: v => v.forEach((row, i) => { while (s.d.length < r + i) s.d.push([]); row.forEach((x, j) => { s.d[r - 1 + i][c - 1 + j] = x; }); }), setValue: v => { s.d[r - 1][c - 1] = v; }, clearContent: () => { s.d.splice(r - 1, h); },
-    createTextFinder: t => ({ matchEntireCell() { return this; }, findNext: () => { for (let i = 0; i < h; i++) if (String((s.d[r - 1 + i] || [])[c - 1]) === t) return { getRow: () => r + i }; return null; } }) }; } }
+    createTextFinder: t => ({ matchEntireCell() { return this; }, findNext: () => { for (let i = 0; i < h; i++) if (String((s.d[r - 1 + i] || [])[c - 1]) === t) return { getRow: () => r + i }; return null; } }) }); } }
+const chain = o => new Proxy(o, { get: (t, k) => k in t ? t[k] : () => chain(o) });
 class Book { constructor(id) { this.id = id; this.s = {}; } getId() { return this.id; } getSheetByName(n) { return this.s[n] || null; } insertSheet(n) { return this.s[n] = new Sheet(n); } }
 const books = { dash: new Book('dash'), sales: new Book('sales') }, props = { ML_API_KEY: 'k', HC_DASHBOARD_ID: 'dash', HC_SALES_ID: 'sales', HC_ENV: 'production', HC_ELIGIBLE: '900', HC_CAMPAIGNS: '{"a":"11","b":"12","2a":"13","2b":"14","3":"15"}' };
 let cache = {}, down = false, locked = false; const people = {}, calls = [], triggers = [], camps = {}, clicks = {};
@@ -71,5 +73,12 @@ g.hcGoLive(); ok('go live clears every test record', ['Data events', 'Data email
 ok('go live switches to production with the five real campaigns', props.HC_ENV === 'production' && Object.keys(JSON.parse(props.HC_CAMPAIGNS)).length === 5 && Object.values(people).filter(p => /^m/.test(p.id)).every(p => p.fields.yms_hc_rid));
 post({ action: 'step', event: 'viewed', sid: sid() }); g.hcGoLive(); ok('running go live again keeps live records', tab('Data events').length === 1);
 let refused = false; try { g.hcTestFeed(); } catch (e) { refused = true; } ok('test feed refused once live', refused);
+// answer totals
+{ books.dash.s['What women said'] = undefined; const T = a => post(Object.assign({ action: 'tally' }, a)), cell = (r, c) => books.dash.s['What women said'].d[r - 1][c - 1];
+T({ a: [4, 3, 0, 1, 2, 5, 4, 4, 0, 0], c: [0, 5] }); T({ a: [4, 0, 0, 1, 2, 5, 3, 4, 0, 0], c: [] }); T({ k: 2 }); T({ k: 5 });
+ok('answers counted in the right boxes', cell(3, 2) === 2 && cell(7, 7) === 2 && cell(8, 6) === 1 && cell(8, 3) === 1 && cell(12, 8) === 2 && cell(13, 7) === 1 && cell(13, 6) === 1, books.dash.s['What women said'].d.slice(6, 16));
+ok('costs and commitments counted', cell(21, 3) === 1 && cell(26, 3) === 1 && cell(29, 3) === 1 && cell(35, 3) === 1 && cell(38, 3) === 1);
+ok('bad answers refused', [{ a: [1, 2], c: [] }, { a: Array(10).fill(9), c: [] }, { a: Array(10).fill(1), c: [0, 0] }, { k: 9 }, { k: 'x' }].every(x => !T(x).ok) && cell(3, 2) === 2);
+ok('no code, visit or words reach the totals', !/[a-f0-9]{24}/.test(JSON.stringify(books.dash.s['What women said'].d))); }
 ok('the script has no way to send an email', !/MailApp|GmailApp|campaigns\/[^']*schedule/.test(fs.readFileSync(path.join(__dirname, '../HealthCheck.gs'), 'utf8')));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
