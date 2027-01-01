@@ -49,7 +49,7 @@
     var s = el('section', 'welcome');
     add(s, el('p', 'kicker', C.welcome.kicker), el('h1', 'big', C.welcome.h));
     C.welcome.p.forEach(function (t, i) { s.appendChild(el('p', i ? null : 'lead', t)); });
-    add(s, btn('btn wide', C.welcome.cta, function () { track('started'); go(1); }), el('p', 'fine', UI.privacy));
+    add(s, btn('btn wide', C.welcome.cta, function () { track('started'); go(1); }));
     show(s, 0, false); track('viewed');
   }
 
