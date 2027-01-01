@@ -53,7 +53,7 @@
       p1: 'There\u2019s a difference between compromising in a relationship and compromising your health to maintain one.',
       p2a: 'I wrote ', title: TITLE, p2b: ' to help you recognise that difference, understand why these five things matter and advocate for yourself.',
       p3: 'Because you deserve peace of mind in love.',
-      quote: '\u201cYour book just validated boundaries that I did not have.\u201d', by: 'Jan, reader of The Bare Minimum', cta: 'Read The Bare Minimum | \u00a34.99' },
+      quote: '\u201cYour book just validated boundaries that I did not have.\u201d', by: 'Jan, reader of The Bare Minimum', cta: 'Read The Bare Minimum | \u00a34.99', ctaPdf: 'Read The Bare Minimum' },   // no price in the PDF: saved copies must stay right (Onye, 1 Jan 2027)
     /* PROPOSED wording (not in the handover): buttons, and the two lines the handover asks for but doesn't word. */
     UI: { back: 'Back', next: 'Next', skip: 'Skip', see: 'See my results', of: 'Question {n} of 10', own: 'Write my own', ownLabel: 'I will', create: 'Create my commitment',
       change: 'Change my commitment', save: 'Keep this with you', pdf: 'Save my results as a PDF', wall: 'Save as a phone wallpaper', copy: 'Copy my commitment', copied: 'Copied',

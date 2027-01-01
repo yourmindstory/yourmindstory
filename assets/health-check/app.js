@@ -261,7 +261,7 @@
       }
       page(); var B = C.book; y = 110; text(B.h, 'F', 25, '#111827', 1.2); y += 8; text(B.p1, 'S', 13.5, '#111827', 1.55); y += 9; text(B.p2a + B.title + B.p2b, 'S', 13.5, '#111827', 1.55); y += 9; text(B.p3, 'B', 13.5, '#111827', 1.55);
       y += 22; var qy = y - 16; text(B.quote, 'F', 16, '#111827', 1.35, M + 14); y += 4; text(B.by, 'S', 11.5, '#62666d', 1.5, M + 14); D.setFillColor('#9b7a45'); D.rect(M, qy, 3, y - qy - 10, 'F');
-      y += 20; D.setFillColor('#111827'); D.rect(M, y, W - 2 * M, 52, 'F'); D.setFont('B'); D.setFontSize(14); D.setTextColor('#ffffff'); D.text(B.cta, W / 2, y + 31, { align: 'center' });
+      y += 20; D.setFillColor('#111827'); D.rect(M, y, W - 2 * M, 52, 'F'); D.setFont('B'); D.setFontSize(14); D.setTextColor('#ffffff'); D.text(B.ctaPdf, W / 2, y + 31, { align: 'center' });
       D.link(M, y, W - 2 * M, 52, { url: CFG.pdfBookUrl });
       y += 52 + 34;
       [[UI.share, CFG.pdfShareUrl], [UI.returnTo, CFG.publicUrl + '?s=pdf']].forEach(function (k) {
