@@ -35,7 +35,7 @@ def page(k):
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(s)+'</title></head><body style="margin:0;padding:0;background:#ffffff">'
     '<div style="display:none;max-height:0;overflow:hidden">'+e(pre)+pad+'</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:8px 16px 32px">'
     '<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:auto;color:#111827;font-size:16px;line-height:1.65;text-align:left"><div style="border-bottom:1px solid #e7e8e6;padding:18px 0;margin-bottom:26px"><div style="font-weight:700;letter-spacing:3px;font-size:13px">YOUR MIND STORY</div><div style="font-family:Georgia,serif;color:#9b7a45;font-size:15px">Break the cycle. Take your life back.</div></div>'
-    +''.join(b)+P+'Onye &#x1F49C;<br>yourmindstory.co.uk<br>Cognitive Behavioural Hypnotherapy<br>Federation of Holistic Therapists</p>'
+    +''.join(b)+P+'Onye &#x1F49C;<br>yourmindstory.co.uk<br>Cognitive Behavioural Hypnotherapy</p>'
     '<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e7e8e6;font-size:13px;line-height:1.6;color:#4b5563">If I&#x27;m no longer giving you what you need, you don&#x27;t have to hold on to me either. <a href="{$unsubscribe}" style="color:#0645AD;text-decoration:underline">Unsubscribe</a>. No hard feelings.</p></div></td></tr></table></body></html>')
 if __name__=='__main__':
     import hashlib
