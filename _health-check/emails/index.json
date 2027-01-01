@@ -1,0 +1,27 @@
+{
+ "a": {
+  "file": "launch_a",
+  "subject": "When an avoidant loves you",
+  "preview": "What happens to your health?"
+ },
+ "b": {
+  "file": "launch_b",
+  "subject": "How healthy is your relationship making you?",
+  "preview": "Five things you should never have to go without."
+ },
+ "2a": {
+  "file": "email_2a",
+  "subject": "Be honest, have you done this too?",
+  "preview": "Just to keep the peace."
+ },
+ "2b": {
+  "file": "email_2b",
+  "subject": "Are you really asking for too much?",
+  "preview": "Or have you become used to receiving too little?"
+ },
+ "3": {
+  "file": "email_3",
+  "subject": "You can love someone and still choose yourself",
+  "preview": "Loving someone shouldn't mean losing yourself."
+ }
+}

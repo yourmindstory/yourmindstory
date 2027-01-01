@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Share the Relationship Health Check | Your Mind Story</title>
+<!-- Opened from the "Share" button inside a saved PDF. Shares the public address only. -->
+<link rel="stylesheet" href="/assets/health-check/style.css"></head>
+<body><header><div class="navin"><span class="logo">YOUR MIND STORY</span></div></header>
+<main><h1 class="big">Share the free Relationship Health Check</h1>
+<div class="saves"><button class="btn wide" id="go" type="button">Share</button><button class="btn line wide" id="cp" type="button">Copy the link</button>
+<a class="btn line wide" id="wa" href="https://wa.me/?text=https%3A%2F%2Fyourmindstory.co.uk%2Frelationship-health-check%2F%3Fs%3Dshared_pdf">WhatsApp</a></div>
+<p class="fine status" id="st" role="status"></p></main>
+<script src="/assets/health-check/config.js"></script>
+<script>
+(function(){var c=window.YMS_HC_CONFIG||{},url=c.publicUrl+'?s=shared_pdf',st=document.getElementById('st'),seen={};
+function hit(e){if(seen[e]||!c.endpoint)return;seen[e]=1;try{fetch(c.endpoint,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'step',event:e})}).catch(function(){})}catch(x){}}
+hit('share_click_pdf');
+function copy(){hit('share_done_pdf');var p=navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject();p.then(function(){st.textContent='Link copied'},function(){st.textContent=url})}
+document.getElementById('cp').onclick=copy;document.getElementById('wa').addEventListener('click',function(){hit('share_done_pdf')});
+document.getElementById('go').onclick=function(){if(!navigator.share)return copy();navigator.share({title:'Your Relationship Health Check',url:url}).then(function(){hit('share_done_pdf')},function(e){if(e&&e.name!=='AbortError')copy()})};
+})();
+</script></body></html>
