@@ -1,6 +1,6 @@
 /* Relationship Health Check settings. With endpoint empty, nothing is sent anywhere (preview state). */
 window.YMS_HC_CONFIG = window.YMS_HC_CONFIG || {
-  endpoint: '',            // Web app address of the "YMS Health Check" Apps Script, added at launch
+  endpoint: 'https://script.google.com/macros/s/AKfycbwU5at0gPqgThmPI543DJIbc_hi-kDHSAZjkYZMeXzgbJtNZ8N3C8WiKsxcbf8A_RPohg/exec', // "YMS Health Check" Apps Script web app
   campaign: 'bare_minimum_2027',
   publicUrl: 'https://yourmindstory.co.uk/relationship-health-check/',   // permanent public address
   // Verified on the live Stan Store page, 1 Jan 2027: The Bare Minimum, £4.99

@@ -18,7 +18,7 @@ with sync_playwright() as pw:
             if n[0]>0: n[0]-=1; return r.fulfill(status=200,body='{"ok":false,"error":"busy"}',content_type='application/json',headers={'access-control-allow-origin':'*'})
             r.fulfill(status=200,body='{"ok":true}',content_type='application/json',headers={'access-control-allow-origin':'*'})
         pg.route('https://tracker.test/**',tr); pg.on('request',lambda r: None if r.url.startswith(('http://127.0.0.1','blob:','data:','https://tracker.test')) else pg.ext.append(r.url)); pg.on('pageerror',lambda e:pg.errs.append(str(e)))
-        if ep: cx.route('**/config.js',lambda r:r.fulfill(body=open(ROOT+'/assets/health-check/config.js').read().replace("endpoint: ''","endpoint: 'https://tracker.test/exec'"),content_type='text/javascript'))
+        cx.route('**/config.js',lambda r:r.fulfill(body=re.sub(r"endpoint: '[^']*'","endpoint: 'https://tracker.test/exec'" if ep else "endpoint: ''",open(ROOT+'/assets/health-check/config.js').read()),content_type='text/javascript'))
         pg.goto(url); return pg
     def answer(pg,a,costs=(0,1)):
         pg.click('.welcome .btn')
