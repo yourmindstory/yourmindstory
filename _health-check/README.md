@@ -1,5 +1,5 @@
 # Relationship Health Check and Bare Minimum campaign (New Year 2027)
-Status: built and tested with simulated data. NOT live. Nothing scheduled.
+Status: LIVE since 1 Jan 2027. 1A/1B 17:20 UK 1 Jan; 2A/2B 11:00 3 Jan; 3 11:00 5 Jan. Audience 2,053: everyone eligible except book owners, unsubscribed and suppressed.
 
 | Path | What |
 |---|---|
@@ -12,7 +12,7 @@ Status: built and tested with simulated data. NOT live. Nothing scheduled.
 
 Public links to use: `/relationship-health-check/?s=tiktok` (or instagram, facebook, youtube).
 
-## MailerLite (drafts, unscheduled, audiences empty until hcPrepare runs)
+## MailerLite (scheduled; follow-up audiences are worked out at send time)
 Segments: eligible 208476516051322371, 1A 208476575015896352, 1B 208476575563253106, 2A 208476751222802036, 2B 208476751842510237, 3 208476752337438387
 Campaigns: 1A 208476687160050720, 1B 208476688505374228, 2A 208476861394585078, 2B 208476862625612837, 3 208476863813649569
 Fields: yms_hc_rid, yms_hc_variant, yms_hc_completed
