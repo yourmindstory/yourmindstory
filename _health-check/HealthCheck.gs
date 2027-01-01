@@ -157,6 +157,28 @@ function hcWriteCodes_(t0) {
   return 'A ' + c.A + ', B ' + c.B + ', not written ' + c.left;
 }
 
+/** Live test with the owner's own addresses: points the feed at the two owner-only test campaigns. Test mode only. */
+function hcTestFeed() {
+  if (hcEnv_() === 'production') throw new Error('already live');
+  hcProps_().setProperty('HC_CAMPAIGNS', JSON.stringify({a: '208479664073606148', b: '208479665542661425'}));
+  console.log(JSON.stringify(hcHourly()));
+}
+
+/** Launch day, after the owner's yes: clears every test record, switches to production and prepares the real audience. Run again if it says "left". */
+function hcGoLive() {
+  var p = hcProps_();
+  if (hcEnv_() !== 'production') {
+    hcRows_(hcPriv_('CODES')).forEach(function (r) { hcMl_('put', 'subscribers/' + r[1], {fields: {yms_hc_completed: null}}); });
+    ['EVENTS', 'EMAIL', 'SALES', 'SUBS'].forEach(function (k) { hcWipe_(hcTab_(k)); });
+    ['SEEN', 'TOUCH', 'TODO'].forEach(function (k) { hcWipe_(hcPriv_(k)); });
+    p.deleteProperty('HC_LAUNCH');
+    p.setProperty('HC_CAMPAIGNS', JSON.stringify({a: '208476687160050720', b: '208476688505374228', '2a': '208476861394585078', '2b': '208476862625612837', '3': '208476863813649569'}));
+    p.setProperty('HC_ENV', 'production');
+  }
+  console.log(hcPrepare());
+}
+function hcWipe_(sh) { var n = sh.getLastRow() - 1; if (n > 0) sh.getRange(2, 1, n, sh.getLastColumn()).clearContent(); }
+
 /* ---------------------------------------------------------------- hourly feed */
 function hcHourly() {
   var out = {};

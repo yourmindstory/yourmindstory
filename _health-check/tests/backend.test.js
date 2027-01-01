@@ -21,7 +21,7 @@ function api(method, p, body) { calls.push(method + ' ' + p); if (down) return [
   if ((m = /^subscribers\/(.+)$/.exec(p))) { const k = decodeURIComponent(m[1]), s = people[k] || Object.values(people).find(x => x.email === k); if (!s) return [404, {}]; if (method === 'put') Object.assign(s.fields, body.fields); return [200, { data: s }]; }
   return [404, {}]; }
 const g = { console, JSON, Math, Date, String, Number, Object, encodeURIComponent, encodeURI,
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
   LockService: { getScriptLock: () => ({ tryLock: () => !locked, releaseLock() {} }) }, ContentService: { MimeType: { JSON: 1 }, createTextOutput: t => ({ setMimeType: () => JSON.parse(t) }) },
   SpreadsheetApp: { openById: id => books[id], create: n => (books.priv = new Book('priv'), books.priv), flush() {} }, ScriptApp: { getProjectTriggers: () => triggers, newTrigger: f => ({ timeBased: () => ({ everyHours: () => ({ create: () => triggers.push({ getHandlerFunction: () => f }) }) }) }) },
@@ -65,5 +65,11 @@ ok('only real book orders after launch count', S.length === 5, S); const src = S
 ok('refreshing again does not duplicate sales', tab('Data sales').length === 5); ok('a click is never a sale', tab('Data events').filter(r => /book_click/.test(r[1])).length > 0 && S.every(r => r[1] === 4.99));
 ok('one problem does not stop the rest', (() => { const x = books.sales; books.sales = null; const r = g.hcHourly(); books.sales = x; return /^problem/.test(r.sales) && /^ok/.test(r.email); })());
 props.HC_ENV = 'test'; ok('test mode: outside addresses refused', post({ action: 'subscribe', email: 'x@example.test', consent: true }).error === 'test_mode'); ok('test mode: Onye\u2019s own test address accepted', post({ action: 'subscribe', email: 'yourmindstory.co.uk+hc1@gmail.com', consent: true }).ok);
+// go live: test records cleared, real campaigns set, everyone prepared
+props.HC_ENV = 'test'; props.HC_LAUNCH = 'x'; people.m1.fields.yms_hc_completed = '2027-01-01'; const codes = Object.values(people).map(p => p.fields.yms_hc_rid).join();
+g.hcGoLive(); ok('go live clears every test record', ['Data events', 'Data email', 'Data sales', 'Data subscribers'].every(n => tab(n).length === 0) && ['Seen', 'Touches', 'To do'].every(n => books.priv.s[n].d.length === 1) && !props.HC_LAUNCH && people.m1.fields.yms_hc_completed === null);
+ok('go live switches to production with the five real campaigns', props.HC_ENV === 'production' && Object.keys(JSON.parse(props.HC_CAMPAIGNS)).length === 5 && Object.values(people).filter(p => /^m/.test(p.id)).every(p => p.fields.yms_hc_rid));
+post({ action: 'step', event: 'viewed', sid: sid() }); g.hcGoLive(); ok('running go live again keeps live records', tab('Data events').length === 1);
+let refused = false; try { g.hcTestFeed(); } catch (e) { refused = true; } ok('test feed refused once live', refused);
 ok('the script has no way to send an email', !/MailApp|GmailApp|campaigns\/[^']*schedule/.test(fs.readFileSync(path.join(__dirname, '../HealthCheck.gs'), 'utf8')));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
