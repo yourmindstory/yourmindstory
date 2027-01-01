@@ -1,5 +1,5 @@
-/* Relationship Health Check. Answers live in this browser tab only (sessionStorage). The only thing ever sent is a step name
- * ("started", "completed", ...) with the opaque code from the email link. Never an answer, a result or the commitment text. */
+/* Relationship Health Check. Answers live in this browser tab only (sessionStorage). Sent: a step name
+ * ("started", "completed", ...) with the opaque code from the email link and, separately, her choices as nameless totals. Never typed words. */
 (function (w, d) {
   'use strict';
   var H = w.YMS_HC, C = H.C, UI = C.UI, CFG = w.YMS_HC_CONFIG || {}, root = d.getElementById('hc'), bar = d.getElementById('bar'), KEY = 'yms_hc', mem = null;
@@ -31,6 +31,18 @@
         body: JSON.stringify({ action: 'step', event: ev, sid: st.sid, h: st.h || undefined, src: st.src || undefined }) })
         .then(function (r) { return r.json(); }).then(function (r) { if (!r.ok && r.error === 'busy') throw new Error('busy'); })
         .catch(function () { if (tries < 4) setTimeout(post, 1500 * tries * tries); });
+    })();
+  }
+
+  /* ---- nameless totals: choices only, with no code, visit id or typed words. Once per visit. */
+  function tally(kind, d1) {
+    if (!CFG.endpoint || st.sent['t_' + kind]) return;
+    st.sent['t_' + kind] = 1; save(); d1.action = 'tally'; var body = JSON.stringify(d1), tries = 0;
+    (function post() {
+      tries++;
+      w.fetch(CFG.endpoint, { method: 'POST', credentials: 'omit', keepalive: true, referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain' }, body: body })
+        .then(function (r) { return r.json(); }).then(function (r) { if (!r.ok && r.error === 'busy') throw new Error('busy'); })
+        .catch(function () { if (tries < 4) setTimeout(post, 1700 * tries * tries); });
     })();
   }
 
@@ -95,7 +107,7 @@
       });
       b.setAttribute('role', 'checkbox'); box.appendChild(b);
     });
-    function finish() { track('completed'); go(12); }
+    function finish() { track('completed'); tally('answers', { a: st.ans.length ? st.ans : Object.keys(st.ans).map(function (k) { return st.ans[k]; }), c: st.costs }); go(12); }
     var nav = el('div', 'nav'), right = el('div', 'navr'); add(right, sk, nx);
     add(nav, btn('ghost', UI.back, function () { go(10); }), right);
     add(s, hd, el('p', 'sub', K.sub), box, note, nav); paint(); show(s, 10 / 11 * 100);
@@ -132,7 +144,7 @@
       var all = C.commit.o.concat(UI.own), make = btn('btn wide', UI.create, function () {
         var line = H.commitment(st.pick === 5 ? inp.value : C.commit.o[st.pick]);
         if (!line) { err.hidden = false; inp.focus(); return; }
-        st.line = line; save(); track('commitment_created'); commitUi(box, R);
+        st.line = line; save(); track('commitment_created'); tally('commit', { k: st.pick }); commitUi(box, R);
         var c = d.getElementById('card'); c.tabIndex = -1; c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'start', behavior: w.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
       function paint() { list.querySelectorAll('.opt').forEach(function (x, k) { x.setAttribute('aria-checked', k === st.pick ? 'true' : 'false'); }); own.hidden = st.pick !== 5; make.disabled = st.pick == null; }
