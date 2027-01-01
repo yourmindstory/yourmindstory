@@ -9,7 +9,7 @@ def check(k): return f'{CHECK}?{utm(k+"_check")}&amp;h={{$yms_hc_rid}}'
 def book(k): return f'{BOOK}?{utm(k+"_book")}'
 def p(t): return P+e(t)+'</p>'
 def btn(t,u): return f'<p style="margin:0 0 24px"><a href="{u}" style="display:inline-block;background:#111827;color:#ffffff;padding:15px 22px;text-decoration:none;font-weight:bold;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.65">{e(t)}</a></p>'
-def launch(k): return [p('Hi love,'),p("Wouldn't it be nice to be in love and have peace of mind?"),
+def launch(k): return [p('Hi love,'),p("It's a new year. It's 2027, and wouldn't it be nice to be in love and have peace of mind?"),
  p("To go about your day without wondering where you stand with someone. To express how you feel without overthinking whether you've said too much. To go to bed without replaying conversations in your head."),
  p("Being in love shouldn't come at the expense of your health."),
  p('And this year, I want you to give your own wellbeing as much attention as you give the people you love.'),
