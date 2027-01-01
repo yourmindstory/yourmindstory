@@ -1,5 +1,5 @@
 /* Relationship Health Check: approved copy (Campaign handover v1.0, 1 Jan 2027, section 3) and result rules.
- * LOCKED strings are verbatim. Anything under UI or NOTES is proposed interface wording awaiting Onye's sign-off.
+ * LOCKED strings are verbatim. Anything under UI or NOTES is functional interface wording (Onye, 1 Jan 2027).
  * No answers ever leave this file's callers: results are worked out in the browser. */
 (function (root, make) {
   if (typeof module === 'object' && module.exports) module.exports = make(); else root.YMS_HC = make();
@@ -54,13 +54,13 @@
       p2a: 'I wrote ', title: TITLE, p2b: ' to help you recognise that difference, understand why these five things matter and advocate for yourself.',
       p3: 'Because you deserve peace of mind in love.',
       quote: '\u201cYour book just validated boundaries that I did not have.\u201d', by: 'Jan, reader of The Bare Minimum', cta: 'Read The Bare Minimum | \u00a34.99', ctaPdf: 'Read The Bare Minimum' },   // no price in the PDF: saved copies must stay right (Onye, 1 Jan 2027)
-    /* PROPOSED wording (not in the handover): buttons, and the two lines the handover asks for but doesn't word. */
+    /* Functional wording: buttons, and the two lines the handover asks for but doesn't word. */
     UI: { back: 'Back', next: 'Next', skip: 'Skip', see: 'See my results', of: 'Question {n} of 10', own: 'Write my own', ownLabel: 'I will', create: 'Create my commitment',
-      change: 'Change my commitment', save: 'Keep this with you', pdf: 'Save my results as a PDF', wall: 'Save as a phone wallpaper', copy: 'Copy my commitment', copied: 'Copied',
+      change: 'Change my commitment', save: 'Save my commitment', pdf: 'Download my results', wall: 'Save to my phone', copy: 'Copy my commitment', copied: 'Copied',
       preparing: 'Preparing\u2026', hold: 'If it didn\u2019t save, press and hold the picture.', failed: 'That didn\u2019t work. Please try again.', open: 'Open my PDF', again: 'Start again', share: 'Share the free Relationship Health Check', returnTo: 'Take the Relationship Health Check again', linkCopied: 'Link copied',
       email: 'Your email', subscribe: 'Subscribe', joined: 'Thank you. You\u2019re subscribed.', badEmail: 'Please enter your email address.', needTick: 'Please tick the box so I can email you.',
       /* Same consent sentence as the live consultation (owner approved 26 Dec 2026). */
-      consent: 'Keep helping me. Send me practical support, tools and invitations too. I can unsubscribe anytime.', privacy: 'Your answers stay on this device. They aren\u2019t sent to me.', ownError: 'Write your commitment first.' },
+      consent: 'Keep helping me. Send me practical support, tools and invitations too. I can unsubscribe anytime.', ownError: 'Write your commitment first.' },
     NOTES: { high: 'Your answers show this is something you can usually count on.',
       none: 'You don\u2019t have to assume it\u2019s there or missing. Pay attention to what you actually experience.',
       partial: 'You weren\u2019t sure about the other question yet.' }
